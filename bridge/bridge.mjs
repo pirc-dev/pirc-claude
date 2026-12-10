@@ -3719,7 +3719,7 @@ var require_websocket_server = __commonJS({
 });
 
 // extension/src/claude/bridge.ts
-import { appendFileSync as appendFileSync2, closeSync as closeSync4, fstatSync, mkdirSync as mkdirSync6, openSync as openSync4, readSync, writeFileSync as writeFileSync5 } from "node:fs";
+import { appendFileSync as appendFileSync2, closeSync as closeSync4, fstatSync, mkdirSync as mkdirSync6, openSync as openSync4, readFileSync as readFileSync5, readSync, writeFileSync as writeFileSync5 } from "node:fs";
 import { tmpdir as tmpdir2 } from "node:os";
 import { dirname as dirname5, join as join9 } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10887,23 +10887,23 @@ function makeOffer(d2, handshakeHash, sign3) {
 var key = (b2) => b2.length === KEY_BYTES2;
 function checkOffer(sodium, input) {
   const refused = (reason) => ({ result: "refused", reason });
-  let offer;
+  let offer2;
   try {
-    offer = isBytes(input.offer) ? fromBinary(JoinOfferSchema, input.offer) : input.offer;
+    offer2 = isBytes(input.offer) ? fromBinary(JoinOfferSchema, input.offer) : input.offer;
   } catch {
     return refused("parse");
   }
-  const d2 = offer.device;
+  const d2 = offer2.device;
   if (!d2 || !isDeviceKeys(d2)) return refused("parse");
   if (d2.role !== input.role || d2.role !== ROLE_CLIENT && d2.role !== ROLE_COMPUTER) return refused("role");
   const phoneKeys = d2.role === ROLE_CLIENT && d2.readOnlyKey.length > 0;
   if (!key(d2.signingKey) || !key(d2.channelKey) || !key(d2.boxKey)) return refused("key");
   if (phoneKeys ? !key(d2.readOnlyKey) || !key(d2.notificationKey) : d2.readOnlyKey.length > 0 || d2.notificationKey.length > 0) return refused("key");
   if (!equal(d2.channelKey, input.remoteStatic)) return refused("channel-key");
-  if (offer.signature.length !== 64) return refused("signature");
+  if (offer2.signature.length !== 64) return refused("signature");
   let ok = false;
   try {
-    ok = sodium.crypto_sign_verify_detached(offer.signature, offerSigned(d2, input.handshakeHash), d2.signingKey);
+    ok = sodium.crypto_sign_verify_detached(offer2.signature, offerSigned(d2, input.handshakeHash), d2.signingKey);
   } catch {
     ok = false;
   }
@@ -12853,9 +12853,9 @@ var DeviceJoin = class {
   check(a2) {
     const t2 = this.transport;
     if (!a2.phone) return "the phone sent no offer";
-    const offer = this.d.e2e.checkOffer({ offer: a2.phone, role: ROLE_CLIENT, remoteStatic: t2.remoteStatic ?? new Uint8Array(0), handshakeHash: t2.handshakeHash });
-    if (offer.result !== "accepted") return `the phone's offer was refused (${offer.reason})`;
-    const phone = offer.device;
+    const offer2 = this.d.e2e.checkOffer({ offer: a2.phone, role: ROLE_CLIENT, remoteStatic: t2.remoteStatic ?? new Uint8Array(0), handshakeHash: t2.handshakeHash });
+    if (offer2.result !== "accepted") return `the phone's offer was refused (${offer2.reason})`;
+    const phone = offer2.device;
     if (phone.readOnlyKey.length === 0) return "the device that answered is not a phone";
     const first = this.d.e2e.checkList({ bytes: a2.first, phoneKey: phone.signingKey, mode: "first", highest: 0n });
     if (first.result !== "accepted") return `version 1 of the list was refused (${first.result === "refused" || first.result === "unsupported" ? first.reason : first.result})`;
@@ -14091,9 +14091,9 @@ var Channels = class {
       const { channelId, message, requestedInstanceId } = b2.value;
       const refuse = (code) => this.host.sendFrame(create(FrameSchema2, { body: { case: "closeChannel", value: { channelId, code } } }));
       if (this.all.has(channelId)) return refuse(4 /* INVALID */), true;
-      const waiting = [...this.all.values()].filter((c2) => c2.state !== "ready").length;
+      const waiting2 = [...this.all.values()].filter((c2) => c2.state !== "ready").length;
       const maxWaiting = MAX_WAITING + (this.host.carried?.() ?? 0);
-      if (waiting >= maxWaiting || this.all.size >= MAX_CHANNELS) return refuse(11 /* RATE_LIMITED */), true;
+      if (waiting2 >= maxWaiting || this.all.size >= MAX_CHANNELS) return refuse(11 /* RATE_LIMITED */), true;
       const scope = this.host.hostEndpoint && requestedInstanceId ? requestedInstanceId : void 0;
       const ch = new Channel(channelId, this.host, (c2) => this.all.delete(c2.id), scope);
       this.all.set(channelId, ch);
@@ -16319,9 +16319,9 @@ var Live = class {
     const fresh = now.filter((q2) => !this.seenQuestions.has(q2.id));
     this.seenQuestions = new Set(now.map((q2) => q2.id));
     if (fresh.length > 0) this.raise(questionNotice(fresh[fresh.length - 1], this.nextNumber()));
-    const asking = now.length > 0;
+    const asking2 = now.length > 0;
     for (const u2 of this.unconfirmed) {
-      if (asking) clearTimeout(u2.timer);
+      if (asking2) clearTimeout(u2.timer);
       else if (!this.compacting) this.armConfirm(u2);
     }
   }
@@ -16793,13 +16793,13 @@ var Launching = class {
     const known = this.rexUp.get(key4);
     if (known?.asking) return known.asking;
     const run2 = this.o.run ?? runTool;
-    const asking = run2(rex, [...rexServer(r2?.rexServer), "whoami", "--json"], this.toolEnv(r2)).then(() => true, () => false).then((up) => {
+    const asking2 = run2(rex, [...rexServer(r2?.rexServer), "whoami", "--json"], this.toolEnv(r2)).then(() => true, () => false).then((up) => {
       this.rexUp.set(key4, { at: Date.now(), up });
       if (known && known.up !== up) this.o.onChange?.();
       return up;
     });
-    this.rexUp.set(key4, { at: known?.at ?? 0, up: known?.up ?? false, asking });
-    return asking;
+    this.rexUp.set(key4, { at: known?.at ?? 0, up: known?.up ?? false, asking: asking2 });
+    return asking2;
   }
   // As known for describing, asking again when not known lately.
   rexKnown(s3, r2) {
@@ -19239,9 +19239,9 @@ function standIn(agent, first) {
     if (!content.some((b2) => b2.type === "text") && e.answer) content.push({ type: "text", text: e.answer });
     (e.toolUses ?? []).forEach((u2, i2) => content.push({ type: "toolCall", id: a2.tools[i2]?.id ?? u2.id, name: a2.tools[i2]?.name ?? u2.name, arguments: u2.input ?? {} }));
     if (e.usage) {
-      const { input, output, cacheRead, cacheWrite } = e.usage;
-      a2.message.usage = { ...emptyUsage(), input, output, cacheRead, cacheWrite, totalTokens: input + output + cacheRead + cacheWrite };
-      state.context = input + cacheRead + cacheWrite + output;
+      const { input: input2, output, cacheRead, cacheWrite } = e.usage;
+      a2.message.usage = { ...emptyUsage(), input: input2, output, cacheRead, cacheWrite, totalTokens: input2 + output + cacheRead + cacheWrite };
+      state.context = input2 + cacheRead + cacheWrite + output;
     }
     a2.message.stopReason = e.stopReason ?? "stop";
     live()?.onMessageEnd(a2.message);
@@ -19300,6 +19300,35 @@ function standIn(agent, first) {
     } finally {
       closers.delete(id);
     }
+  }
+  async function input(id, title, placeholder = "") {
+    const closing = new AbortController();
+    closers.set(id, () => closing.abort());
+    try {
+      return await ui.input(title, placeholder, { signal: closing.signal });
+    } finally {
+      closers.delete(id);
+    }
+  }
+  function questionnaire2(id, questions) {
+    return new Promise((resolve2) => {
+      const done = (v2) => {
+        off();
+        closers.delete(id);
+        resolve2(v2);
+      };
+      const off = pi.events.on("rpiv:ask-user:answer", (d2) => {
+        const a2 = d2;
+        if (a2.toolCallId !== id) return;
+        pi.events.emit("rpiv:ask-user:answer-result", { requestId: a2.requestId, ok: true });
+        done(a2.cancel ? void 0 : { answers: a2.answers ?? [], ...a2.globalNote ? { globalNote: a2.globalNote } : {} });
+      });
+      closers.set(id, () => {
+        pi.events.emit("rpiv:ask-user:blocked", { active: false, toolCallId: id });
+        done(void 0);
+      });
+      pi.events.emit("rpiv:ask-user:prompt", { toolCallId: id, questions });
+    });
   }
   const closeQuestion = (id) => closers.get(id)?.();
   let link;
@@ -19382,6 +19411,7 @@ function standIn(agent, first) {
     link = linkPircd();
     host.dialogs.install(ui, () => host.dialogs);
     host.widgets.install(ui, () => host.widgets);
+    host.dialogs.listen(pi.events);
     host.bind(pi, ctx, { type: "session_start", reason: "startup" });
     const l2 = live();
     if (l2) {
@@ -19420,13 +19450,15 @@ function standIn(agent, first) {
     context,
     history,
     select,
+    input,
+    questionnaire: questionnaire2,
     closeQuestion,
     announce: () => live()?.onAnnouncementChanged()
   };
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.5.3-dev+b65aef477552" : "dev";
+var VERSION = true ? "0.5.3-dev+146f99d3473f" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
@@ -19504,20 +19536,94 @@ function loadHistory(rows) {
     for (const u2 of uses) if (u2.text !== void 0) s2.history.toolResult(u2.tool_use_id, u2.tool, u2.text, u2.isError === true);
   }
 }
-async function ask(id, tool, input) {
-  if (tool === "AskUserQuestion" && Array.isArray(input.questions)) {
-    const answers = {};
-    for (const q2 of input.questions) {
-      const pick2 = await s2.select(id, q2.question, q2.options.map((o2) => o2.label));
-      if (pick2 === void 0) return;
-      answers[q2.question] = pick2;
+var WHERE = { session: "for this session", localSettings: "in this project, for you", projectSettings: "in this project", userSettings: "everywhere", cliArg: "for this session" };
+var MODE = { acceptEdits: "accept edits", default: "ask before edits", plan: "plan", auto: "auto", dontAsk: "don't ask", bypassPermissions: "bypass permissions" };
+function offer(u2) {
+  const where = WHERE[u2.destination ?? "session"] ?? "";
+  switch (u2.type) {
+    case "addRules":
+    case "replaceRules": {
+      const rules = (u2.rules ?? []).map((r2) => r2.ruleContent ? `${r2.toolName}(${r2.ruleContent})` : r2.toolName).join(", ");
+      return u2.behavior === "allow" ? `Yes, and don't ask again for ${rules} ${where}` : void 0;
     }
-    out({ c: "answer", id, decision: { behavior: "allow", answers } });
+    case "setMode":
+      return `Yes, and switch to ${MODE[u2.mode ?? ""] ?? u2.mode} mode`;
+    case "addDirectories":
+      return `Yes, and allow access to ${(u2.directories ?? []).join(", ")} ${where}`;
+    default:
+      return void 0;
+  }
+}
+var asking = /* @__PURE__ */ new Set();
+var waitTimer;
+var WAIT = "waiting";
+function waiting(on) {
+  clearTimeout(waitTimer);
+  if (on === void 0) return s2.closeQuestion(WAIT);
+  waitTimer = setTimeout(() => {
+    if (asking.size === 0) void s2.select(WAIT, `Claude Code is waiting for ${on} at the computer.`, ["I'll answer it there"]);
+  }, 1500);
+}
+async function ask(a2) {
+  asking.add(a2.id);
+  try {
+    await askOne(a2);
+  } finally {
+    asking.delete(a2.id);
+  }
+}
+async function askOne(a2) {
+  const { id, tool, input } = a2;
+  if (tool === "AskUserQuestion" && Array.isArray(input.questions)) return questionnaire(id, input.questions);
+  const no = "No";
+  const instead = tool === "ExitPlanMode" ? "Tell Claude what to change" : "No, and tell Claude what to do differently";
+  const choices = [];
+  let title;
+  if (tool === "ExitPlanMode") {
+    let plan = typeof input.plan === "string" ? input.plan.trim() : "";
+    try {
+      if (!plan && a2.planFile) plan = readFileSync5(a2.planFile, "utf8").trim();
+    } catch {
+    }
+    title = `Claude's plan is ready. Approve it at the computer, or tell Claude what to change.${plan ? `
+
+${plan.slice(0, 4e3)}${plan.length > 4e3 ? "\n\u2026" : ""}` : ""}`;
+  } else {
+    title = `Allow ${tool}? ${describe(input)}`;
+    choices.push({ label: "Yes", decision: { behavior: "allow" } });
+    for (const u2 of a2.suggestions ?? []) {
+      const label = offer(u2);
+      if (label) choices.push({ label, decision: { behavior: "allow", updatedPermissions: [u2] } });
+    }
+  }
+  const labels = [...choices.map((c3) => c3.label), ...tool === "ExitPlanMode" ? [] : [no], instead];
+  const pick = await s2.select(id, title, labels);
+  if (pick === void 0) return;
+  if (pick === instead) {
+    const words = await s2.input(`${id}:instead`, tool === "ExitPlanMode" ? "What should change in the plan?" : "What should Claude do instead?");
+    if (words === void 0) return;
+    out({ c: "answer", id, decision: { behavior: "deny", message: words.trim() || "Denied from PiRC.", ...tool === "ExitPlanMode" ? {} : { interrupt: !words.trim() } } });
     return;
   }
-  const pick = await s2.select(id, `Allow ${tool}? ${describe(input)}`, ["Yes", "No"]);
-  if (pick === void 0) return;
-  out({ c: "answer", id, decision: pick === "Yes" ? { behavior: "allow" } : { behavior: "deny", message: "Denied from PiRC." } });
+  const c2 = choices.find((x2) => x2.label === pick);
+  out({ c: "answer", id, decision: c2 ? c2.decision : { behavior: "deny", message: "Denied from PiRC." } });
+}
+async function questionnaire(id, qs) {
+  const r2 = await s2.questionnaire(
+    id,
+    qs.map((q2) => ({ header: q2.header ?? "", question: q2.question, multiSelect: q2.multiSelect === true, options: q2.options.map((o2) => ({ label: o2.label, description: o2.description ?? "" })) }))
+  );
+  if (!r2) return;
+  const answers = {};
+  const last = r2.answers.length - 1;
+  r2.answers.forEach((a2, n2) => {
+    const q2 = qs[a2.questionIndex];
+    if (!q2) return;
+    const picked = [...(a2.optionIndexes ?? []).map((i2) => q2.options[i2]?.label).filter(Boolean), ...a2.text?.trim() ? [a2.text.trim()] : []].join(", ");
+    const notes = [a2.notes?.trim(), n2 === last ? r2.globalNote?.trim() : ""].filter(Boolean).join(" ");
+    answers[q2.question] = notes ? `${picked} (${notes})` : picked;
+  });
+  out({ c: "answer", id, decision: { behavior: "allow", answers } });
 }
 function describe(input) {
   const v2 = input.command ?? input.file_path ?? input.url ?? input.pattern ?? input.path;
@@ -19599,12 +19705,15 @@ function onLine(e) {
     }
     case "usage":
       return usage(e);
+    case "state":
+      return waiting(e.status === "waiting" ? e.waitingFor ?? "you" : void 0);
     case "turn_end":
       s2.rename(titleOf(s2.state.file));
       return s2.working(false);
     case "ask":
-      return void ask(e.id, e.tool, e.input ?? {});
+      return void ask({ id: e.id, tool: e.tool, input: e.input ?? {}, suggestions: e.suggestions, planFile: e.planFile });
     case "ask_closed":
+      s2.closeQuestion(`${e.id}:instead`);
       return s2.closeQuestion(e.id);
     case "end":
       s2.end();
