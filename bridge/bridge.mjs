@@ -23002,15 +23002,16 @@ var ClaudeSession = class {
     this.agentItem = "";
   }
   usage(e) {
-    if (typeof e.usd === "number") {
+    const billed = typeof e.usd === "number";
+    if (billed) {
       if (e.usd < this.costSoFar) this.costSoFar = 0;
       this.spent += e.usd - this.costSoFar;
       this.costSoFar = e.usd;
     }
     const tokens = Number(e.tokens ?? 0);
     const window2 = Number(e.window ?? this.current.contextWindow);
-    this.model.usage({ contextTokens: BigInt(tokens), contextWindow: BigInt(window2), cost: this.spent, currency: "USD", wholeSession: true });
-    this.model.infoChange({ cost: this.spent, contextPercent: window2 ? Math.min(100, Math.round(tokens / window2 * 100)) : 0 });
+    this.model.usage({ contextTokens: BigInt(tokens), contextWindow: BigInt(window2), ...billed ? { cost: this.spent, currency: "USD" } : {}, wholeSession: true });
+    this.model.infoChange({ cost: billed ? this.spent : void 0, contextPercent: window2 ? Math.min(100, Math.round(tokens / window2 * 100)) : 0 });
   }
   setWorking(on) {
     this.working = on;
@@ -23674,7 +23675,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.5.4-test.23-dev+4f486c46dfec" : "dev";
+var VERSION = true ? "0.5.4-test.26-dev+843ddae518c9" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
