@@ -3724,7 +3724,6 @@ import { appendFileSync as appendFileSync3, existsSync as existsSync7, mkdirSync
 import { tmpdir as tmpdir2 } from "node:os";
 import { dirname as dirname6, join as join11, resolve as resolve2, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createInterface } from "node:readline";
 
 // node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/is-message.js
 function isMessage(arg, schema) {
@@ -23470,6 +23469,34 @@ function typed(text) {
   return text;
 }
 
+// extension/src/claude/lines.ts
+import { StringDecoder } from "node:string_decoder";
+function readLines(input, line, end) {
+  const utf86 = new StringDecoder("utf8");
+  let rest = "";
+  const take = (text) => {
+    rest += text;
+    let i2;
+    while ((i2 = rest.indexOf("\n")) >= 0) {
+      const one = rest.slice(0, i2);
+      rest = rest.slice(i2 + 1);
+      if (one !== "") line(one);
+    }
+  };
+  input.on("data", (chunk) => take(utf86.write(chunk)));
+  let ended = false;
+  const done = () => {
+    if (ended) return;
+    ended = true;
+    take(utf86.end());
+    if (rest !== "") line(rest);
+    rest = "";
+    end();
+  };
+  input.on("end", done);
+  input.on("close", done);
+}
+
 // extension/src/claude/parts.ts
 var PARTS_MAX = 64;
 var HistoryParts = class {
@@ -23647,7 +23674,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.5.4-test.23-dev+4376e0d9b1cc" : "dev";
+var VERSION = true ? "0.5.4-test.23-dev+4f486c46dfec" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
@@ -24040,13 +24067,17 @@ function modelLine(e) {
     s2.host.fail("claude model", err);
   }
 }
-createInterface({ input: process.stdin }).on("line", (line) => {
-  try {
-    onLine(JSON.parse(line));
-  } catch (err) {
-    s2.host.fail("claude line", err);
+readLines(
+  process.stdin,
+  (line) => {
+    try {
+      onLine(JSON.parse(line));
+    } catch (err) {
+      s2.host.fail("claude line", err);
+    }
+  },
+  () => {
+    s2.end();
+    setTimeout(() => process.exit(0), 500).unref();
   }
-}).on("close", () => {
-  s2.end();
-  setTimeout(() => process.exit(0), 500).unref();
-});
+);
