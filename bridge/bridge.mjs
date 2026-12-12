@@ -4865,13 +4865,13 @@ var BinaryReader = class {
    */
   tag() {
     const start2 = this.pos;
-    const tag = this.uint32();
+    const tag2 = this.uint32();
     const bytesRead = this.pos - start2;
     if (bytesRead > 5 || bytesRead == 5 && this.buf[this.pos - 1] > 15) {
       throw new Error("illegal tag: varint overflows uint32");
     }
-    const fieldNo = tag >>> 3;
-    const wireType = tag & 7;
+    const fieldNo = tag2 >>> 3;
+    const wireType = tag2 & 7;
     if (fieldNo <= 0 || wireType > 5) {
       throw new Error("illegal tag: field no " + fieldNo + " wire type " + wireType);
     }
@@ -22620,9 +22620,12 @@ var ClaudeSession = class {
     switch (e.t) {
       case "hello":
         return this.hello(e);
-      case "user":
-        this.user(String(e.text ?? ""), fromOrigin(String(e.origin ?? "composer")));
+      case "user": {
+        const text = String(e.text ?? "");
+        const told = noPerson(text);
+        this.user(told ?? text, told !== void 0 ? 3 : fromOrigin(String(e.origin ?? "composer")));
         return;
+      }
       case "turn_start":
         this.turn++;
         this.aborted = false;
@@ -22757,16 +22760,31 @@ var ClaudeSession = class {
     let turns = 0;
     let turnId = "";
     const out2 = [];
+    const queued = rows.length && this.o.queued ? this.o.queued(this.transcript) : [];
+    let q2 = 0;
+    const user = (raw, startsTurn) => {
+      const told = noPerson(raw);
+      const { text, paths } = photoPaths(told ?? typed(raw));
+      const found = paths.map((p2) => this.o.readPhoto?.(p2));
+      const attachments = images(paths.map((p2, i2) => ({ mimeType: photoType(p2), data: found[i2] ?? new Uint8Array() })), (i2) => found[i2] ? this.photoRef(paths[i2]) : "");
+      if (!text && !attachments.length) return;
+      if (startsTurn || !turnId) turnId = `h${++turns}`;
+      out2.push({ id: this.id(`h${n2++}`), turnId, at: at3, ...this.cut(text, (t2) => ({ kind: { case: "user", value: { text: t2, attachments, from: told !== void 0 ? 3 : 0 } } })) });
+    };
+    let begun = false;
     for (const r2 of rows) {
       const t2 = r2.uuid ? stamps.get(r2.uuid) : void 0;
-      if (t2) at3 = BigInt(t2);
+      if (t2) {
+        if (!begun) while (q2 < queued.length && queued[q2].at < t2) q2++;
+        begun = true;
+        for (; q2 < queued.length && queued[q2].at < t2; q2++) {
+          at3 = BigInt(queued[q2].at);
+          user(queued[q2].text, false);
+        }
+        at3 = BigInt(t2);
+      }
       if (r2.role === "user") {
-        const { text, paths } = photoPaths(typed(r2.text ?? ""));
-        const found = paths.map((p2) => this.o.readPhoto?.(p2));
-        const attachments = images(paths.map((p2, i2) => ({ mimeType: photoType(p2), data: found[i2] ?? new Uint8Array() })), (i2) => found[i2] ? this.photoRef(paths[i2]) : "");
-        if (!text && !attachments.length) continue;
-        turnId = `h${++turns}`;
-        out2.push({ id: this.id(`h${n2++}`), turnId, at: at3, ...this.cut(text, (t3) => ({ kind: { case: "user", value: { text: t3, attachments, from: 0 } } })) });
+        user(r2.text ?? "", true);
         continue;
       }
       const uses = r2.toolUses ?? [];
@@ -22778,6 +22796,10 @@ var ClaudeSession = class {
         const changes = changesOf(u2.tool, input, u2.text).map((c2) => Array.isArray(u2.counts) ? { ...c2, added: Number(u2.counts[0]) || 0, removed: Number(u2.counts[1]) || 0 } : c2);
         out2.push(this.resultEntry(u2.tool_use_id, u2.isError === true, u2.text, changes, turnId, at3));
       }
+    }
+    for (; begun && q2 < queued.length; q2++) {
+      at3 = BigInt(queued[q2].at);
+      user(queued[q2].text, false);
     }
     this.model.write(out2);
   }
@@ -23342,6 +23364,21 @@ function summarize(name, input) {
     return name;
   }
 }
+function noPerson(text) {
+  const tasks = [...text.matchAll(/<task-notification>([\s\S]*?)<\/task-notification>/g)];
+  if (tasks.length && /^\s*<task-notification>/.test(text)) {
+    return tasks.map(([, t2]) => tag(t2, "summary") || `Background task ${tag(t2, "status") || "ended"}`).join("\n");
+  }
+  const peer = /<cross-session-message\b([^>]*)>\n?([\s\S]*?)\n?<\/cross-session-message>/.exec(text);
+  if (peer && /^\s*(Another Claude session sent a message:\s*)?<cross-session-message\b/.test(text)) {
+    const name = /\bfrom-name="([^"]*)"/.exec(peer[1])?.[1] || /\bfrom="([^"]*)"/.exec(peer[1])?.[1] || "Another session";
+    return `${name}: ${peer[2].trim()}`;
+  }
+  return void 0;
+}
+function tag(text, name) {
+  return new RegExp(`<${name}>([\\s\\S]*?)</${name}>`).exec(text)?.[1].trim() ?? "";
+}
 function photoLine(path2) {
   return `[Photo from PiRC: ${path2}]`;
 }
@@ -23411,6 +23448,29 @@ function stampsOf(transcript) {
     }
   }
   return out2;
+}
+function queuedOf(transcript) {
+  const out2 = [];
+  let text = "";
+  try {
+    text = read(transcript, true, STAMPS);
+  } catch {
+    return out2;
+  }
+  for (const line of text.split("\n")) {
+    if (!line.startsWith("{") || !line.includes('"queued_command"')) continue;
+    try {
+      const j2 = JSON.parse(line);
+      const a2 = j2.attachment;
+      if (a2?.type !== "queued_command") continue;
+      const p2 = a2.prompt;
+      const said2 = typeof p2 === "string" ? p2 : Array.isArray(p2) ? p2.filter((b2) => b2?.type === "text").map((b2) => String(b2.text ?? "")).join("\n") : "";
+      const at3 = Date.parse(String(a2.timestamp ?? j2.timestamp ?? ""));
+      if (said2 && at3 > 0) out2.push({ at: at3, text: said2 });
+    } catch {
+    }
+  }
+  return out2.sort((x2, y2) => x2.at - y2.at);
 }
 var STAMPS = 32 * 1024 * 1024;
 function titleOf(transcript) {
@@ -23500,7 +23560,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.5.4-test.12" : "dev";
+var VERSION = true ? "0.5.4-test.14" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
@@ -23843,6 +23903,7 @@ function modelLine(e) {
         readPhoto,
         title: titleOf,
         stamps: stampsOf,
+        queued: queuedOf,
         readPlan: (path2) => {
           try {
             return readFileSync6(path2, "utf8");
