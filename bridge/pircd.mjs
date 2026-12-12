@@ -1,4 +1,4 @@
-// PiRC extension-pircd 0.5.4-test.10. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
+// PiRC extension-pircd 0.5.4-test.11. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
 import { createRequire as __pircCreateRequire } from "node:module";
 const require = __pircCreateRequire(import.meta.url);
 var __create = Object.create;
@@ -16650,6 +16650,7 @@ var LEVELS = { off: 1 /* OFF */, minimal: 2 /* MINIMAL */, low: 3 /* LOW */, med
 var LEVEL_NAMES = Object.fromEntries(Object.entries(LEVELS).map(([k2, v2]) => [v2, k2]));
 var NOTICE = { 1: 1 /* FINISHED */, 2: 2 /* FAILED */, 3: 3 /* QUESTION */, 4: 3 /* QUESTION */, 5: 3 /* QUESTION */ };
 var SELECT_MAX = 64;
+var RELOADS = ["pi/reload", "claude-code/reload"];
 var V2_FRAME_MIN = 640 * 1024;
 var ms2 = (v2) => timestampFromMs(Number(v2));
 function setting(s2, category) {
@@ -16774,7 +16775,7 @@ var Derivation = class {
     if (has("fork")) out.push("fork");
     if (has("clone")) out.push("clone");
     if (has("resume")) out.push("resume");
-    if (has("pi/reload")) out.push("reload");
+    if (RELOADS.some(has)) out.push("reload");
     if (has("navigate")) out.push("navigate_tree");
     if (has("quit")) out.push("stop");
     if (setting(s2, 1)) out.push("list_models", "set_model");
@@ -16879,7 +16880,7 @@ var Derivation = class {
       case "resume":
         return run2("resume", { ref: b2.value.path });
       case "reload":
-        return run2("pi/reload");
+        return run2(RELOADS.find((id2) => action(s2, id2)) ?? "pi/reload");
       case "navigateTree":
         return run2("navigate", { entryId: b2.value.entryId, summarize: b2.value.summarize });
       case "stop":
@@ -18585,7 +18586,7 @@ var EXIT_RESTART = 75;
 
 // extension/src/pircd-cli.ts
 var DAY_MS2 = 24 * 60 * 60 * 1e3;
-var VERSION = true ? "0.5.4-test.10" : "dev";
+var VERSION = true ? "0.5.4-test.11" : "dev";
 function main() {
   process.umask(63);
   const config = configPath();

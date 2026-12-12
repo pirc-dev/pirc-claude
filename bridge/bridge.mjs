@@ -22946,6 +22946,8 @@ var ClaudeSession = class {
         { id: "stop", label: "Stop", available: this.working, unavailableReason: this.working ? "" : "nothing is running" },
         { id: "compact", label: "Compact", available: !this.working, unavailableReason: this.working ? "stop the turn first" : "", takes: [2] },
         { id: "rename", label: "Rename", available: true, takes: [2] },
+        // Claude Code's /reload-plugins: the plugin and its bridge, as installed now.
+        { id: "claude-code/reload", label: "Reload", available: !this.working, unavailableReason: this.working ? "stop the turn first" : "" },
         { id: "mute", label: "Mute", available: !this.model.state.info?.muted },
         { id: "unmute", label: "Unmute", available: !!this.model.state.info?.muted }
       ]
@@ -23198,6 +23200,9 @@ var ClaudeSession = class {
             this.name = a2.text.trim();
             this.model.infoChange({ name: this.name });
             return;
+          case "claude-code/reload":
+            await must({ c: "reload" });
+            return;
           case "mute":
           case "unmute":
             this.model.infoChange({ muted: a2.id === "mute" });
@@ -23435,7 +23440,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.5.4-test.10" : "dev";
+var VERSION = true ? "0.5.4-test.11" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
