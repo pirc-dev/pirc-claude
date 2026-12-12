@@ -2274,7 +2274,7 @@ var require_websocket = __commonJS({
     var http = __require("http");
     var net = __require("net");
     var tls = __require("tls");
-    var { randomBytes: randomBytes8, createHash: createHash3 } = __require("crypto");
+    var { randomBytes: randomBytes8, createHash: createHash4 } = __require("crypto");
     var { Duplex, Readable } = __require("stream");
     var { URL: URL2 } = __require("url");
     var PerMessageDeflate2 = require_permessage_deflate();
@@ -2955,7 +2955,7 @@ var require_websocket = __commonJS({
           abortHandshake(websocket, socket, "Invalid Upgrade header");
           return;
         }
-        const digest = createHash3("sha1").update(key4 + GUID).digest("base64");
+        const digest = createHash4("sha1").update(key4 + GUID).digest("base64");
         if (res.headers["sec-websocket-accept"] !== digest) {
           abortHandshake(websocket, socket, "Invalid Sec-WebSocket-Accept header");
           return;
@@ -3324,7 +3324,7 @@ var require_websocket_server = __commonJS({
     var EventEmitter = __require("events");
     var http = __require("http");
     var { Duplex } = __require("stream");
-    var { createHash: createHash3 } = __require("crypto");
+    var { createHash: createHash4 } = __require("crypto");
     var extension2 = require_extension();
     var PerMessageDeflate2 = require_permessage_deflate();
     var subprotocol2 = require_subprotocol();
@@ -3631,7 +3631,7 @@ var require_websocket_server = __commonJS({
           );
         }
         if (this._state > RUNNING) return abortHandshake(socket, 503);
-        const digest = createHash3("sha1").update(key4 + GUID).digest("base64");
+        const digest = createHash4("sha1").update(key4 + GUID).digest("base64");
         const headers = [
           "HTTP/1.1 101 Switching Protocols",
           "Upgrade: websocket",
@@ -3719,7 +3719,8 @@ var require_websocket_server = __commonJS({
 });
 
 // extension/src/claude/bridge.ts
-import { appendFileSync as appendFileSync3, mkdirSync as mkdirSync7, readFileSync as readFileSync6, writeFileSync as writeFileSync6 } from "node:fs";
+import { createHash as createHash3 } from "node:crypto";
+import { appendFileSync as appendFileSync3, existsSync as existsSync7, mkdirSync as mkdirSync7, readFileSync as readFileSync6, writeFileSync as writeFileSync6 } from "node:fs";
 import { tmpdir as tmpdir2 } from "node:os";
 import { dirname as dirname6, join as join11, resolve as resolve2, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22814,6 +22815,8 @@ var ClaudeSession = class {
         const input = JSON.stringify(u2.input ?? {});
         const changes = changesOf(u2.tool, input, u2.text).map((c2) => Array.isArray(u2.counts) ? { ...c2, added: Number(u2.counts[0]) || 0, removed: Number(u2.counts[1]) || 0 } : c2);
         out2.push(this.resultEntry(u2.tool_use_id, u2.isError === true, u2.text, changes, turnId, at3));
+        const sent = u2.tool === "SendUserFile" && u2.isError !== true ? this.sentEntry(u2.tool_use_id, input, turnId, at3) : void 0;
+        if (sent) out2.push(sent);
       }
     }
     for (; begun && q2 < queued.length; q2++) {
@@ -22853,7 +22856,28 @@ var ClaudeSession = class {
     const input = this.inputs.get(id);
     this.inputs.delete(id);
     const changes = input !== void 0 ? changesOf(name, input, output) : [];
-    this.model.write([this.resultEntry(id, isError, output, changes, this.turnId(), BigInt(this.now()))], { endTools: [callId] });
+    const sent = name === "SendUserFile" && !isError ? this.sentEntry(id, input ?? "{}", this.turnId(), BigInt(this.now())) : void 0;
+    this.model.write([this.resultEntry(id, isError, output, changes, this.turnId(), BigInt(this.now())), ...sent ? [sent] : []], { endTools: [callId] });
+  }
+  // What Claude sent the person (SendUserFile): its images, shown as
+  // images; its other files by name, as their bytes stay on the computer.
+  sentEntry(toolUseId, input, turnId, at3) {
+    let v2;
+    try {
+      v2 = JSON.parse(input);
+    } catch {
+      return void 0;
+    }
+    const files = Array.isArray(v2.files) ? v2.files.filter((f2) => typeof f2 === "string" && f2 !== "") : [];
+    if (!files.length) return void 0;
+    const kept = files.map((f2) => IMAGE.test(f2) ? this.o.keepSent?.(this.model.sessionId, f2) : void 0);
+    const shown = files.flatMap((_f, i2) => kept[i2] ? [kept[i2]] : []);
+    const rest = files.filter((_f, i2) => !kept[i2]);
+    const caption = typeof v2.caption === "string" ? v2.caption.trim() : "";
+    const markdown = [caption, ...rest.map((f2) => `- \`${f2.slice(f2.lastIndexOf("/") + 1)}\``)].filter(Boolean).join("\n");
+    const attachments = images(shown.map((p2) => ({ mimeType: photoType(p2), data: this.o.readPhoto?.(p2) ?? new Uint8Array() })), (i2) => this.photoRef(shown[i2]));
+    const [md] = cutText(markdown);
+    return { id: `${this.callId(toolUseId)}:sent`, turnId, at: at3, kind: { case: "custom", value: { label: SENT_LABEL, markdown: md, images: attachments } } };
   }
   /** A photo's ref, the same for the same file in every run. */
   photoRef(path2) {
@@ -23389,6 +23413,8 @@ function summarize(name, input) {
     return name;
   }
 }
+var SENT_LABEL = "Sent to you";
+var IMAGE = /\.(png|jpe?g|gif|webp)$/i;
 function noPerson(text) {
   const tasks = [...text.matchAll(/<task-notification>([\s\S]*?)<\/task-notification>/g)];
   if (tasks.length && /^\s*<task-notification>/.test(text)) {
@@ -23611,7 +23637,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.5.4-test.19-dev+31a70249b556" : "dev";
+var VERSION = true ? "0.5.4-test.21-dev+3d70bb0e9a9d" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
@@ -23672,6 +23698,21 @@ function savePhoto(sessionId, data, mediaType) {
   const path2 = join11(dir, `${Date.now()}-${Math.random().toString(36).slice(2, 6)}.${ext}`);
   writeFileSync6(path2, data, { mode: 384 });
   return path2;
+}
+var SENT_MAX = 20 << 20;
+function keepSent(sessionId, path2) {
+  try {
+    const data = readFileSync6(path2);
+    if (!data.length || data.length > SENT_MAX) return void 0;
+    const dir = join11(PHOTOS, sessionId || "session");
+    mkdirSync7(dir, { recursive: true, mode: 448 });
+    const ext = /\.([a-z0-9]+)$/i.exec(path2)?.[1]?.toLowerCase() ?? "png";
+    const copy = join11(dir, `sent-${createHash3("sha256").update(data).digest("hex").slice(0, 24)}.${ext}`);
+    if (!existsSync7(copy)) writeFileSync6(copy, data, { mode: 384 });
+    return copy;
+  } catch {
+    return void 0;
+  }
 }
 function readPhoto(path2) {
   if (!resolve2(path2).startsWith(PHOTOS + sep)) return void 0;
@@ -23955,6 +23996,7 @@ function modelLine(e) {
         emit: (b2) => adapter.emitter(c2.model.sessionId)(b2),
         savePhoto,
         readPhoto,
+        keepSent,
         title: titleOf,
         stamps: stampsOf,
         queued: queuedOf,

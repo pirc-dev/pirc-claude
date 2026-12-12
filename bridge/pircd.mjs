@@ -1,4 +1,4 @@
-// PiRC extension-pircd 0.5.4-test.19-dev+31a70249b556. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
+// PiRC extension-pircd 0.5.4-test.21-dev+3d70bb0e9a9d. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
 import { createRequire as __pircCreateRequire } from "node:module";
 const require = __pircCreateRequire(import.meta.url);
 var __create = Object.create;
@@ -16570,7 +16570,7 @@ function itemOf(e, messageId = e.id) {
     case "branchSummary":
       return { ...base, body: { case: "branchSummary", value: { summary: k2.value.summary } } };
     case "custom":
-      return { ...base, body: { case: "extensionMessage", value: { type: k2.value.label, text: k2.value.markdown } } };
+      return { ...base, body: { case: "extensionMessage", value: { type: k2.value.label, text: k2.value.markdown, images: k2.value.images.filter((x2) => x2.inline.length > 0).map((x2) => ({ mimeType: x2.mediaType, data: x2.inline })) } } };
     case "command":
       return { ...base, body: { case: "extensionMessage", value: { type: k2.value.name, text: k2.value.output } } };
   }
@@ -18586,7 +18586,7 @@ var EXIT_RESTART = 75;
 
 // extension/src/pircd-cli.ts
 var DAY_MS2 = 24 * 60 * 60 * 1e3;
-var VERSION = true ? "0.5.4-test.19-dev+31a70249b556" : "dev";
+var VERSION = true ? "0.5.4-test.21-dev+3d70bb0e9a9d" : "dev";
 function main() {
   process.umask(63);
   const config = configPath();
