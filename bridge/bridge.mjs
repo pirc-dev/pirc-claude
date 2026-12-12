@@ -2874,9 +2874,9 @@ var require_websocket = __commonJS({
         opts.auth = `${parsedUrl.username}:${parsedUrl.password}`;
       }
       if (isIpcUrl) {
-        const parts = opts.path.split(":");
-        opts.socketPath = parts[0];
-        opts.path = parts[1];
+        const parts2 = opts.path.split(":");
+        opts.socketPath = parts2[0];
+        opts.path = parts2[1];
       }
       let req;
       if (opts.followRedirects) {
@@ -11733,10 +11733,10 @@ function equal(a2, b2) {
   return d2 === 0;
 }
 var hex2 = (b2) => Array.from(b2, (x2) => x2.toString(16).padStart(2, "0")).join("");
-function concat(...parts) {
-  const out2 = new Uint8Array(parts.reduce((n2, p2) => n2 + p2.length, 0));
+function concat(...parts2) {
+  const out2 = new Uint8Array(parts2.reduce((n2, p2) => n2 + p2.length, 0));
   let at3 = 0;
-  for (const p2 of parts) {
+  for (const p2 of parts2) {
     out2.set(p2, at3);
     at3 += p2.length;
   }
@@ -11770,23 +11770,23 @@ function leb128(n2) {
   } while (n2 > 0);
   return out2;
 }
-function framed(context, ...parts) {
+function framed(context, ...parts2) {
   if (context.length === 0) throw new RangeError("framed: empty context");
   for (let i2 = 0; i2 < context.length; i2++) {
     const c2 = context.charCodeAt(i2);
     if (c2 < 32 || c2 > 126) throw new RangeError(`framed: context character 0x${c2.toString(16)} at ${i2}`);
   }
-  const prefixes = parts.map((p2) => leb128(p2.length));
+  const prefixes = parts2.map((p2) => leb128(p2.length));
   let size = context.length + 1;
-  for (let i2 = 0; i2 < parts.length; i2++) size += prefixes[i2].length + parts[i2].length;
+  for (let i2 = 0; i2 < parts2.length; i2++) size += prefixes[i2].length + parts2[i2].length;
   const out2 = new Uint8Array(size);
   for (let i2 = 0; i2 < context.length; i2++) out2[i2] = context.charCodeAt(i2);
   let at3 = context.length + 1;
-  for (let i2 = 0; i2 < parts.length; i2++) {
+  for (let i2 = 0; i2 < parts2.length; i2++) {
     out2.set(prefixes[i2], at3);
     at3 += prefixes[i2].length;
-    out2.set(parts[i2], at3);
-    at3 += parts[i2].length;
+    out2.set(parts2[i2], at3);
+    at3 += parts2[i2].length;
   }
   return out2;
 }
@@ -13509,11 +13509,11 @@ var ModelAdapter = class {
   }
   snapshot(s3, requestId) {
     s3.flush();
-    const parts = split(snapshotState(s3.state));
-    parts.forEach((p2, i2) => {
+    const parts2 = split(snapshotState(s3.state));
+    parts2.forEach((p2, i2) => {
       const ok = this.link.sendFrame({
         case: "snapshot",
-        value: create(SnapshotSchema, { sessionId: s3.sessionId, state: p2, requestId, more: i2 < parts.length - 1, pushed: this.pushed.get(s3.sessionId) ?? 0n })
+        value: create(SnapshotSchema, { sessionId: s3.sessionId, state: p2, requestId, more: i2 < parts2.length - 1, pushed: this.pushed.get(s3.sessionId) ?? 0n })
       });
       if (!ok) this.lost();
     });
@@ -13586,18 +13586,18 @@ function split(state) {
   let total = 0;
   for (const e of state.entries) total += size(e);
   if (total <= PART_BYTES) return [state];
-  const parts = [[]];
+  const parts2 = [[]];
   let n2 = 0;
   for (const e of state.entries) {
     const b2 = size(e);
-    if (n2 + b2 > PART_BYTES && parts[parts.length - 1].length) {
-      parts.push([]);
+    if (n2 + b2 > PART_BYTES && parts2[parts2.length - 1].length) {
+      parts2.push([]);
       n2 = 0;
     }
-    parts[parts.length - 1].push(e);
+    parts2[parts2.length - 1].push(e);
     n2 += b2;
   }
-  return parts.map((p2, i2) => i2 === 0 ? { ...state, entries: p2 } : create(SessionStateSchema, { entries: p2 }));
+  return parts2.map((p2, i2) => i2 === 0 ? { ...state, entries: p2 } : create(SessionStateSchema, { entries: p2 }));
 }
 
 // extension/src/live.ts
@@ -22213,11 +22213,11 @@ function standIn(agent, first) {
   }
   let echo = true;
   async function sendPrompt(content, deliverAs) {
-    const parts = typeof content === "string" ? [{ type: "text", text: content }] : content;
+    const parts2 = typeof content === "string" ? [{ type: "text", text: content }] : content;
     live()?.onInput();
-    const r2 = await agent.prompt(parts, deliverAs === "steer" && state.working);
+    const r2 = await agent.prompt(parts2, deliverAs === "steer" && state.working);
     if (!r2.ok) return log(`prompt failed: ${r2.text}`);
-    if (echo) endMessage(userMessage(typeof content === "string" ? content : parts));
+    if (echo) endMessage(userMessage(typeof content === "string" ? content : parts2));
   }
   const emptyUsage = () => ({ input: 0, output: 0, cacheRead: 0, cacheWrite: 0, totalTokens: 0, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } });
   let assistant;
@@ -23433,6 +23433,32 @@ function typed(text) {
   return text;
 }
 
+// extension/src/claude/parts.ts
+var PARTS_MAX = 64;
+var HistoryParts = class {
+  parts = [];
+  /**
+   * A plugin line, as the bridge should read it: undefined for a part, which
+   * is held; a hello with the parts before it joined to its history; any
+   * other line unchanged.
+   */
+  take(e) {
+    if (e.t === "history") {
+      if (Array.isArray(e.rows) && this.parts.length < PARTS_MAX) this.parts.push(e.rows);
+      else this.parts.push([]);
+      return void 0;
+    }
+    if (e.t !== "hello") return e;
+    const parts2 = this.parts;
+    this.parts = [];
+    const want = typeof e.parts === "number" ? e.parts : 0;
+    const history = Array.isArray(e.history) ? e.history : [];
+    if (want === 0 && !parts2.length) return e;
+    if (want !== parts2.length || parts2.some((p2) => !p2.length)) return { ...e, history, historyPartial: true };
+    return { ...e, history: [...parts2.flat(), ...history] };
+  }
+};
+
 // extension/src/claude/past.ts
 import { closeSync as closeSync4, fstatSync, openSync as openSync4, readdirSync as readdirSync4, readSync, statSync as statSync4 } from "node:fs";
 import { homedir as homedir3 } from "node:os";
@@ -23584,7 +23610,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.5.4-test.15-dev+67d07752c5c2" : "dev";
+var VERSION = true ? "0.5.4-test.17-dev+53277b75d825" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
@@ -23605,9 +23631,9 @@ function command(c2) {
 }
 var PIRCD = join11(dirname6(fileURLToPath(import.meta.url)), "pircd.mjs");
 var PHOTOS = join11(tmpdir2(), "pirc-claude");
-function promptText2(parts) {
-  let text = parts.filter((p2) => p2.type === "text").map((p2) => p2.text).join("\n");
-  const images2 = parts.filter((p2) => p2.type === "image");
+function promptText2(parts2) {
+  let text = parts2.filter((p2) => p2.type === "text").map((p2) => p2.text).join("\n");
+  const images2 = parts2.filter((p2) => p2.type === "image");
   if (images2.length) {
     const dir = join11(PHOTOS, s2.state.sessionId || "session");
     mkdirSync7(dir, { recursive: true, mode: 448 });
@@ -23661,7 +23687,7 @@ var s2 = standIn(
     requests: ["prompt", "abort", "setModel", "setThinkingLevel", "compact", "rename", "answer", "attachmentChunk", "historyRequest", "listModels", "statsRequest", "listCommands", "setMuted"],
     models: () => MODELS,
     api: "anthropic-messages",
-    prompt: (parts, steer) => command({ c: "prompt", text: promptText2(parts), wait: steer ? false : void 0 }),
+    prompt: (parts2, steer) => command({ c: "prompt", text: promptText2(parts2), wait: steer ? false : void 0 }),
     abort: () => void command({ c: "abort" }),
     compact: (instructions) => command({ c: "compact", instructions }),
     rename: (name) => void command({ c: "rename", name }),
@@ -23831,8 +23857,11 @@ var replacing;
 var REPLACED_WAIT_MS = 3e4;
 var TRACE = process.env.PIRC_CLAUDE_TRACE;
 var calls = /* @__PURE__ */ new Map();
-function onLine(e) {
-  if (TRACE) appendFileSync3(TRACE, JSON.stringify(e).slice(0, 400) + "\n");
+var parts = new HistoryParts();
+function onLine(line) {
+  if (TRACE) appendFileSync3(TRACE, JSON.stringify(line).slice(0, 400) + "\n");
+  const e = parts.take(line);
+  if (!e) return;
   modelLine(e);
   switch (e.t) {
     case "hello":
