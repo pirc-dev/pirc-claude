@@ -14,14 +14,39 @@ const S: {
   planFile: string | undefined
   asks: Set<string>
   answers: Map<string, Answer | 'closed'>
+  // The bridge's request for each answer given, replied to once the ask
+  // takes it, or refused if it goes first.
+  replies: Map<string, number>
   calls: number
-} = { token: undefined, turnId: undefined, model: undefined, effort: undefined, planFile: undefined, asks: new Set(), answers: new Map(), calls: 0 }
+  // Why the command this plugin is running was blocked, if it was: seen at
+  // its own prompt.submit, as $.command.run does not say.
+  dropped: Map<string, string>
+} = { token: undefined, turnId: undefined, model: undefined, effort: undefined, planFile: undefined, asks: new Set(), answers: new Map(), replies: new Map(), calls: 0, dropped: new Map() }
 
 const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max']
 
 function send($: any, o: object) {
-  if (S.token === undefined) return
-  $.process.send({ token: S.token, text: JSON.stringify(o) + '\n' }).catch(() => {})
+  void sent($, o)
+}
+
+// The same, saying whether the line went.
+async function sent($: any, o: object): Promise<boolean> {
+  if (S.token === undefined) return false
+  try {
+    await $.process.send({ token: S.token, text: JSON.stringify(o) + '\n' })
+    return true
+  } catch (err) {
+    $.ui.log(`pirc: a line to the bridge was lost: ${String(err)}`)
+    return false
+  }
+}
+
+// An answer's fate, told to the bridge: taken, or beaten to it.
+function settle($: any, id: string, taken: boolean) {
+  const rid = S.replies.get(id)
+  if (rid === undefined) return
+  S.replies.delete(id)
+  send($, taken ? { t: 'reply', rid, ok: true, text: '' } : { t: 'reply', rid, ok: false, text: 'conflict: answered first' })
 }
 
 async function handle($: any, c: any) {
@@ -29,9 +54,12 @@ async function handle($: any, c: any) {
   let text = ''
   try {
     switch (c.c) {
-      case 'prompt':
-        await $.prompt.submit({ text: c.text, asUser: true, wait: c.wait === false ? false : undefined })
+      case 'prompt': {
+        // Blocked (a hook, a plugin, a limit): the client is told why.
+        const r: any = await $.prompt.submit({ text: c.text, asUser: true, wait: c.wait === false ? false : undefined })
+        if (r?.drop !== undefined) [ok, text] = [false, `blocked: ${r.drop}`]
         break
+      }
       case 'abort':
         if (S.turnId !== undefined) await $.turn.abort({ turnId: S.turnId })
         break
@@ -43,6 +71,20 @@ async function handle($: any, c: any) {
       case 'effort':
         S.effort = EFFORTS.includes(c.level) ? c.level : undefined
         break
+      // A client's slash command: a skill, the person's own, a plugin's.
+      case 'run': {
+        // Its block is told by its own prompt.submit, by name and args, so
+        // two runs in flight are not mixed up; a moment's wait lets one
+        // raised just after the run resolves be heard.
+        const key = `${c.command} ${c.args ?? ''}`
+        S.dropped.delete(key)
+        text = (await $.command.run({ command: c.command, args: c.args ?? '' }))?.text ?? ''
+        if (!S.dropped.has(key)) await $.clock.sleep(50).catch(() => {})
+        const why = S.dropped.get(key)
+        S.dropped.delete(key)
+        if (why !== undefined) [ok, text] = [false, `blocked: ${why}`]
+        break
+      }
       case 'rename':
         text = (await $.command.run({ command: 'rename', args: c.name }))?.text ?? ''
         break
@@ -51,8 +93,17 @@ async function handle($: any, c: any) {
         void reportUsage($)
         break
       case 'answer':
+        // Only one still asked: one answered at the terminal, or given up
+        // on, was answered first.
+        if (!S.asks.has(c.id) || S.answers.has(c.id)) {
+          ok = false
+          text = 'conflict: answered first'
+          break
+        }
         S.answers.set(c.id, c.decision)
-        break
+        // Replied to when the ask takes it (settle).
+        if (c.rid !== undefined) S.replies.set(c.id, c.rid)
+        return
       case 'status':
         $.ui.status(c.text)
         break
@@ -168,19 +219,11 @@ export const register: Register = on => {
     const opened = await $.process.open({ argv: ['/usr/bin/env', 'node', bridge] })
     S.token = opened.token
     void loop($).catch(err => $.ui.log(`pirc: ${String(err)}`))
-    const info = await $.session.info()
-    const history = await $.session.messages().catch(() => [])
-    send($, {
-      t: 'hello',
-      sessionId: await $.session.id(),
-      cwd: await $.session.cwd(),
-      transcript: info.transcriptPath ?? '',
-      model: await $.session.model(),
-      history,
-    })
+    // Its own command first, so that hello lists it.
+    await $.command.register({ name: 'pirc', description: 'PiRC: join this computer to your account', argumentHint: 'join [--replace]' }).catch(() => {})
+    await hello($)
     void reportUsage($)
     $.ui.status('PiRC: starting')
-    await $.command.register({ name: 'pirc', description: 'PiRC: join this computer to your account', argumentHint: 'join [--replace]' }).catch(() => {})
     return r
   })
 
@@ -197,7 +240,11 @@ export const register: Register = on => {
   on('command.run', async ($, e, next) => {
     if (e.origin?.kind !== 'plugin') {
       if (e.command === 'model') S.model = undefined
-      if (e.command === 'effort') S.effort = undefined
+      if (e.command === 'effort') {
+        S.effort = undefined
+        // What clients show as the current level: the one typed, if any.
+        send($, { t: 'effort', level: e.args.trim().split(/\s+/)[0] ?? '' })
+      }
     }
     return next(e)
   })
@@ -208,16 +255,37 @@ export const register: Register = on => {
     return next(e)
   })
 
+  // A /clear, a resume or a fork goes on in this process under another
+  // session, with no session.start: the bridge hears of it here.
+  on('classic.SessionStart', async ($, e: any, next) => {
+    const r = await next(e)
+    if (S.token && !e.agent_type && (e.source === 'clear' || e.source === 'resume' || e.source === 'fork')) await hello($).catch(err => $.ui.log(`pirc: ${String(err)}`))
+    return r
+  })
+
   on('session.end', async ($, e, next) => {
     send($, { t: 'end', reason: e.reason })
     return next(e)
   })
 
-  // Prompts typed here; a prompt the bridge sent is not heard (re-entry), and
-  // the bridge shows it itself.
+  // Prompts typed here, slash commands as typed, and those no person typed;
+  // a prompt the bridge sent is not heard (re-entry), and the bridge shows
+  // it itself.
   on('prompt.submit', async ($, e, next) => {
-    const r = await next(e)
-    if (!e.isMeta && e.command === undefined) send($, { t: 'user', text: e.text, images: e.attachments?.length ?? 0 })
+    const r: any = await next(e)
+    // This plugin's own command, run for a client: the bridge shows it; a
+    // block is the client's to hear of.
+    const own = (e as any).origin?.kind === 'plugin' && (e as any).origin?.name === 'pirc'
+    if (own) {
+      if (r?.drop !== undefined && e.command) S.dropped.set(`${e.command.name} ${e.command.args}`, String(r.drop))
+      return r
+    }
+    // Blocked: it never went in.
+    if (r?.drop !== undefined) return r
+    if (!e.isMeta) {
+      const text = e.command ? `/${e.command.name}${e.command.args ? ` ${e.command.args}` : ''}` : e.text
+      send($, { t: 'user', text, images: e.attachments?.length ?? 0, origin: e.origin?.kind ?? '' })
+    }
     return r
   })
 
@@ -262,10 +330,23 @@ export const register: Register = on => {
     return r
   })
 
+  // A compaction of the main conversation, once done: its summary (the
+  // first message it leaves) and sizes, for clients' history.
+  on('session.compact', async ($, e, next) => {
+    const r: any = await next(e)
+    const x: any = e
+    if (x.agentId === undefined && x.trigger !== 'precompute' && r && !r.skip) {
+      send($, { t: 'compacted', summary: String(r.messages?.[0]?.text ?? ''), tokensBefore: r.tokensBefore, tokensAfter: r.tokensAfter, auto: x.trigger === 'auto' })
+    }
+    return r
+  })
+
   on('turn.complete', ($, e, next) => {
     const x: any = e
     if (x.agentId === undefined) {
-      send($, { t: 'turn_end', aborted: x.isAborted === true })
+      send($, { t: 'turn_end', aborted: x.isAborted === true, reason: x.reason })
+      // Commands that came since (an MCP server's prompts, a skill).
+      void commands($).then(list => send($, { t: 'commands', commands: list }))
       S.turnId = undefined
       void reportUsage($)
     }
@@ -277,6 +358,7 @@ export const register: Register = on => {
     if (e.status !== 'waiting') {
       for (const id of S.asks) {
         S.answers.set(id, 'closed')
+        settle($, id, false)
         send($, { t: 'ask_closed', id })
       }
       S.asks.clear()
@@ -291,6 +373,14 @@ export const register: Register = on => {
     const id = Math.random().toString(36).slice(2, 10)
     const input: any = e.tool_input
     S.asks.add(id)
+    // Asked no more: answered at the terminal or given up on. Clients stop
+    // showing it, and a later answer is refused.
+    const gone = () => {
+      settle($, id, false)
+      if (S.asks.delete(id)) send($, { t: 'ask_closed', id })
+      S.answers.delete(id)
+    }
+    next.signal.addEventListener('abort', gone, { once: true })
     send($, {
       t: 'ask',
       id,
@@ -306,6 +396,7 @@ export const register: Register = on => {
         if (a !== undefined) {
           S.asks.delete(id)
           S.answers.delete(id)
+          settle($, id, true)
           send($, { t: 'ask_closed', id })
           if (a.behavior === 'deny') return { decision: { behavior: 'deny', message: a.message ?? 'Denied from PiRC.', ...(a.interrupt ? { interrupt: true } : {}) } }
           if (a.answers) return { decision: { behavior: 'allow', updatedInput: { ...input, answers: a.answers } } }
@@ -316,8 +407,101 @@ export const register: Register = on => {
     } catch (err) {
       $.ui.log(`pirc: waiting for an answer failed: ${String(err)}`)
     }
-    S.asks.delete(id)
-    S.answers.delete(id)
+    gone()
+    next.signal.removeEventListener('abort', gone)
     return next(e)
   })
+}
+
+// The session this process is on now, for the bridge: at the start, and
+// after a /clear or a resume puts another in its place.
+async function hello($: any) {
+  const info = await $.session.info()
+  // A ranged read, as only one names each row's uuid: what the bridge finds
+  // each one's time by.
+  const got = await $.session.messages({ last: 4096 }).catch(() => [])
+  const rows = Array.isArray(got) ? got : []
+  const history = trimmed(rows)
+  const hello = {
+    t: 'hello',
+    sessionId: await $.session.id(),
+    cwd: await $.session.cwd(),
+    transcript: info.transcriptPath ?? '',
+    // A client's choice still applies after a /clear or a resume.
+    model: S.model ?? (await $.session.model()),
+    effort: S.effort ?? '',
+    history,
+    // Rows left out: past the 4096 read, or past the budget.
+    historyPartial: history.length < rows.length || rows.length >= 4096,
+    // The slash commands Claude Code has: what typed text would run.
+    commands: await commands($),
+  }
+  // Too big after all: the session is shared still, without its past.
+  if (!(await sent($, hello)) && history.length) await sent($, { ...hello, history: [], historyPartial: true })
+}
+
+async function commands($: any) {
+  return (await $.command.list().catch(() => [])).map((c: any) => ({ name: c.name, description: c.description, source: c.source }))
+}
+
+// The history as the bridge reads it, small enough for one line to it
+// (`$.process.send` takes 4 MiB at most): each text cut, the oldest rows
+// left out past the budget.
+const TEXT_MAX = 64 * 1024
+const HELLO_BUDGET = 3 * 1024 * 1024
+function trimmed(rows: any[]): any[] {
+  const cut = (t: unknown) => (typeof t === 'string' ? t.slice(0, TEXT_MAX) : undefined)
+  const out = rows.map(r => ({
+    role: r.role,
+    text: cut(r.text) ?? '',
+    uuid: r.uuid,
+    toolUses: (r.toolUses ?? []).map((u: any) => ({ tool_use_id: u.tool_use_id ?? u.id, tool: u.tool ?? u.name, input: cutAll(u.input), counts: counts(u.input), text: cut(u.text), isError: u.isError })),
+  }))
+  let size = 0
+  for (let i = out.length - 1; i >= 0; i--) {
+    let n = utf8Bytes(JSON.stringify(out[i]))
+    // A row too big even cut (texts nested past cutAll's reach, or very
+    // many): kept with its tools' inputs left out, rather than ending the
+    // history there.
+    if (n > ROW_MAX) {
+      const r = out[i]!
+      r.text = r.text.slice(0, 4096)
+      r.toolUses = r.toolUses.map((u: any) => ({ ...u, input: {}, text: typeof u.text === 'string' ? u.text.slice(0, 4096) : u.text }))
+      n = utf8Bytes(JSON.stringify(r))
+    }
+    size += n
+    if (size > HELLO_BUDGET) return out.slice(i + 1)
+  }
+  return out
+}
+const ROW_MAX = 512 * 1024
+
+// An edit's or a write's lines added and removed, counted before its input
+// is cut, as the cut text would count fewer.
+function counts(input: any): [number, number] | undefined {
+  const n = (t: unknown) => (typeof t === 'string' && t !== '' ? t.replace(/\n$/, '').split('\n').length : 0)
+  if (!input || typeof input !== 'object') return undefined
+  if (typeof input.content === 'string') return [n(input.content), 0]
+  const edits: any[] = Array.isArray(input.edits) ? input.edits : typeof input.new_string === 'string' || typeof input.old_string === 'string' ? [input] : []
+  if (!edits.length) return undefined
+  return edits.reduce((t: [number, number], e: any) => [t[0] + n(e?.new_string), t[1] + n(e?.old_string)], [0, 0])
+}
+
+// A tool's input with each text in it cut, as a write's content can be
+// megabytes.
+function cutAll(v: unknown, depth = 0): unknown {
+  if (typeof v === 'string') return v.slice(0, TEXT_MAX)
+  if (depth > 16 || v === null || typeof v !== 'object') return depth > 16 ? undefined : v
+  if (Array.isArray(v)) return v.map(x => cutAll(x, depth + 1))
+  return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, cutAll(x, depth + 1)]))
+}
+
+// A line's size as sent: UTF-8 bytes, not UTF-16 units.
+function utf8Bytes(s: string): number {
+  let n = 0
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i)
+    n += c < 0x80 ? 1 : c < 0x800 ? 2 : c >= 0xd800 && c <= 0xdfff ? 2 : 3
+  }
+  return n
 }
