@@ -22717,9 +22717,26 @@ var ClaudeSession = class {
         this.model.closeRequest(id, outcome);
         return this.state();
       }
+      case "task":
+        return this.task(e);
+      case "task_end":
+        return this.model.childRemoved(String(e.id));
       case "end":
         return this.model.ended(1);
     }
+  }
+  // A background task the session runs, for clients to see and stop.
+  task(t2) {
+    if (typeof t2.id !== "string" || !t2.id) return;
+    this.model.child({
+      id: t2.id,
+      kind: [1, 3, 4, 5].includes(Number(t2.kind)) ? Number(t2.kind) : 4,
+      title: String(t2.title ?? "") || "Background task",
+      detail: String(t2.detail ?? ""),
+      model: typeof t2.model === "string" ? t2.model : "",
+      state: { status: 2 },
+      canStop: true
+    });
   }
   /** The terminal's place changed: the info says the new one. */
   placeChanged() {
@@ -22752,6 +22769,7 @@ var ClaudeSession = class {
     this.actions();
     if (Array.isArray(h2.commands)) this.listCommands(h2.commands);
     this.history(h2.history ?? []);
+    for (const t2 of Array.isArray(h2.tasks) ? h2.tasks : []) this.task(t2);
   }
   history(rows) {
     let n2 = 0;
@@ -23166,8 +23184,14 @@ var ClaudeSession = class {
       return r2;
     };
     return {
-      // A client photo's bytes, from its file.
       other: async (c2) => {
+        if (c2.body.case === "child") {
+          const { childId, change } = c2.body.value;
+          if (change !== 1) throw new Refused(NOT_OFFERED, "Claude Code's background tasks take no messages");
+          if (!this.model.state.children.some((x2) => x2.id === childId)) throw new Refused(GONE, "that task has ended");
+          await must({ c: "stopTask", id: childId });
+          return;
+        }
         const { ref, offset } = bytesAsked(c2);
         const path2 = this.photos.get(ref);
         return bytesReply(path2 ? this.o.readPhoto?.(path2) : void 0, path2 ? photoType(path2) : "", offset);
@@ -23560,7 +23584,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.5.4-test.14" : "dev";
+var VERSION = true ? "0.5.4-test.15-dev+67d07752c5c2" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },

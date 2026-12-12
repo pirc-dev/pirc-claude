@@ -1,11 +1,12 @@
 {
   "name": "pirc",
-  "version": "0.1.590",
+  "version": "0.1.592",
   "description": "Puts your Claude Code sessions on PiRC beside your pi sessions, to follow and drive them from a phone or a browser. Experimental.",
   "author": {
     "name": "Justino Ltd",
     "url": "https://pirc.dev"
   },
   "homepage": "https://pirc.dev",
-  "license": "MIT"
+  "license": "MIT",
+  "types": "./types/index.d.ts"
 }
