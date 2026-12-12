@@ -3721,7 +3721,7 @@ var require_websocket_server = __commonJS({
 // extension/src/claude/bridge.ts
 import { appendFileSync as appendFileSync3, mkdirSync as mkdirSync7, readFileSync as readFileSync6, writeFileSync as writeFileSync6 } from "node:fs";
 import { tmpdir as tmpdir2 } from "node:os";
-import { dirname as dirname6, join as join11 } from "node:path";
+import { dirname as dirname6, join as join11, resolve as resolve2, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createInterface } from "node:readline";
 
@@ -6190,7 +6190,7 @@ function createFileRegistry(...args) {
         if (seen.has(protoFileName)) {
           continue;
         }
-        const dep = resolve2(protoFileName);
+        const dep = resolve3(protoFileName);
         if (!dep) {
           throw new Error(`Unable to resolve ${protoFileName}, imported by ${file.name}`);
         }
@@ -6204,7 +6204,7 @@ function createFileRegistry(...args) {
       return deps.concat(...deps.map(recurseDeps));
     };
     const input = args[0];
-    const resolve2 = args[1];
+    const resolve3 = args[1];
     const seen = /* @__PURE__ */ new Set();
     for (const file of [input, ...recurseDeps(input)].reverse()) {
       addFile(file, registry);
@@ -14765,8 +14765,8 @@ function parseGiven(data) {
   return place(data);
 }
 function run(cmd, args, env) {
-  return new Promise((resolve2, reject) => {
-    execFile(cmd, args, { env, timeout: DETECT_MS, encoding: "utf8" }, (err, out2) => err ? reject(err) : resolve2(out2));
+  return new Promise((resolve3, reject) => {
+    execFile(cmd, args, { env, timeout: DETECT_MS, encoding: "utf8" }, (err, out2) => err ? reject(err) : resolve3(out2));
   });
 }
 async function tmuxPlace(env) {
@@ -14783,7 +14783,7 @@ function herdrSession(path2) {
   return {
     ask(method, params) {
       const id = `pirc-${++n2}`;
-      return new Promise((resolve2, reject) => {
+      return new Promise((resolve3, reject) => {
         if (closed) return reject(new Error("herdr did not answer in time"));
         const socket = createConnection(path2);
         open.add(socket);
@@ -14795,7 +14795,7 @@ function herdrSession(path2) {
           open.delete(socket);
           socket.destroy();
           if (err) reject(err);
-          else resolve2(result);
+          else resolve3(result);
         };
         socket.setEncoding("utf8");
         socket.on("data", (d2) => {
@@ -14945,11 +14945,11 @@ function piCommand(argv = process.argv, execPath = process.execPath) {
 }
 function runsPi(command2, env) {
   return new Promise(
-    (resolve2) => execFile2(
+    (resolve3) => execFile2(
       command2[0],
       [...command2.slice(1), "--version"],
       { env, timeout: LAUNCH_MS, encoding: "utf8" },
-      (err, _out, stderr) => resolve2(err ? (stderr.trim().split("\n")[0] || err.message).slice(0, 300) : void 0)
+      (err, _out, stderr) => resolve3(err ? (stderr.trim().split("\n")[0] || err.message).slice(0, 300) : void 0)
     )
   );
 }
@@ -15067,7 +15067,7 @@ function herdrLauncher(env, connect2 = herdrSession) {
   };
 }
 var runLaunch = (cmd, args, env) => new Promise(
-  (resolve2, reject) => execFile2(cmd, args, { env, timeout: LAUNCH_MS, encoding: "utf8" }, (err, out2, stderr) => err ? reject(new Error((stderr || err.message).trim().split("\n")[0])) : resolve2(out2))
+  (resolve3, reject) => execFile2(cmd, args, { env, timeout: LAUNCH_MS, encoding: "utf8" }, (err, out2, stderr) => err ? reject(new Error((stderr || err.message).trim().split("\n")[0])) : resolve3(out2))
 );
 function rexLauncher(env, at3, exec = runLaunch, wait = (ms2) => new Promise((r2) => setTimeout(r2, ms2)), here = rexHere) {
   if (!at3) return void 0;
@@ -16226,13 +16226,20 @@ function tailText(s3, max = TEXT_MAX) {
   if (lo < s3.length && /[\uDC00-\uDFFF]/.test(s3[lo])) lo++;
   return [s3.slice(lo), true];
 }
-function images(imgs) {
+function imageRef(entryId, i2) {
+  return `img:${entryId}:${i2}`;
+}
+function itemImages(c2) {
+  const b2 = c2.body;
+  return b2.case === "userMessage" || b2.case === "toolResult" || b2.case === "extensionMessage" ? b2.value.images : [];
+}
+function images(imgs, ref) {
   let room = TEXT_MAX;
   const out2 = [];
-  for (const i2 of imgs) {
+  for (const [n2, i2] of imgs.entries()) {
     const fits = i2.data.length <= room;
     if (fits) room -= i2.data.length;
-    out2.push({ $typeName: "pirc.v2alpha1.Attachment", name: "", mediaType: i2.mimeType, size: BigInt(i2.data.length), ref: "", inline: fits ? i2.data : new Uint8Array() });
+    out2.push({ $typeName: "pirc.v2alpha1.Attachment", name: "", mediaType: i2.mimeType, size: BigInt(i2.data.length), ref: ref?.(n2) ?? "", inline: fits ? i2.data : new Uint8Array() });
   }
   return out2;
 }
@@ -16282,7 +16289,7 @@ function modelEntries(conv, parent = "", kept = () => "") {
       case "userMessage": {
         const [text, cut2] = cutText(b2.value.text);
         const files = b2.value.attachments.map((f2) => ({ $typeName: "pirc.v2alpha1.Attachment", name: f2.name, mediaType: f2.mimeType, size: f2.size, ref: "", inline: new Uint8Array() }));
-        push({ ...base, id: c2.entryId, cut: cut2, kind: { case: "user", value: { text, attachments: [...images(b2.value.images), ...files], from: 0 } } }, c2.entryId);
+        push({ ...base, id: c2.entryId, cut: cut2, kind: { case: "user", value: { text, attachments: [...images(b2.value.images, (i2) => imageRef(c2.entryId, i2)), ...files], from: 0 } } }, c2.entryId);
         break;
       }
       case "assistantMessage": {
@@ -16349,7 +16356,7 @@ function modelEntries(conv, parent = "", kept = () => "") {
               ...r2.durationMs !== void 0 ? { durationMs: BigInt(r2.durationMs) } : {},
               ...r2.exitCode !== void 0 ? { exitCode: r2.exitCode } : {},
               changes: r2.diff && path2 ? [fileChange(path2, r2.diff)] : [],
-              images: images(r2.images)
+              images: images(r2.images, (i2) => imageRef(c2.entryId, i2))
             }
           }
         }, c2.entryId);
@@ -16365,12 +16372,25 @@ function modelEntries(conv, parent = "", kept = () => "") {
         break;
       case "extensionMessage": {
         const [markdown, cut2] = cutText(b2.value.text);
-        push({ ...base, id: c2.entryId, cut: cut2, title: b2.value.type, text: markdown.slice(0, 300), kind: { case: "custom", value: { label: b2.value.type, markdown, images: images(b2.value.images) } } }, c2.entryId);
+        push({ ...base, id: c2.entryId, cut: cut2, title: b2.value.type, text: markdown.slice(0, 300), kind: { case: "custom", value: { label: b2.value.type, markdown, images: images(b2.value.images, (i2) => imageRef(c2.entryId, i2)) } } }, c2.entryId);
         break;
       }
     }
   }
   return out2;
+}
+
+// extension/src/model/detail.ts
+var DETAIL_PIECE = 512 * 1024;
+function bytesAsked(c2) {
+  if (c2.body.case !== "detail" || c2.body.value.part !== 4) throw new Refused(NOT_OFFERED, "not offered by this agent");
+  return { ref: c2.body.value.ref, offset: Number(c2.body.value.offset) };
+}
+function bytesReply(data, mediaType, offset) {
+  if (!data) throw new Refused(GONE, "that is no longer here");
+  if (offset < 0 || offset > data.length) throw new Refused(GONE, "past the end");
+  const end = Math.min(data.length, offset + DETAIL_PIECE);
+  return create(SessionReplySchema, { body: { case: "detail", value: { data: data.subarray(offset, end), mediaType, more: end < data.length } } });
 }
 
 // extension/src/pi/model.ts
@@ -16430,7 +16450,7 @@ var PiModel = class {
   }
   /** Live's request, answered: its reply. */
   ask(body, files = []) {
-    return new Promise((resolve2) => this.live.onRequest(create(SessionMessageSchema, { body }), resolve2, files));
+    return new Promise((resolve3) => this.live.onRequest(create(SessionMessageSchema, { body }), resolve3, files));
   }
   /** Live's request, carried out, or Refused with its reason. */
   async must(body, files = []) {
@@ -16704,6 +16724,13 @@ var PiModel = class {
       },
       // pi's tree: each branch by its last entry.
       other: async (c2) => {
+        if (c2.body.case === "detail") {
+          const { ref, offset } = bytesAsked(c2);
+          const m2 = /^img:(.+):(\d+)$/.exec(ref);
+          const item = m2 ? this.live.branchItems().find((x2) => x2.entryId === m2[1]) : void 0;
+          const img = item ? itemImages(item)[Number(m2[2])] : void 0;
+          return bytesReply(img?.data, img?.mimeType ?? "", offset);
+        }
         if (c2.body.case !== "listBranches") throw new Refused(NOT_OFFERED, "not offered by this agent");
         const r2 = await this.must({ case: "listTree", value: { requestId: this.rid() } });
         if (r2.body.case !== "tree") throw new Refused(FAILED, "pi gave no tree");
@@ -17632,7 +17659,7 @@ var DeviceJoin = class {
     this.secret = d2.random(SECRET_BYTES);
     this.lookup = newLookup(d2.random);
     this.text = joinText(this.lookup, this.secret);
-    this.done = new Promise((resolve2, reject) => this.settle = { resolve: resolve2, reject });
+    this.done = new Promise((resolve3, reject) => this.settle = { resolve: resolve3, reject });
     this.conn = new HostedConnection({
       origin: d2.origin,
       accountId: new Uint8Array(0),
@@ -19603,7 +19630,7 @@ function parseLaunch(v2) {
   return { problem: 'host.json "launch" must be "auto", "rex", "tmux", "herdr", a command, or {"command": [...]}' };
 }
 var runTool = (cmd, args, env) => new Promise(
-  (resolve2, reject) => execFile3(cmd, args, { env, timeout: TMUX_MS, encoding: "utf8" }, (err, out2, stderr) => err ? reject(new Error((stderr || err.message).trim().split("\n")[0])) : resolve2(out2))
+  (resolve3, reject) => execFile3(cmd, args, { env, timeout: TMUX_MS, encoding: "utf8" }, (err, out2, stderr) => err ? reject(new Error((stderr || err.message).trim().split("\n")[0])) : resolve3(out2))
 );
 var Launching = class {
   constructor(o2 = {}) {
@@ -19851,7 +19878,7 @@ var Launching = class {
     const spawn = this.o.spawn ?? spawnChild;
     const env = { PATH: r2.path || process.env.PATH || "/usr/bin:/bin", HOME: this.home };
     for (const k2 of ["USER", "LANG", "TMPDIR", "PIRC_CONFIG"]) if (process.env[k2]) env[k2] = process.env[k2];
-    return new Promise((resolve2, reject) => {
+    return new Promise((resolve3, reject) => {
       let child;
       try {
         child = spawn(s3.command[0], ["launch", ...s3.command.slice(1)], { cwd: this.home, env, detached: true, stdio: ["pipe", "ignore", "pipe"] });
@@ -19867,7 +19894,7 @@ var Launching = class {
         clearTimeout(timer);
         child.stderr?.destroy();
         if (e) reject(e);
-        else resolve2();
+        else resolve3();
       };
       child.stderr?.setEncoding("utf8");
       child.stderr?.on("data", (d2) => {
@@ -20329,7 +20356,7 @@ var Questions = class {
     if (given?.aborted) closing.abort();
     given?.addEventListener("abort", () => closing.abort(), { once: true });
     const p2 = this.add(q2, true);
-    return new Promise((resolve2, reject) => {
+    return new Promise((resolve3, reject) => {
       let settled = false;
       const settle = (how, f2) => {
         if (settled) return;
@@ -20338,14 +20365,14 @@ var Questions = class {
         f2();
       };
       p2.answer = (value) => {
-        settle("client", () => resolve2(value));
+        settle("client", () => resolve3(value));
         closing.abort();
       };
       const since = Date.now();
       run2({ ...opts, signal: closing.signal }).then(
         (v2) => settle(
           given?.aborted ? "withdrawn" : v2 !== void 0 ? "answered" : opts?.timeout && Date.now() - since >= opts.timeout - 50 ? "expired" : "dismissed",
-          () => resolve2(v2)
+          () => resolve3(v2)
         ),
         (e) => settle("withdrawn", () => reject(e))
       );
@@ -21705,13 +21732,13 @@ var PircdLink = class {
   }
   connectOnce() {
     const path2 = readRecord(this.pidPath)?.socket || this.o.paths.socket;
-    return new Promise((resolve2) => {
+    return new Promise((resolve3) => {
       const s3 = connect(path2);
       s3.once("connect", () => {
         s3.removeAllListeners("error");
-        resolve2(s3);
+        resolve3(s3);
       });
-      s3.once("error", () => resolve2(void 0));
+      s3.once("error", () => resolve3(void 0));
     });
   }
   async waitConnect(ms2) {
@@ -21807,10 +21834,10 @@ var PircdLink = class {
     }
   }
   greet(socket) {
-    return new Promise((resolve2) => {
+    return new Promise((resolve3) => {
       const t2 = setTimeout(() => {
         socket.destroy();
-        resolve2(void 0);
+        resolve3(void 0);
       }, WELCOME_MS);
       let settled = false;
       const done = (w2) => {
@@ -21818,7 +21845,7 @@ var PircdLink = class {
         settled = true;
         clearTimeout(t2);
         socket.removeAllListeners("close");
-        resolve2(w2);
+        resolve3(w2);
       };
       socket.on("error", () => {
       });
@@ -21958,15 +21985,15 @@ var PircdLink = class {
   status(timeoutMs = 2e3) {
     const s3 = this.socket;
     if (!s3) return Promise.resolve(void 0);
-    return new Promise((resolve2) => {
+    return new Promise((resolve3) => {
       const t2 = setTimeout(() => {
         const i2 = this.statusWaiters.indexOf(w2);
         if (i2 >= 0) this.statusWaiters.splice(i2, 1);
-        resolve2(void 0);
+        resolve3(void 0);
       }, timeoutMs);
       const w2 = (st2) => {
         clearTimeout(t2);
-        resolve2(st2);
+        resolve3(st2);
       };
       this.statusWaiters.push(w2);
       this.send(s3, { case: "status", value: {} });
@@ -22067,9 +22094,9 @@ function standIn(agent, first) {
     appendCustomMessageEntry: (customType, content, display, details2) => append({ type: "custom_message", customType, content, display, details: details2 })
   };
   function waitClosed(opts) {
-    return new Promise((resolve2) => {
-      if (opts?.signal?.aborted) return resolve2(void 0);
-      opts?.signal?.addEventListener("abort", () => resolve2(void 0), { once: true });
+    return new Promise((resolve3) => {
+      if (opts?.signal?.aborted) return resolve3(void 0);
+      opts?.signal?.addEventListener("abort", () => resolve3(void 0), { once: true });
     });
   }
   const ui = {
@@ -22316,11 +22343,11 @@ function standIn(agent, first) {
     }
   }
   function questionnaire2(id, questions) {
-    return new Promise((resolve2) => {
+    return new Promise((resolve3) => {
       const done = (v2) => {
         off();
         closers.delete(id);
-        resolve2(v2);
+        resolve3(v2);
       };
       const off = pi.events.on("rpiv:ask-user:answer", (d2) => {
         const a2 = d2;
@@ -22553,6 +22580,8 @@ var ClaudeSession = class {
   commandNames;
   lastReply = "";
   pending = /* @__PURE__ */ new Map();
+  // Each client photo's file, by its ref (photoRef).
+  photos = /* @__PURE__ */ new Map();
   // Asks a client's answer is on its way to: the plugin's close of one
   // waits for the answer's reply, which says who answered it.
   answering = /* @__PURE__ */ new Map();
@@ -22732,9 +22761,12 @@ var ClaudeSession = class {
       const t2 = r2.uuid ? stamps.get(r2.uuid) : void 0;
       if (t2) at3 = BigInt(t2);
       if (r2.role === "user") {
-        const text = typed(r2.text ?? "");
-        if (text) turnId = `h${++turns}`;
-        if (text) out2.push({ id: this.id(`h${n2++}`), turnId, at: at3, ...this.cut(text, (t3) => ({ kind: { case: "user", value: { text: t3, from: 0 } } })) });
+        const { text, paths } = photoPaths(typed(r2.text ?? ""));
+        const found = paths.map((p2) => this.o.readPhoto?.(p2));
+        const attachments = images(paths.map((p2, i2) => ({ mimeType: photoType(p2), data: found[i2] ?? new Uint8Array() })), (i2) => found[i2] ? this.photoRef(paths[i2]) : "");
+        if (!text && !attachments.length) continue;
+        turnId = `h${++turns}`;
+        out2.push({ id: this.id(`h${n2++}`), turnId, at: at3, ...this.cut(text, (t3) => ({ kind: { case: "user", value: { text: t3, attachments, from: 0 } } })) });
         continue;
       }
       const uses = r2.toolUses ?? [];
@@ -22782,11 +22814,17 @@ var ClaudeSession = class {
     const changes = input !== void 0 ? changesOf(name, input, output) : [];
     this.model.write([this.resultEntry(id, isError, output, changes, this.turnId(), BigInt(this.now()))], { endTools: [callId] });
   }
-  user(text, from, client = "", idempotencyKey = "") {
-    if (!text) return "";
+  /** A photo's ref, the same for the same file in every run. */
+  photoRef(path2) {
+    const ref = `photo:${path2.slice(path2.lastIndexOf("/") + 1)}`;
+    this.photos.set(ref, path2);
+    return ref;
+  }
+  user(text, from, client = "", idempotencyKey = "", attachments = []) {
+    if (!text && !attachments.length) return "";
     const id = this.id(`u${this.userN++}`);
-    this.model.write([{ id, turnId: this.working ? this.turnId() : `t${this.turn + 1}`, at: BigInt(this.now()), ...this.cut(text, (t2) => ({ kind: { case: "user", value: { text: t2, from, client, idempotencyKey } } })) }]);
-    this.model.infoChange({ latest: { from: from || 1, text: text.slice(0, 300), at: BigInt(this.now()) } });
+    this.model.write([{ id, turnId: this.working ? this.turnId() : `t${this.turn + 1}`, at: BigInt(this.now()), ...this.cut(text, (t2) => ({ kind: { case: "user", value: { text: t2, attachments, from, client, idempotencyKey } } })) }]);
+    this.model.infoChange({ latest: { from: from || 1, text: previewText(text, attachments.length), at: BigInt(this.now()) } });
     return id;
   }
   // The step's reply item is made with its first text, so that a step
@@ -23106,6 +23144,12 @@ var ClaudeSession = class {
       return r2;
     };
     return {
+      // A client photo's bytes, from its file.
+      other: async (c2) => {
+        const { ref, offset } = bytesAsked(c2);
+        const path2 = this.photos.get(ref);
+        return bytesReply(path2 ? this.o.readPhoto?.(path2) : void 0, path2 ? photoType(path2) : "", offset);
+      },
       prompt: async (p2, client, key4) => {
         if (p2.attachments.some((at3) => !at3.mediaType.startsWith("image/"))) throw new Refused(NOT_OFFERED, "Claude Code takes photos only");
         if (!p2.command && !p2.text.trim() && !p2.attachments.length) throw new Refused(INVALID, "an empty prompt");
@@ -23117,13 +23161,10 @@ var ClaudeSession = class {
           await must({ c: "run", command: p2.command, args: p2.text });
           return this.user(`/${p2.command}${p2.text ? ` ${p2.text}` : ""}`, 2, client, key4);
         }
-        let text = p2.text;
-        for (const at3 of p2.attachments) text += `
-
-[Photo from PiRC: ${this.o.savePhoto(this.model.sessionId, at3.inline, at3.mediaType)}]`;
-        text = text.trim();
+        const paths = p2.attachments.map((at3) => this.o.savePhoto(this.model.sessionId, at3.inline, at3.mediaType));
+        const text = [p2.text, ...paths.map(photoLine)].join("\n\n").trim();
         await must({ c: "prompt", text, wait: steer ? false : void 0 });
-        return this.user(text, 2, client, key4);
+        return this.user(p2.text.trim(), 2, client, key4, images(p2.attachments.map((a2) => ({ mimeType: a2.mediaType, data: a2.inline })), (i2) => this.photoRef(paths[i2])));
       },
       answer: async (a2, r2, client) => {
         const decision = this.decide(r2, a2);
@@ -23301,6 +23342,25 @@ function summarize(name, input) {
     return name;
   }
 }
+function photoLine(path2) {
+  return `[Photo from PiRC: ${path2}]`;
+}
+var PHOTO_LINES = /\n*\[Photo from PiRC: ([^\]\n]+)\]/g;
+function photoPaths(text) {
+  const paths = [];
+  const rest = text.replace(PHOTO_LINES, (_2, path2) => {
+    paths.push(path2);
+    return "";
+  });
+  return { text: paths.length ? rest.trim() : text, paths };
+}
+function photoType(path2) {
+  const ext = /\.([a-z0-9]+)$/.exec(path2)?.[1] ?? "png";
+  return `image/${ext === "jpg" ? "jpeg" : ext}`;
+}
+function previewText(text, photos) {
+  return text ? text.slice(0, 300) : photos > 1 ? `${photos} images` : photos ? "An image" : "";
+}
 function typed(text) {
   const command2 = /<command-name>([^<]*)<\/command-name>/.exec(text);
   if (command2) {
@@ -23440,7 +23500,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.5.4-test.11" : "dev";
+var VERSION = true ? "0.5.4-test.12" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
@@ -23454,17 +23514,18 @@ var replies = /* @__PURE__ */ new Map();
 var nextRid = 1;
 function command(c2) {
   const rid = nextRid++;
-  return new Promise((resolve2) => {
-    replies.set(rid, resolve2);
+  return new Promise((resolve3) => {
+    replies.set(rid, resolve3);
     out({ ...c2, rid });
   });
 }
 var PIRCD = join11(dirname6(fileURLToPath(import.meta.url)), "pircd.mjs");
+var PHOTOS = join11(tmpdir2(), "pirc-claude");
 function promptText2(parts) {
   let text = parts.filter((p2) => p2.type === "text").map((p2) => p2.text).join("\n");
   const images2 = parts.filter((p2) => p2.type === "image");
   if (images2.length) {
-    const dir = join11(tmpdir2(), "pirc-claude", s2.state.sessionId || "session");
+    const dir = join11(PHOTOS, s2.state.sessionId || "session");
     mkdirSync7(dir, { recursive: true, mode: 448 });
     for (const [i2, img] of images2.entries()) {
       const ext = (img.mimeType ?? "image/png").split("/")[1]?.replace(/[^a-z0-9]/g, "") || "png";
@@ -23472,7 +23533,7 @@ function promptText2(parts) {
       writeFileSync6(path2, Buffer.from(img.data ?? "", "base64"), { mode: 384 });
       text += `
 
-[Photo from PiRC: ${path2}]`;
+${photoLine(path2)}`;
     }
   }
   return text.trim();
@@ -23494,12 +23555,20 @@ var adapter = new ModelAdapter(
 );
 var claude;
 function savePhoto(sessionId, data, mediaType) {
-  const dir = join11(tmpdir2(), "pirc-claude", sessionId || "session");
+  const dir = join11(PHOTOS, sessionId || "session");
   mkdirSync7(dir, { recursive: true, mode: 448 });
   const ext = mediaType.split("/")[1]?.replace(/[^a-z0-9]/g, "") || "png";
   const path2 = join11(dir, `${Date.now()}-${Math.random().toString(36).slice(2, 6)}.${ext}`);
   writeFileSync6(path2, data, { mode: 384 });
   return path2;
+}
+function readPhoto(path2) {
+  if (!resolve2(path2).startsWith(PHOTOS + sep)) return void 0;
+  try {
+    return readFileSync6(path2);
+  } catch {
+    return void 0;
+  }
 }
 var s2 = standIn(
   {
@@ -23771,6 +23840,7 @@ function modelLine(e) {
         command,
         emit: (b2) => adapter.emitter(c2.model.sessionId)(b2),
         savePhoto,
+        readPhoto,
         title: titleOf,
         stamps: stampsOf,
         readPlan: (path2) => {
