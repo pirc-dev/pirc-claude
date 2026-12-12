@@ -22522,6 +22522,9 @@ var TOOL_KIND2 = {
 };
 var WHERE = { session: "for this session", localSettings: "in this project, for you", projectSettings: "in this project", userSettings: "everywhere", cliArg: "for this session" };
 var MODE = { acceptEdits: "accept edits", default: "ask before edits", plan: "plan", auto: "auto", dontAsk: "don't ask", bypassPermissions: "bypass permissions" };
+function placeInfo(p2) {
+  return p2 ? { kind: p2.kind, group: p2.group, groupNumber: p2.groupNumber, window: p2.window, windowNumber: p2.windowNumber, pane: p2.pane, display: p2.display } : void 0;
+}
 var ClaudeSession = class {
   model;
   o;
@@ -22686,6 +22689,10 @@ var ClaudeSession = class {
         return this.model.ended(1);
     }
   }
+  /** The terminal's place changed: the info says the new one. */
+  placeChanged() {
+    if (this.model) this.model.infoChange({ place: placeInfo(this.o.place?.()) });
+  }
   hello(h2) {
     const id = typeof h2.model === "string" ? h2.model : String(h2.model?.id ?? "");
     this.current = this.modelNamed(id) ?? this.current;
@@ -22706,7 +22713,8 @@ var ClaudeSession = class {
       deliveries: [1, 2],
       currency: "USD",
       // The plugin left the oldest rows out, or all of them.
-      historyPartial: h2.historyPartial === true
+      historyPartial: h2.historyPartial === true,
+      place: placeInfo(this.o.place?.())
     });
     this.settings();
     this.actions();
@@ -23427,7 +23435,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.5.4-test.7" : "dev";
+var VERSION = true ? "0.5.4-test.10" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
@@ -23731,6 +23739,11 @@ function onLine(e) {
 }
 var ending;
 var endingTimer;
+var places = new PlaceTracker(
+  () => claude?.placeChanged(),
+  (err) => s2.host.fail("place", err),
+  () => detectPlace(process.env)
+);
 function modelLine(e) {
   if (e.t === "reply") return;
   try {
@@ -23762,9 +23775,11 @@ function modelLine(e) {
             return void 0;
           }
         },
-        replaces
+        replaces,
+        place: () => places.current
       });
       c2.onLine(e);
+      void places.refresh();
       claude = c2;
       adapter.add(c2.model);
       return;
@@ -23777,6 +23792,7 @@ function modelLine(e) {
       return;
     }
     claude?.onLine(e);
+    if (e.t === "user" && claude) void places.refresh();
     if (e.t === "end" && claude) adapter.remove(claude.model.sessionId);
   } catch (err) {
     s2.host.fail("claude model", err);
