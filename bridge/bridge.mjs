@@ -18820,6 +18820,7 @@ var Channel = class {
         }
         const hello = f3.body.case === "hello";
         if (hello === (this.speaks === 2)) break;
+        if (hello) this.dropToday();
         this.speaks = 2;
         this.host.v2(this, f3);
         return true;
@@ -18881,6 +18882,18 @@ var Channel = class {
     }
     this.pump();
     this.release();
+  }
+  // At the hello: every frame queued is of today's protocol (a session's
+  // announcement, message or resync, queued before it), which a channel
+  // that speaks v2 must not carry, so all go. The frame being sent ends
+  // first, before any of v2's.
+  dropToday() {
+    for (const q2 of this.queues.values()) clearTimeout(q2.resyncTimer);
+    this.queues.clear();
+    this.turns = [];
+    this.queued = 0;
+    this.otherBytes = 0;
+    this.madeBytes = 0;
   }
   queue(key4) {
     let q2 = this.queues.get(key4);
@@ -19021,6 +19034,7 @@ var Channel = class {
   }
   /** An answer to this client's own request, watching or not. */
   answer(instanceId, sessionId, message) {
+    if (this.speaks === 2) return true;
     return this.enqueue(keyOf(instanceId, sessionId), this.encode(instanceId, sessionId, { case: "message", value: message }), false);
   }
   /** Sends a frame to the client, when ready; false if the channel is over. */
@@ -19029,6 +19043,7 @@ var Channel = class {
   }
   /** A session's frame, as an answer is sent: in its session's turn, never dropped. */
   sendSession(s3) {
+    if (this.speaks === 2) return true;
     return this.enqueue(keyOf(s3.instanceId, s3.sessionId), toBinary(ChannelFrameSchema, create(ChannelFrameSchema, { body: { case: "session", value: s3 } })), false);
   }
   // The next frame, from the sessions in turn.
@@ -23412,7 +23427,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.5.4-test.6" : "dev";
+var VERSION = true ? "0.5.4-test.7" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },

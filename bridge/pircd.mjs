@@ -1,4 +1,4 @@
-// PiRC extension-pircd 0.5.4-test.6. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
+// PiRC extension-pircd 0.5.4-test.7. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
 import { createRequire as __pircCreateRequire } from "node:module";
 const require = __pircCreateRequire(import.meta.url);
 var __create = Object.create;
@@ -13768,6 +13768,7 @@ var Channel = class {
         }
         const hello = f3.body.case === "hello";
         if (hello === (this.speaks === 2)) break;
+        if (hello) this.dropToday();
         this.speaks = 2;
         this.host.v2(this, f3);
         return true;
@@ -13829,6 +13830,18 @@ var Channel = class {
     }
     this.pump();
     this.release();
+  }
+  // At the hello: every frame queued is of today's protocol (a session's
+  // announcement, message or resync, queued before it), which a channel
+  // that speaks v2 must not carry, so all go. The frame being sent ends
+  // first, before any of v2's.
+  dropToday() {
+    for (const q2 of this.queues.values()) clearTimeout(q2.resyncTimer);
+    this.queues.clear();
+    this.turns = [];
+    this.queued = 0;
+    this.otherBytes = 0;
+    this.madeBytes = 0;
   }
   queue(key2) {
     let q2 = this.queues.get(key2);
@@ -13969,6 +13982,7 @@ var Channel = class {
   }
   /** An answer to this client's own request, watching or not. */
   answer(instanceId, sessionId, message) {
+    if (this.speaks === 2) return true;
     return this.enqueue(keyOf(instanceId, sessionId), this.encode(instanceId, sessionId, { case: "message", value: message }), false);
   }
   /** Sends a frame to the client, when ready; false if the channel is over. */
@@ -13977,6 +13991,7 @@ var Channel = class {
   }
   /** A session's frame, as an answer is sent: in its session's turn, never dropped. */
   sendSession(s2) {
+    if (this.speaks === 2) return true;
     return this.enqueue(keyOf(s2.instanceId, s2.sessionId), toBinary(ChannelFrameSchema, create(ChannelFrameSchema, { body: { case: "session", value: s2 } })), false);
   }
   // The next frame, from the sessions in turn.
@@ -18570,7 +18585,7 @@ var EXIT_RESTART = 75;
 
 // extension/src/pircd-cli.ts
 var DAY_MS2 = 24 * 60 * 60 * 1e3;
-var VERSION = true ? "0.5.4-test.6" : "dev";
+var VERSION = true ? "0.5.4-test.7" : "dev";
 function main() {
   process.umask(63);
   const config = configPath();
