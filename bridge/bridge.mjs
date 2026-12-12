@@ -22589,6 +22589,10 @@ var ClaudeSession = class {
   costSoFar = 0;
   spent = 0;
   name = "";
+  // A name a client gave that Claude Code has not applied yet (it waits
+  // for the turn to end): shown meanwhile, over the transcript's.
+  naming = "";
+  namingTurn = 0;
   userN = 0;
   // Ids are this run's, so that a resumed session's never name another
   // entry the same: Claude Code's lines carry no ids of their own, and its
@@ -22628,6 +22632,7 @@ var ClaudeSession = class {
         return;
       }
       case "turn_start":
+        this.rename();
         this.turn++;
         this.aborted = false;
         this.failed = false;
@@ -23021,6 +23026,10 @@ var ClaudeSession = class {
   }
   rename() {
     const name = this.o.title(this.transcript);
+    if (this.naming) {
+      if (name !== this.naming && this.turn <= this.namingTurn) return;
+      this.naming = "";
+    }
     if (name && name !== this.name) {
       this.name = name;
       this.model.infoChange({ name });
@@ -23309,7 +23318,8 @@ var ClaudeSession = class {
           case "rename":
             if (!a2.text.trim()) throw new Refused(INVALID, "a name, please");
             await must({ c: "rename", name: a2.text.trim() });
-            this.name = a2.text.trim();
+            this.name = this.naming = a2.text.trim();
+            this.namingTurn = this.turn;
             this.model.infoChange({ name: this.name });
             return;
           case "claude-code/reload":
@@ -23637,7 +23647,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.5.4-test.21-dev+3d70bb0e9a9d" : "dev";
+var VERSION = true ? "0.5.4-test.23-dev+4376e0d9b1cc" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
