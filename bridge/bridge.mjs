@@ -14322,7 +14322,7 @@ import { homedir as homedir2 } from "node:os";
 import { basename as basename2, join as join6 } from "node:path";
 
 // extension/src/place.ts
-import { execFile } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { createConnection } from "node:net";
 
 // node_modules/.pnpm/ws@8.22.0/node_modules/ws/wrapper.mjs
@@ -14862,11 +14862,77 @@ async function herdrPlace(env) {
 function rexPlace(at3) {
   return place({ kind: "rex", group: at3.session, window: at3.window, windowNumber: at3.windowNumber, pane: at3.pane });
 }
+var REX_MOVES = /* @__PURE__ */ new Set([
+  "window_label_changed",
+  "session_label_changed",
+  "session_view_changed",
+  "window_created",
+  "window_closed",
+  "block_label_changed",
+  "session_created",
+  "session_removed"
+]);
+function rexMoved(line) {
+  let e;
+  try {
+    e = JSON.parse(line);
+  } catch {
+    return false;
+  }
+  return REX_MOVES.has(String(e?.payload?.event?.type ?? "")) || REX_MOVES.has(String(e?.type ?? ""));
+}
+function rexFollow(env = process.env, start2 = spawn) {
+  return (p2, moved, ended) => {
+    if (p2.kind !== "rex") return void 0;
+    let stopped = false;
+    let kill = () => {
+    };
+    void (async () => {
+      const at3 = await rexHere(env, run).catch(() => void 0);
+      const rex = rexBin(env);
+      if (stopped) return;
+      if (!at3 || !rex) return ended();
+      const child = start2(rex, [...rexServer(at3.server), "events", "--json"], { env, stdio: ["ignore", "pipe", "ignore"] });
+      child.unref();
+      child.stdout?.unref?.();
+      const onExit = () => child.kill();
+      process.once("exit", onExit);
+      kill = () => {
+        process.off("exit", onExit);
+        child.kill();
+      };
+      let buf = "";
+      child.stdout?.setEncoding("utf8");
+      child.stdout?.on("data", (d2) => {
+        buf += d2;
+        let i2;
+        while ((i2 = buf.indexOf("\n")) >= 0) {
+          const line = buf.slice(0, i2);
+          buf = buf.slice(i2 + 1);
+          if (rexMoved(line)) moved();
+        }
+      });
+      child.on("error", () => {
+      });
+      child.on("close", () => {
+        process.off("exit", onExit);
+        if (!stopped) ended();
+      });
+    })();
+    return () => {
+      stopped = true;
+      kill();
+    };
+  };
+}
 async function detectPlace(env = process.env, seen) {
   const rex = await rexHere(env, run);
   seen?.(rex);
   return (rex && rexPlace(rex)) ?? await herdrPlace(env) ?? await tmuxPlace(env);
 }
+var PLACE_POLL_MS = 15e3;
+var PLACE_FOLLOWED_POLL_MS = 12e4;
+var MOVED_SETTLE_MS = 200;
 var PlaceTracker = class {
   constructor(onChange, onError, detect = () => detectPlace()) {
     this.onChange = onChange;
@@ -14881,15 +14947,76 @@ var PlaceTracker = class {
   given;
   checking;
   again = false;
+  watching;
+  timer;
+  settle;
+  unfollow;
+  listeners = [];
   get current() {
     return this.given ? this.given.place : this.detected;
+  }
+  /** Also told of each change, after onChange. */
+  listen(fn) {
+    this.listeners.push(fn);
+  }
+  changed() {
+    this.onChange();
+    for (const fn of this.listeners) fn();
+  }
+  /** Checks now, then on the multiplexer's changes and every so often, until stop. */
+  watch(w2 = {}) {
+    if (this.watching) return;
+    this.watching = w2;
+    this.arm();
+    void this.refresh();
+  }
+  stop() {
+    this.watching = void 0;
+    clearInterval(this.timer);
+    clearTimeout(this.settle);
+    this.timer = this.settle = void 0;
+    const u2 = this.unfollow;
+    this.unfollow = void 0;
+    u2?.();
+  }
+  arm() {
+    clearInterval(this.timer);
+    const w2 = this.watching;
+    if (!w2) return;
+    const ms2 = this.unfollow ? w2.followedPollMs ?? PLACE_FOLLOWED_POLL_MS : w2.pollMs ?? PLACE_POLL_MS;
+    this.timer = setInterval(() => void this.refresh(), ms2);
+    this.timer.unref?.();
+  }
+  moved = () => {
+    if (this.settle || !this.watching) return;
+    this.settle = setTimeout(() => {
+      this.settle = void 0;
+      void this.refresh();
+    }, MOVED_SETTLE_MS);
+    this.settle.unref?.();
+  };
+  // Following starts once a place it can follow is found; one that ends
+  // is started again by a later check.
+  follow(p2) {
+    const f2 = this.watching?.follow;
+    if (!f2 || this.unfollow || !p2) return;
+    const me2 = {};
+    me2.stop = f2(p2, this.moved, () => {
+      me2.ended = true;
+      if (!me2.stop || this.unfollow !== me2.stop) return;
+      this.unfollow = void 0;
+      this.arm();
+    });
+    if (!me2.stop || me2.ended) return;
+    this.unfollow = me2.stop;
+    this.arm();
   }
   // From the pirc:place event.
   give(data) {
     const before2 = key2(this.current);
     const p2 = parseGiven(data);
     this.given = p2 === null ? void 0 : { place: p2 };
-    if (key2(this.current) !== before2) this.onChange();
+    if (key2(this.current) !== before2) this.changed();
     if (p2 === null) void this.refresh();
   }
   // Checks again; concurrent calls share one check, and a call during one
@@ -14911,9 +15038,10 @@ var PlaceTracker = class {
           continue;
         }
         if (this.given) return;
+        this.follow(p2);
         if (key2(p2) !== key2(this.detected)) {
           this.detected = p2;
-          this.onChange();
+          this.changed();
         }
       } while (this.again);
     })().finally(() => this.checking = void 0);
@@ -19875,13 +20003,13 @@ var Launching = class {
   command(s3, r2, req) {
     const group = r2.rex ? { kind: "rex", server: r2.rex.server, session: r2.rex.session, sessionId: r2.rex.sessionId, block: r2.rex.block, window: r2.rex.window } : r2.tmux ? { kind: "tmux", socket: r2.tmux.socket, session: r2.tmux.session, window: r2.tmux.window } : r2.herdr ? { kind: "herdr", socket: r2.herdr.socket, workspace: r2.herdr.workspace } : null;
     const input = JSON.stringify({ v: 1, cwd: req.cwd, command: r2.command, env: req.env, name: req.name, group }) + "\n";
-    const spawn = this.o.spawn ?? spawnChild;
+    const spawn2 = this.o.spawn ?? spawnChild;
     const env = { PATH: r2.path || process.env.PATH || "/usr/bin:/bin", HOME: this.home };
     for (const k2 of ["USER", "LANG", "TMPDIR", "PIRC_CONFIG"]) if (process.env[k2]) env[k2] = process.env[k2];
     return new Promise((resolve3, reject) => {
       let child;
       try {
-        child = spawn(s3.command[0], ["launch", ...s3.command.slice(1)], { cwd: this.home, env, detached: true, stdio: ["pipe", "ignore", "pipe"] });
+        child = spawn2(s3.command[0], ["launch", ...s3.command.slice(1)], { cwd: this.home, env, detached: true, stdio: ["pipe", "ignore", "pipe"] });
       } catch (e) {
         return reject(new Error(`the launch command could not be run: ${e.message}`));
       }
@@ -20836,6 +20964,7 @@ var Host = class _Host {
       for (const live of lives) live?.dispose();
       old.conn?.stop();
       old.hosted?.stop();
+      old.places?.stop?.();
     } catch (e) {
       this.fail("previous version", e);
     }
@@ -20889,6 +21018,7 @@ var Host = class _Host {
     this.suspended = void 0;
     this.log(`session ${id} (${ev.reason})`);
     void this.places.refresh();
+    this.places.watch({ follow: rexFollow(process.env) });
     if (!this.conn && !this.hosted && !this.pircd) this.connect();
     else if (this.state.kind === "ready") this.announce(this.live);
     this.showStatus();
@@ -21810,17 +21940,17 @@ var PircdLink = class {
   spawn() {
     const cmd = this.o.command();
     const log = openSync3(join9(this.o.paths.stateDir, LOG_FILE), "a", 384);
-    const spawn = this.o.spawn ?? spawnChild2;
+    const spawn2 = this.o.spawn ?? spawnChild2;
     const opts = { detached: true, stdio: ["ignore", log, log], env: this.o.env, cwd: this.o.cwd };
     const plain2 = () => {
       const [file, args] = !this.o.spawn && process.platform !== "win32" ? ["/bin/sh", ["-c", '"$@" &', "sh", ...cmd]] : [cmd[0], cmd.slice(1)];
-      const c2 = spawn(file, args, opts);
+      const c2 = spawn2(file, args, opts);
       c2.on("error", (e) => this.o.log(`pircd: ${e.message}`));
       c2.unref();
     };
     try {
       if (this.o.systemd) {
-        const c2 = spawn("systemd-run", ["--user", "--scope", "--quiet", "--collect", "--", ...cmd], { ...opts, env: { ...this.o.env, XDG_RUNTIME_DIR: `/run/user/${this.o.uid}` } });
+        const c2 = spawn2("systemd-run", ["--user", "--scope", "--quiet", "--collect", "--", ...cmd], { ...opts, env: { ...this.o.env, XDG_RUNTIME_DIR: `/run/user/${this.o.uid}` } });
         const began = Date.now();
         c2.on("error", () => plain2());
         c2.on("exit", (code) => {
@@ -23675,7 +23805,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.5.4-test.26-dev+843ddae518c9" : "dev";
+var VERSION = true ? "0.5.4-test.27-dev+147c0247fe8a" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
@@ -24006,11 +24136,8 @@ function onLine(line) {
 }
 var ending;
 var endingTimer;
-var places = new PlaceTracker(
-  () => claude?.placeChanged(),
-  (err) => s2.host.fail("place", err),
-  () => detectPlace(process.env)
-);
+var places = s2.host.places;
+places.listen(() => claude?.placeChanged());
 function modelLine(e) {
   if (e.t === "reply") return;
   try {
