@@ -1,4 +1,4 @@
-// PiRC extension-pircd 0.5.4-test.27-dev+147c0247fe8a. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
+// PiRC extension-pircd 0.5.4-test.28. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
 import { createRequire as __pircCreateRequire } from "node:module";
 const require = __pircCreateRequire(import.meta.url);
 var __create = Object.create;
@@ -12472,6 +12472,16 @@ function pircdSettings(path2 = configPath(), env = process.env) {
     stateDir: typeof f2.pircdStateDir === "string" && f2.pircdStateDir ? f2.pircdStateDir : void 0
   };
 }
+function agentArgs(agent, path2 = configPath()) {
+  let f2;
+  try {
+    f2 = readFile(path2);
+  } catch {
+    return [];
+  }
+  const args = f2.agents?.[agent]?.args;
+  return Array.isArray(args) && args.every((a2) => typeof a2 === "string") ? args : [];
+}
 function readFile(path2) {
   try {
     return JSON.parse(readFileSync3(path2, "utf8"));
@@ -17248,6 +17258,10 @@ var HISTORY_PAGES = 25;
 var HISTORY_PAGE = 200;
 var CHUNKS_KEPT_MS = 10 * 6e4;
 var PENDING_MAX = 4096;
+function agentCommand(m2, l2, extra = []) {
+  const fill = (args, v2) => args.map((a2) => a2.replaceAll("{}", v2));
+  return [...m2.launchCommand, ...extra, ...l2.name && m2.nameArgs.length ? fill(m2.nameArgs, l2.name) : [], ...l2.resume ? fill(m2.resumeArgs, l2.resume) : []];
+}
 var Carry = class {
   constructor(o2) {
     this.o = o2;
@@ -17521,8 +17535,7 @@ ${who}
   async launchAgent(l2) {
     const m2 = l2.manifest;
     if (!m2?.launchCommand.length) throw new Error(`${l2.agent} cannot be launched here`);
-    const fill = (args, v2) => args.map((a2) => a2.replaceAll("{}", v2));
-    const command = [...m2.launchCommand, ...l2.name && m2.nameArgs.length ? fill(m2.nameArgs, l2.name) : [], ...l2.resume ? fill(m2.resumeArgs, l2.resume) : []];
+    const command = agentCommand(m2, l2, (this.o.agentArgs ?? agentArgs)(l2.agent));
     if (l2.resume && !m2.resumeArgs.length) throw new Error(`${l2.agent} cannot resume a past session here`);
     if (m2.headless) {
       const child = spawn(command[0], command.slice(1), { cwd: l2.path, env: { ...process.env, ...m2.launchEnv, [LAUNCH_ENV]: l2.launchId }, detached: true, stdio: "ignore" });
@@ -18036,7 +18049,8 @@ var Machine = class {
       try {
         const report = o2.own ? await this.aloneNow(newest?.report) : this.besideGroup(o2.named, reporting);
         if (!report.command.length) throw new Error("no pi has run here since pircd started, so it does not know how to run pi: start one");
-        await this.o.launching.launch(this.o.setting(), report, { cwd: value.cwd, name: launchName(value.name), launchId: requestId });
+        const extra = (this.o.agentArgs ?? agentArgs)("pi");
+        await this.o.launching.launch(this.o.setting(), extra.length ? { ...report, command: [...report.command, ...extra] } : report, { cwd: value.cwd, name: launchName(value.name), launchId: requestId });
         reply = accepted(requestId);
         this.o.log(`launched ${requestId} in ${value.cwd}`);
       } catch (e) {
@@ -18586,7 +18600,7 @@ var EXIT_RESTART = 75;
 
 // extension/src/pircd-cli.ts
 var DAY_MS2 = 24 * 60 * 60 * 1e3;
-var VERSION = true ? "0.5.4-test.27-dev+147c0247fe8a" : "dev";
+var VERSION = true ? "0.5.4-test.28" : "dev";
 function main() {
   process.umask(63);
   const config = configPath();
