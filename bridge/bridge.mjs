@@ -20064,6 +20064,9 @@ function vars(env) {
   return Object.entries(env).flatMap(([k2, v2]) => ["-e", `${k2}=${v2}`]);
 }
 var sleep = (ms2) => new Promise((r2) => setTimeout(r2, ms2));
+function reportFrame(r2) {
+  return { case: "report", value: { rex: r2.rex, tmux: r2.tmux, herdr: r2.herdr, command: r2.command, path: r2.path, shell: r2.shell, env: r2.env, tmuxTmpdir: r2.tmuxTmpdir ?? "", rexServer: r2.rexServer ?? "" } };
+}
 async function ownReport(env, command2, tmuxAt2, herdrWorkspace, rexAt = async () => void 0) {
   const rex = await rexAt().catch(() => void 0);
   const r2 = envReport(env, command2, rex);
@@ -22494,6 +22497,14 @@ function standIn(agent, first) {
   }
   const closeQuestion = (id) => closers.get(id)?.();
   let link;
+  let reportsTo;
+  async function report() {
+    const to = reportsTo;
+    if (!to) return;
+    const r2 = await ownReport(process.env, [], () => tmuxAt(process.env), () => herdrAt(process.env), () => rexHere(process.env, run)).catch(() => void 0);
+    if (r2 && to === reportsTo) to.sendFrame(reportFrame(r2));
+  }
+  host.places.listen(() => void report());
   function linkPircd() {
     const config = configPath();
     const dir = accountDir(config);
@@ -22528,6 +22539,8 @@ function standIn(agent, first) {
         switch (st2.kind) {
           case "connected":
             mode = 0 /* UNSPECIFIED */;
+            reportsTo = st2.welcome.version >= 3 ? l2 : void 0;
+            void report();
             if (st2.welcome.version >= 4 && agent.model) {
               agent.status("shared on PiRC");
               agent.model.connected((f2) => l2.sendFrame(f2));
@@ -22541,14 +22554,17 @@ function standIn(agent, first) {
             agent.status("PiRC: this computer's pircd is too old");
             return;
           case "connecting":
+            reportsTo = void 0;
             agent.model?.lost();
             agent.status("PiRC: connecting");
             return host.usePircd({ kind: "waiting" });
           case "direct":
+            reportsTo = void 0;
             agent.model?.lost();
             agent.status(st2.why === "pircd is turned off" ? agent.offline(hasAccount(dir)) : `PiRC: ${st2.why}`);
             return host.usePircd({ kind: "waiting" });
           case "stopped":
+            reportsTo = void 0;
             agent.model?.lost();
             agent.status(`PiRC: ${st2.why}`);
             return host.usePircd({ kind: "stopped", why: st2.why });
@@ -23805,7 +23821,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.5.4-test.29" : "dev";
+var VERSION = true ? "0.5.4-test.31" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },

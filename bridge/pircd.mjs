@@ -1,4 +1,4 @@
-// PiRC extension-pircd 0.5.4-test.29. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
+// PiRC extension-pircd 0.5.4-test.31. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
 import { createRequire as __pircCreateRequire } from "node:module";
 const require = __pircCreateRequire(import.meta.url);
 var __create = Object.create;
@@ -18051,7 +18051,8 @@ var Machine = class {
     void (async () => {
       let reply;
       try {
-        const report = o2.own ? await this.aloneNow(newest?.report) : this.besideGroup(o2.named, reporting);
+        const at3 = o2.own ? await this.aloneNow(newest?.report) : this.besideGroup(o2.named, reporting);
+        const report = at3.command.length ? at3 : { ...at3, command: (await this.aloneNow(newest?.report)).command };
         if (!report.command.length) throw new Error("no pi has run here since pircd started, so it does not know how to run pi: start one");
         const extra = (this.o.agentArgs ?? agentArgs)("pi");
         await this.o.launching.launch(this.o.setting(), extra.length ? { ...report, command: [...report.command, ...extra] } : report, { cwd: value.cwd, name: launchName(value.name), launchId: requestId });
@@ -18604,7 +18605,7 @@ var EXIT_RESTART = 75;
 
 // extension/src/pircd-cli.ts
 var DAY_MS2 = 24 * 60 * 60 * 1e3;
-var VERSION = true ? "0.5.4-test.29" : "dev";
+var VERSION = true ? "0.5.4-test.31" : "dev";
 function main() {
   process.umask(63);
   const config = configPath();
