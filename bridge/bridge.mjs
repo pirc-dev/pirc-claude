@@ -6024,10 +6024,10 @@ function parseTextFormatScalarValue(type, value) {
       return parseInt(value, 10);
   }
 }
-function unescapeBytesDefaultValue(str3) {
+function unescapeBytesDefaultValue(str4) {
   const b2 = [];
   const input = {
-    tail: str3,
+    tail: str4,
     c: "",
     next() {
       if (this.tail.length == 0) {
@@ -12626,7 +12626,7 @@ function removeIfStale(path2, sys) {
 }
 async function takeLock(path2, me2, o2 = {}) {
   const sys = o2.sys ?? thisSystem();
-  const sleep2 = o2.sleep ?? ((ms2) => new Promise((r2) => setTimeout(r2, ms2)));
+  const sleep2 = o2.sleep ?? ((ms3) => new Promise((r2) => setTimeout(r2, ms3)));
   const deadline = Date.now() + (o2.timeoutMs ?? 2e4);
   for (; ; ) {
     if (createRecord(path2, me2)) return () => void removeRecordOf(path2, me2);
@@ -14106,8 +14106,8 @@ function resultFacts(m2, text) {
   if (m2.toolName === "edit" && typeof patch === "string" && patch) out2.diff = clip2(patch);
   return out2;
 }
-function atMs(ms2) {
-  return timestampFromMs(ms2 ?? Date.now());
+function atMs(ms3) {
+  return timestampFromMs(ms3 ?? Date.now());
 }
 function atIso(iso) {
   return timestampFromDate(new Date(iso));
@@ -14983,8 +14983,8 @@ var PlaceTracker = class {
     clearInterval(this.timer);
     const w2 = this.watching;
     if (!w2) return;
-    const ms2 = this.unfollow ? w2.followedPollMs ?? PLACE_FOLLOWED_POLL_MS : w2.pollMs ?? PLACE_POLL_MS;
-    this.timer = setInterval(() => void this.refresh(), ms2);
+    const ms3 = this.unfollow ? w2.followedPollMs ?? PLACE_FOLLOWED_POLL_MS : w2.pollMs ?? PLACE_POLL_MS;
+    this.timer = setInterval(() => void this.refresh(), ms3);
     this.timer.unref?.();
   }
   moved = () => {
@@ -15146,7 +15146,7 @@ function launcherDescription(l2, place2) {
 function launchName(name) {
   return name.replace(/[\p{Cc}\s]+/gu, " ").trim().slice(0, 64);
 }
-function tmuxLauncher(env, exec = run, wait = (ms2) => new Promise((r2) => setTimeout(r2, ms2))) {
+function tmuxLauncher(env, exec = run, wait = (ms3) => new Promise((r2) => setTimeout(r2, ms3))) {
   const pane = env.TMUX_PANE;
   if (!env.TMUX || !pane) return void 0;
   return {
@@ -15197,7 +15197,7 @@ function herdrLauncher(env, connect2 = herdrSession) {
 var runLaunch = (cmd, args, env) => new Promise(
   (resolve3, reject) => execFile2(cmd, args, { env, timeout: LAUNCH_MS, encoding: "utf8" }, (err, out2, stderr) => err ? reject(new Error((stderr || err.message).trim().split("\n")[0])) : resolve3(out2))
 );
-function rexLauncher(env, at3, exec = runLaunch, wait = (ms2) => new Promise((r2) => setTimeout(r2, ms2)), here = rexHere) {
+function rexLauncher(env, at3, exec = runLaunch, wait = (ms3) => new Promise((r2) => setTimeout(r2, ms3)), here = rexHere) {
   if (!at3) return void 0;
   return {
     name: "rex",
@@ -16532,6 +16532,249 @@ function bytesReply(data, mediaType, offset) {
   return create(SessionReplySchema, { body: { case: "detail", value: { data: data.subarray(offset, end), mediaType, more: end < data.length } } });
 }
 
+// extension/src/pi/subagents.ts
+import { randomUUID } from "node:crypto";
+var STOP_WAIT_MS = 8e3;
+var ANSWER_WAIT_MS = 3e3;
+var AGENT_EVENTS = ["subagents:created", "subagents:started", "subagents:steered", "subagents:compacted"];
+var AGENT_ENDS = ["subagents:completed", "subagents:failed"];
+var isRecord = (v2) => typeof v2 === "object" && v2 !== null && !Array.isArray(v2);
+var str = (v2) => typeof v2 === "string" ? v2 : "";
+var ms = (v2) => Math.max(0, Math.floor(Number(v2) || 0));
+var costOf = (v2) => {
+  const c2 = isRecord(v2) && isRecord(v2.cost) ? Number(v2.cost.total) : NaN;
+  return Number.isFinite(c2) ? c2 : void 0;
+};
+var Gone = class extends Error {
+};
+var ENDED = /^(Agent is not running|Agent not found)/;
+var QUEUED_LOOK_MS = 15e3;
+var Subagents = class {
+  constructor(changed) {
+    this.changed = changed;
+  }
+  changed;
+  kids = /* @__PURE__ */ new Map();
+  // Each agent that is part of another's work (nested, or a workflow's),
+  // by its id: the task it belongs to.
+  owner = /* @__PURE__ */ new Map();
+  bus;
+  /** The tasks running now, oldest first. */
+  list() {
+    return [...this.kids.values()];
+  }
+  listen(bus) {
+    this.bus = bus;
+    const offs = [
+      ...AGENT_EVENTS.map((ch) => bus.on(ch, (d2) => this.agent(d2))),
+      ...AGENT_ENDS.map((ch) => bus.on(ch, (d2) => this.agentEnded(d2))),
+      bus.on("subagents:usage", (d2) => this.usage(d2)),
+      bus.on("subagents:workflow_started", (d2) => this.workflow(d2)),
+      bus.on("subagents:workflow_settled", (d2) => {
+        if (isRecord(d2)) this.remove(str(d2.id));
+      }),
+      bus.on("subagents:ready", () => this.resync()),
+      // The session shut down: every agent was stopped.
+      bus.on("subagents:disposed", () => {
+        this.owner.clear();
+        if (!this.kids.size) return;
+        this.kids.clear();
+        this.changed();
+      })
+    ];
+    this.resync();
+    const look = setInterval(() => {
+      if (this.list().some((k2) => k2.status === 5)) this.resync();
+    }, QUEUED_LOOK_MS);
+    look.unref?.();
+    return () => {
+      clearInterval(look);
+      for (const off of offs) off();
+      if (this.bus === bus) this.bus = void 0;
+    };
+  }
+  /** Stops a subagent; a workflow run is stopped at the computer. */
+  async stop(id) {
+    const k2 = this.kids.get(id);
+    if (!k2) throw new Gone("that task has ended");
+    if (!k2.canStop) throw new Error("a workflow run is stopped at the computer");
+    await this.act("subagents:rpc:stop", { agentId: id }, STOP_WAIT_MS);
+    this.remove(id);
+  }
+  /** Sends a running subagent a message (pi-subagents' steer). */
+  async message(id, text) {
+    const k2 = this.kids.get(id);
+    if (!k2) throw new Gone("that task has ended");
+    if (!k2.canMessage) throw new Error("a workflow run takes no messages");
+    await this.act("subagents:rpc:steer", { agentId: id, message: text }, ANSWER_WAIT_MS);
+  }
+  // A request on an agent: one that has ended meanwhile is Gone.
+  async act(channel, body, wait) {
+    try {
+      await this.ask(channel, body, wait);
+    } catch (e) {
+      if (e instanceof Error && ENDED.test(e.message)) {
+        this.remove(String(body.agentId));
+        throw new Gone("that task has ended");
+      }
+      throw e;
+    }
+  }
+  // A request on the bus, answered on its own reply channel: its data, or
+  // pi-subagents' refusal.
+  ask(channel, body, wait) {
+    return new Promise((resolve3, reject) => this.request(channel, body, wait, (r2) => r2 instanceof Error ? reject(r2) : resolve3(r2)));
+  }
+  // The same, its answer taken as it comes.
+  request(channel, body, wait, done) {
+    const bus = this.bus;
+    if (!bus) return done(new Error("pi-subagents is not here"));
+    const requestId = randomUUID();
+    const timer = setTimeout(() => {
+      off();
+      done(new Error("pi-subagents did not answer"));
+    }, wait);
+    timer.unref?.();
+    const off = bus.on(`${channel}:reply:${requestId}`, (r2) => {
+      off();
+      clearTimeout(timer);
+      if (isRecord(r2) && r2.success === true) done(r2.data);
+      else done(new Error(isRecord(r2) && str(r2.error) || "pi-subagents refused it"));
+    });
+    bus.emit(channel, { requestId, ...body });
+  }
+  // What runs now, asked afresh: pi-subagents answers when it is loaded,
+  // and not at all when it is not. Its answer is as things stood when it
+  // was asked, a moment before it comes: a task whose events came in
+  // between is as they say.
+  resync() {
+    const ask2 = (channel, kind, read2) => {
+      const since = /* @__PURE__ */ new Set();
+      this.since.add(since);
+      this.request(channel, {}, ANSWER_WAIT_MS, (data) => {
+        this.since.delete(since);
+        if (data instanceof Error || !isRecord(data)) return;
+        const before2 = new Map(this.kids);
+        for (const k2 of this.list()) if (k2.kind === kind && !since.has(k2.id)) this.kids.delete(k2.id);
+        const was = this.recent;
+        this.recent = since;
+        read2(data);
+        this.recent = was;
+        for (const [id, k2] of this.kids) {
+          const old = before2.get(id);
+          if (old && old !== k2) this.kids.set(id, { ...k2, model: k2.model || old.model, cost: k2.cost ?? old.cost });
+        }
+        this.changed();
+      });
+    };
+    ask2("subagents:rpc:list", 1, (data) => {
+      const agents = (Array.isArray(data.agents) ? data.agents.filter(isRecord) : []).sort((a2, b2) => ms(a2.startedAt) - ms(b2.startedAt));
+      for (const a2 of agents) {
+        if (str(a2.status) === "running" || str(a2.status) === "queued") this.agent(a2, false);
+      }
+    });
+    ask2("subagents:rpc:workflow_list", 4, (data) => {
+      for (const w2 of Array.isArray(data.workflows) ? data.workflows.filter(isRecord) : []) if (str(w2.status) === "running") this.workflow(w2, false);
+    });
+  }
+  // Each resync waiting for its answer: the tasks whose events came since
+  // it asked. While an answer is read, the one it was asked with.
+  since = /* @__PURE__ */ new Set();
+  recent;
+  // A task's event: newer than any answer still to come. An answer's
+  // report of a task with newer events is passed over.
+  seen(id, tell) {
+    if (!tell) return !this.recent?.has(id);
+    for (const s3 of this.since) s3.add(id);
+    return true;
+  }
+  agent(d2, tell = true) {
+    if (!isRecord(d2)) return;
+    const id = str(d2.id);
+    if (!id) return;
+    if (!this.seen(id, tell)) return;
+    const parent = str(d2.parentAgentId);
+    const workflow = str(d2.workflowId);
+    if (parent || workflow) {
+      this.owner.set(id, workflow || this.owner.get(parent) || parent);
+      return;
+    }
+    const held = this.kids.get(id);
+    const status = str(d2.status);
+    if (status && status !== "running" && status !== "queued") return this.remove(id, tell);
+    const k2 = {
+      id,
+      kind: 1,
+      title: str(d2.description) || str(d2.type) || held?.title || "Subagent",
+      detail: str(d2.type) || held?.detail || "",
+      status: status === "queued" ? 5 : status === "running" ? 2 : held?.status ?? 2,
+      model: held?.model ?? "",
+      canStop: true,
+      canMessage: true,
+      // Its spending with every agent below it.
+      cost: costOf(d2.usage) ?? held?.cost,
+      startedAt: ms(d2.startedAt) || held?.startedAt || 0
+    };
+    this.kids.set(id, k2);
+    if (tell) this.changed();
+  }
+  agentEnded(d2) {
+    if (!isRecord(d2)) return;
+    const id = str(d2.id);
+    if (this.owner.delete(id)) return;
+    for (const [nested, task] of this.owner) if (task === id) this.owner.delete(nested);
+    this.remove(id);
+  }
+  workflow(d2, tell = true) {
+    if (!isRecord(d2)) return;
+    const id = str(d2.id);
+    if (!id || !this.seen(id, tell) || str(d2.status) && str(d2.status) !== "running") return;
+    const name = str(d2.name);
+    const held = this.kids.get(id);
+    this.kids.set(id, {
+      id,
+      kind: 4,
+      title: str(d2.description) || name || "Workflow",
+      detail: name ? `Workflow ${name}` : "Workflow",
+      status: 2,
+      model: "",
+      canStop: false,
+      canMessage: false,
+      cost: held?.cost,
+      startedAt: ms(d2.startedAt)
+    });
+    if (tell) this.changed();
+  }
+  // A message any agent spent on: its task's model, when the task's own,
+  // and the task's spending so far.
+  usage(d2) {
+    if (!isRecord(d2)) return;
+    const id = str(d2.id);
+    const task = this.taskOf(str(d2.workflowId) || str(d2.parentAgentId) || id);
+    const k2 = this.kids.get(task);
+    if (!k2) return;
+    const spent = costOf(d2.usage);
+    const model = task === id ? str(d2.model) : "";
+    if (spent === void 0 && (!model || model === k2.model)) return;
+    this.kids.set(task, { ...k2, model: model || k2.model, cost: spent === void 0 ? k2.cost : (k2.cost ?? 0) + spent });
+    this.changed();
+  }
+  // The task an agent's work counts to: up its owners to one listed.
+  taskOf(id) {
+    for (let i2 = 0; i2 < 64 && !this.kids.has(id); i2++) {
+      const up = this.owner.get(id);
+      if (!up) break;
+      id = up;
+    }
+    return id;
+  }
+  remove(id, tell = true) {
+    if (tell) this.seen(id, tell);
+    if (!this.kids.delete(id)) return;
+    if (tell) this.changed();
+  }
+};
+
 // extension/src/pi/model.ts
 var CODE = {
   [4 /* INVALID */]: INVALID,
@@ -16601,6 +16844,7 @@ var PiModel = class {
   async load() {
     this.announce(this.live.announcement());
     this.sync();
+    this.children();
     await Promise.all([this.loadModels(), this.loadCommands()]);
   }
   /**
@@ -16741,6 +16985,26 @@ var PiModel = class {
     }
     if (c2.entryId) this.sync();
   }
+  /** What runs beside the session now, as the session's children. */
+  children() {
+    const kids = this.o.subagents?.list() ?? [];
+    const now = new Set(kids.map((k2) => k2.id));
+    for (const c2 of [...this.model.state.children]) if (!now.has(c2.id)) this.model.childRemoved(c2.id);
+    for (const k2 of kids) {
+      this.model.child({
+        id: k2.id,
+        kind: k2.kind,
+        title: k2.title,
+        detail: k2.detail,
+        state: { status: k2.status },
+        model: k2.model,
+        canStop: k2.canStop,
+        canMessage: k2.canMessage,
+        cost: k2.cost,
+        startedAt: BigInt(k2.startedAt)
+      });
+    }
+  }
   /** Reads pi's announcement afresh: what changed while no one was told. */
   refresh() {
     this.announce(this.live.announcement());
@@ -16865,6 +17129,22 @@ var PiModel = class {
       },
       // pi's tree: each branch by its last entry.
       other: async (c2) => {
+        if (c2.body.case === "child") {
+          const { childId, change, text } = c2.body.value;
+          const subagents = this.o.subagents;
+          const k2 = subagents?.list().find((x2) => x2.id === childId);
+          if (!subagents || !k2) throw new Refused(GONE, "that task has ended");
+          if (change === 1 && !k2.canStop) throw new Refused(NOT_OFFERED, "a workflow run is stopped at the computer");
+          if (change === 2 && !k2.canMessage) throw new Refused(NOT_OFFERED, "a workflow run takes no messages");
+          if (change === 2 && !text.trim()) throw new Refused(INVALID, "an empty message");
+          if (change !== 1 && change !== 2) throw new Refused(NOT_OFFERED, "not offered by this agent");
+          try {
+            await (change === 1 ? subagents.stop(childId) : subagents.message(childId, text));
+          } catch (e) {
+            throw new Refused(e instanceof Gone ? GONE : FAILED, e instanceof Error ? e.message : String(e));
+          }
+          return;
+        }
         if (c2.body.case === "detail") {
           const { ref, offset } = bytesAsked(c2);
           const m2 = /^img:(.+):(\d+)$/.exec(ref);
@@ -17839,9 +18119,9 @@ var DeviceJoin = class {
   deadline = 0;
   /** Waits under the lookup; the code works for ten minutes. */
   start() {
-    const ms2 = this.d.joinMs ?? JOIN_MS;
-    this.deadline = this.now() + ms2;
-    this.timer = setTimeout(() => this.fail(expiredText), ms2);
+    const ms3 = this.d.joinMs ?? JOIN_MS;
+    this.deadline = this.now() + ms3;
+    this.timer = setTimeout(() => this.fail(expiredText), ms3);
     this.timer.unref?.();
     this.conn.start();
     return this.done;
@@ -18463,14 +18743,14 @@ function getTotalBits(segs, version) {
   }
   return result;
 }
-function toUtf8ByteArray(str3) {
-  str3 = encodeURI(str3);
+function toUtf8ByteArray(str4) {
+  str4 = encodeURI(str4);
   const result = [];
-  for (let i2 = 0; i2 < str3.length; i2++) {
-    if (str3.charAt(i2) !== "%") {
-      result.push(str3.charCodeAt(i2));
+  for (let i2 = 0; i2 < str4.length; i2++) {
+    if (str4.charAt(i2) !== "%") {
+      result.push(str4.charCodeAt(i2));
     } else {
-      result.push(Number.parseInt(str3.substring(i2 + 1, i2 + 3), 16));
+      result.push(Number.parseInt(str4.substring(i2 + 1, i2 + 3), 16));
       i2 += 2;
     }
   }
@@ -20076,7 +20356,7 @@ function folder(cwd) {
 function vars(env) {
   return Object.entries(env).flatMap(([k2, v2]) => ["-e", `${k2}=${v2}`]);
 }
-var sleep = (ms2) => new Promise((r2) => setTimeout(r2, ms2));
+var sleep = (ms3) => new Promise((r2) => setTimeout(r2, ms3));
 function reportFrame(r2) {
   return { case: "report", value: { rex: r2.rex, tmux: r2.tmux, herdr: r2.herdr, command: r2.command, path: r2.path, shell: r2.shell, env: r2.env, tmuxTmpdir: r2.tmuxTmpdir ?? "", rexServer: r2.rexServer ?? "", agentPid: r2.agentPid ?? 0 } };
 }
@@ -20124,18 +20404,18 @@ async function herdrAt(env) {
 import { randomBytes as randomBytes5 } from "node:crypto";
 
 // extension/src/tuikit.ts
-var isRecord = (v2) => typeof v2 === "object" && v2 !== null && !Array.isArray(v2);
-var str = (v2) => typeof v2 === "string" ? v2 : "";
+var isRecord2 = (v2) => typeof v2 === "object" && v2 !== null && !Array.isArray(v2);
+var str2 = (v2) => typeof v2 === "string" ? v2 : "";
 var KIT_TOOLS = {
   // pi-plan-mode: 1-3 questions of 2-4 options, one chosen each, or the
   // person's own words, with a note each (its question-tool.ts).
   plan_mode_question: {
     questions(args) {
-      if (!isRecord(args) || !Array.isArray(args.questions)) return void 0;
-      return args.questions.filter(isRecord).map((q2) => ({
-        header: str(q2.header),
-        question: str(q2.question),
-        options: (Array.isArray(q2.options) ? q2.options : []).filter(isRecord).map((o2) => ({ label: str(o2.label), description: str(o2.description) }))
+      if (!isRecord2(args) || !Array.isArray(args.questions)) return void 0;
+      return args.questions.filter(isRecord2).map((q2) => ({
+        header: str2(q2.header),
+        question: str2(q2.question),
+        options: (Array.isArray(q2.options) ? q2.options : []).filter(isRecord2).map((o2) => ({ label: str2(o2.label), description: str2(o2.description) }))
       }));
     },
     textMax: 4e3
@@ -20148,7 +20428,7 @@ var LEFT = "\x1B[D";
 var NOTE = "n";
 var paste = (text) => `\x1B[200~${text}\x1B[201~`;
 function withKeys(kb) {
-  if (!isRecord(kb) || typeof kb.matches !== "function") return kb;
+  if (!isRecord2(kb) || typeof kb.matches !== "function") return kb;
   return new Proxy(kb, {
     get(target, prop, receiver) {
       if (prop === "matches") {
@@ -20368,8 +20648,8 @@ var ASK_RESULT = "rpiv:ask-user:answer-result";
 var ITEMS_MAX = 8;
 var ITEM_OPTIONS_MAX = 12;
 var HEADER_MAX = 60;
-var isRecord2 = (v2) => typeof v2 === "object" && v2 !== null && !Array.isArray(v2);
-var str2 = (v2) => typeof v2 === "string" ? v2 : "";
+var isRecord3 = (v2) => typeof v2 === "object" && v2 !== null && !Array.isArray(v2);
+var str3 = (v2) => typeof v2 === "string" ? v2 : "";
 function watched(dialog, kit) {
   if (typeof dialog !== "object" || dialog === null) return dialog;
   const d2 = dialog;
@@ -20674,10 +20954,10 @@ var Questions = class {
     const offs = [
       bus.on(ASK_PROMPT, (d2) => this.questionnaire(d2)),
       bus.on(ASK_BLOCKED, (d2) => {
-        if (isRecord2(d2) && d2.active === false && typeof d2.toolCallId === "string") this.closeQuestionnaire(d2.toolCallId);
+        if (isRecord3(d2) && d2.active === false && typeof d2.toolCallId === "string") this.closeQuestionnaire(d2.toolCallId);
       }),
       bus.on(ASK_RESULT, (d2) => {
-        if (isRecord2(d2) && this.verdict && d2.requestId === this.verdict.requestId) this.verdict.result = d2;
+        if (isRecord3(d2) && this.verdict && d2.requestId === this.verdict.requestId) this.verdict.result = d2;
       })
     ];
     return () => {
@@ -20688,14 +20968,14 @@ var Questions = class {
   // A questionnaire opened: asked of clients until it closes. One without
   // its tool call's ID (an older extension) cannot be answered from here.
   questionnaire(d2) {
-    if (!isRecord2(d2) || !Array.isArray(d2.questions) || d2.questions.length === 0) return;
-    const toolCallId = str2(d2.toolCallId);
+    if (!isRecord3(d2) || !Array.isArray(d2.questions) || d2.questions.length === 0) return;
+    const toolCallId = str3(d2.toolCallId);
     if (toolCallId && this.pending.some((p2) => p2.toolCallId === toolCallId)) return;
-    const items = d2.questions.filter(isRecord2).map((q2) => ({
-      header: str2(q2.header),
-      question: str2(q2.question),
+    const items = d2.questions.filter(isRecord3).map((q2) => ({
+      header: str3(q2.header),
+      question: str3(q2.question),
       multiSelect: q2.multiSelect === true,
-      options: (Array.isArray(q2.options) ? q2.options : []).filter(isRecord2).map((o2) => ({ label: str2(o2.label), description: str2(o2.description) }))
+      options: (Array.isArray(q2.options) ? q2.options : []).filter(isRecord3).map((o2) => ({ label: str3(o2.label), description: str3(o2.description) }))
     }));
     this.addQuestionnaire(items, toolCallId, toolCallId !== "", {});
   }
@@ -20788,7 +21068,7 @@ ${note}` : r2.text };
     }
     const result = verdict.result;
     if (!result) return "the extension asking did not take the answer; update rpiv-ask-user-question, or answer in pi's terminal";
-    if (result.ok !== true) return result.code === "not_found" ? "that question is no longer asked" : `the extension refused the answer: ${clip3(str2(result.reason) || str2(result.code), 300)}`;
+    if (result.ok !== true) return result.code === "not_found" ? "that question is no longer asked" : `the extension refused the answer: ${clip3(str3(result.reason) || str3(result.code), 300)}`;
     this.remove(p2, "client");
     return void 0;
   }
@@ -20929,6 +21209,11 @@ var Host = class _Host {
     this.live?.onQuestionsChanged();
     if (this.state.kind === "ready") this.live?.onAnnouncementChanged();
   }, (message, type) => this.live?.onNotify(message, type));
+  // What pi-subagents runs beside the session, its children on the
+  // session model.
+  subagents = new Subagents(() => {
+    for (const m2 of this.models.values()) m2.model.children();
+  });
   // What other extensions show around pi's input, shown to clients too.
   widgets = new Widgets(() => this.live?.onExtensionUi());
   // Why extensions' messages reach clients only with History, if they do.
@@ -21485,7 +21770,8 @@ var Host = class _Host {
       model: new PiModel(live, {
         sessionId: live.sessionId,
         emit: (b2) => entry.adapter.emitter(live.sessionId)(b2),
-        saveFile: (client, name, mimeType, data) => this.uploads.saveWhole(live.sessionId, client, name, mimeType, data)
+        saveFile: (client, name, mimeType, data) => this.uploads.saveWhole(live.sessionId, client, name, mimeType, data),
+        subagents: this.subagents
       }),
       adapter: adapter2,
       loaded: false
@@ -21504,7 +21790,7 @@ var Host = class _Host {
   async pastSessions(list) {
     const live = this.live;
     if (!live) throw new Refused(GONE, "no pi session runs here");
-    const all = (await live.listPast(!list.folder || list.folder !== live.cwd)).filter((x2) => x2.id !== live.sessionId && (!list.folder || x2.cwd === list.folder)).map((x2) => ({ id: x2.path, sessionId: x2.id, title: x2.name ?? "", folder: x2.cwd, firstPrompt: x2.firstMessage, createdAt: BigInt(ms(x2.created)), modifiedAt: BigInt(ms(x2.modified)), messages: x2.messageCount }));
+    const all = (await live.listPast(!list.folder || list.folder !== live.cwd)).filter((x2) => x2.id !== live.sessionId && (!list.folder || x2.cwd === list.folder)).map((x2) => ({ id: x2.path, sessionId: x2.id, title: x2.name ?? "", folder: x2.cwd, firstPrompt: x2.firstMessage, createdAt: BigInt(ms2(x2.created)), modifiedAt: BigInt(ms2(x2.modified)), messages: x2.messageCount }));
     return { agent: "pi", ...page(all, list) };
   }
   // --- Sink -------------------------------------------------------------
@@ -21732,7 +22018,7 @@ var Host = class _Host {
     if (this.replies.size > IDEMPOTENCY_ENTRIES) this.replies.delete(this.replies.keys().next().value);
   }
 };
-function ms(d2) {
+function ms2(d2) {
   const t2 = d2?.getTime();
   return t2 !== void 0 && Number.isFinite(t2) ? t2 : 0;
 }
@@ -21846,11 +22132,11 @@ var PircdLink = class {
     this.socket?.destroy();
     this.setState({ kind: "closed" });
   }
-  later(ms2, fn) {
+  later(ms3, fn) {
     const t2 = setTimeout(() => {
       this.timers.delete(t2);
       if (!this.closed) fn();
-    }, ms2);
+    }, ms3);
     t2.unref();
     this.timers.add(t2);
   }
@@ -21911,8 +22197,8 @@ var PircdLink = class {
       s3.once("error", () => resolve3(void 0));
     });
   }
-  async waitConnect(ms2) {
-    const until = Date.now() + ms2;
+  async waitConnect(ms3) {
+    const until = Date.now() + ms3;
     for (; ; ) {
       const s3 = await this.connectOnce();
       if (s3 || Date.now() > until || this.closed) return s3;
@@ -22708,7 +22994,7 @@ function standIn(agent, first) {
 }
 
 // extension/src/claude/model.ts
-var ANSWER_WAIT_MS = 3e4;
+var ANSWER_WAIT_MS2 = 3e4;
 var LATE_GIVE_UP_MS = 12e4;
 var EFFORTS = ["low", "medium", "high", "xhigh", "max"];
 var STOP3 = { end_turn: 1, stop_sequence: 1, pause_turn: 1, tool_use: 2, max_tokens: 4, model_context_window_exceeded: 4, refusal: 5 };
@@ -23475,7 +23761,7 @@ var ClaudeSession = class {
         );
         let timer;
         const wait = new Promise((res) => {
-          timer = setTimeout(() => res("late"), ANSWER_WAIT_MS);
+          timer = setTimeout(() => res("late"), ANSWER_WAIT_MS2);
           timer.unref?.();
         });
         try {
@@ -23907,7 +24193,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.5.4-test.36-dev+5c35487a0384" : "dev";
+var VERSION = true ? "0.7.0-dev+b7dc3dec9e16" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
