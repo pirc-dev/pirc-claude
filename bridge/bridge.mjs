@@ -19794,9 +19794,9 @@ var WINDOW_BYTES3 = 4 << 20;
 var WINDOW_EVENTS_MAX = 64 * 1024;
 var WINDOW_BYTES_MAX = 16 << 20;
 var DEDUPE_MS = 10 * 6e4;
-var UPLOAD_PART_MAX = 256 * 1024;
 var UPLOAD_MAX = 20 << 20;
 var FRAME_ROOM = (1 << 20) - 64 * 1024;
+var UPLOAD_PART_MAX = FRAME_ROOM - 64 * 1024;
 var FRAME_SPARE = 64 * 1024;
 
 // extension/src/hosted.ts
@@ -24340,7 +24340,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.7.1-test.15" : "dev";
+var VERSION = true ? "0.7.1-test.16" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },

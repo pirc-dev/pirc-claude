@@ -1,4 +1,4 @@
-// PiRC extension-pircd 0.7.1-test.15. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
+// PiRC extension-pircd 0.7.1-test.16. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
 import { createRequire as __pircCreateRequire } from "node:module";
 const require = __pircCreateRequire(import.meta.url);
 var __create = Object.create;
@@ -14286,10 +14286,10 @@ var WINDOW_BYTES2 = 4 << 20;
 var WINDOW_EVENTS_MAX = 64 * 1024;
 var WINDOW_BYTES_MAX = 16 << 20;
 var DEDUPE_MS = 10 * 6e4;
-var UPLOAD_PART_MAX = 256 * 1024;
 var UPLOAD_MAX = 20 << 20;
 var ADAPTER_GRACE_MS = 2e3;
 var FRAME_ROOM = (1 << 20) - 64 * 1024;
+var UPLOAD_PART_MAX = FRAME_ROOM - 64 * 1024;
 var FRAME_SPARE = 64 * 1024;
 var CLOSED_KEPT = 256;
 var HISTORY_WAIT_MS = 1e4;
@@ -19414,7 +19414,7 @@ var EXIT_RESTART = 75;
 
 // extension/src/pircd-cli.ts
 var DAY_MS2 = 24 * 60 * 60 * 1e3;
-var VERSION = true ? "0.7.1-test.15" : "dev";
+var VERSION = true ? "0.7.1-test.16" : "dev";
 function main() {
   process.umask(63);
   const config = configPath();
