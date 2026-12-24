@@ -23374,6 +23374,7 @@ var ClaudeSession = class {
     const out2 = [];
     const queued = rows.length && this.o.queued ? this.o.queued(this.transcript) : [];
     let q2 = 0;
+    const summaries = rows.length && this.o.summaries ? this.o.summaries(this.transcript) : /* @__PURE__ */ new Map();
     const user = (raw, startsTurn) => {
       const told = noPerson(raw);
       const { text, paths } = photoPaths(told ?? typed(raw));
@@ -23395,6 +23396,14 @@ var ClaudeSession = class {
           user(queued[q2].text, false);
         }
         at3 = BigInt(t2);
+      }
+      const k2 = r2.role === "user" && r2.uuid ? summaries.get(r2.uuid) : void 0;
+      if (k2) {
+        settle();
+        turnId = "";
+        const [summary2] = cutText(r2.text ?? "");
+        out2.push({ id: this.id(`h${n2++}`), at: at3, title: "Compacted", kind: { case: "compacted", value: { summary: summary2, tokensBefore: BigInt(k2.tokensBefore), tokensAfter: BigInt(k2.tokensAfter), trigger: k2.auto ? 2 : 1 } } });
+        continue;
       }
       if (r2.role === "user") {
         if (r2.text) settle();
@@ -24205,6 +24214,33 @@ function stampsOf(transcript) {
   }
   return out2;
 }
+function summariesOf(transcript) {
+  const out2 = /* @__PURE__ */ new Map();
+  let text = "";
+  try {
+    text = read(transcript, true, STAMPS);
+  } catch {
+    return out2;
+  }
+  const marks2 = /* @__PURE__ */ new Map();
+  for (const line of text.split("\n")) {
+    if (!line.startsWith("{")) continue;
+    const mark = line.includes('"compact_boundary"');
+    if (!mark && !line.includes('"isCompactSummary":true')) continue;
+    try {
+      const j2 = JSON.parse(line);
+      if (typeof j2.uuid !== "string") continue;
+      if (mark && j2.subtype === "compact_boundary") {
+        const m2 = j2.compactMetadata ?? {};
+        marks2.set(j2.uuid, { tokensBefore: Number(m2.preTokens) || 0, tokensAfter: Number(m2.postTokens) || 0, auto: m2.trigger === "auto" });
+      } else if (j2.isCompactSummary === true) {
+        out2.set(j2.uuid, typeof j2.parentUuid === "string" && marks2.get(j2.parentUuid) || { tokensBefore: 0, tokensAfter: 0, auto: false });
+      }
+    } catch {
+    }
+  }
+  return out2;
+}
 function stepsOf(transcript) {
   const steps = /* @__PURE__ */ new Map();
   const results = /* @__PURE__ */ new Map();
@@ -24340,7 +24376,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.7.1-test.22" : "dev";
+var VERSION = true ? "0.7.1-test.23" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
@@ -24724,6 +24760,7 @@ function modelLine(e) {
         keepSent,
         title: titleOf,
         stamps: stampsOf,
+        summaries: summariesOf,
         steps: stepsOf,
         queued: queuedOf,
         readPlan: (path2) => {
