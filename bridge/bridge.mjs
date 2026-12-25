@@ -12160,8 +12160,8 @@ function openNames(sodium, input) {
     if (seen.has(k2)) return refused("duplicate-key");
     seen.add(k2);
   }
-  const listed = (n2) => list.devices.some((d2) => equal(d2.signingKey, n2.signingKey));
-  return { result: "accepted", ordering: names.ordering, listCounter: names.listCounter, names: all.filter(listed), dropped: all.filter((n2) => !listed(n2)) };
+  const listed2 = (n2) => list.devices.some((d2) => equal(d2.signingKey, n2.signingKey));
+  return { result: "accepted", ordering: names.ordering, listCounter: names.listCounter, names: all.filter(listed2), dropped: all.filter((n2) => !listed2(n2)) };
 }
 
 // e2e/index.ts
@@ -20734,6 +20734,11 @@ var TEXT_MAX2 = 2e3;
 var OPTION_MAX = 500;
 var OPTIONS_MAX = 200;
 var ORIGINALS2 = /* @__PURE__ */ Symbol.for("pirc.questions.originals");
+function isMcpManager(d2) {
+  if (!isRecord3(d2)) return false;
+  return ["menu", "status", "redirectUrl", "setContent", "render"].every((k2) => typeof d2[k2] === "function");
+}
+var listed = (h2) => isRecord3(h2) && Array.isArray(h2.items) && typeof h2.onSelect === "function";
 var ASK_PROMPT = "rpiv:ask-user:prompt";
 var ASK_BLOCKED = "rpiv:ask-user:blocked";
 var ASK_ANSWER = "rpiv:ask-user:answer";
@@ -20936,7 +20941,7 @@ var Questions = class {
   whenDone(p2, done) {
     return done.then(
       (v2) => {
-        this.remove(p2, dialogEnded(v2));
+        this.remove(p2, p2.mcp?.chosen ? "client" : dialogEnded(v2));
         return v2;
       },
       (e) => {
@@ -20957,8 +20962,13 @@ var Questions = class {
         dialog.finished = true;
         done(r2);
       });
-      if (!this.menusTested) return made;
+      const mcp = (d2) => {
+        if (this.mcpTested && isMcpManager(d2)) this.mcpScreens(p2, d2);
+        return d2;
+      };
+      if (!this.menusTested) return made instanceof Promise ? made.then(mcp) : mcp(made);
       return Promise.resolve(made).then((d2) => {
+        if (this.mcpTested && isMcpManager(d2)) return mcp(d2);
         dialog.dialog = d2;
         this.knownMenu(p2, dialog);
         return watched(d2, dialog);
@@ -20969,6 +20979,75 @@ var Questions = class {
   // Whether the kit's menus are a version checked, as the tools known to
   // use it load it (index.ts).
   menusTested = false;
+  // Whether pi is a version whose /mcp manager is checked (index.ts).
+  mcpTested = false;
+  // pi's /mcp manager: each screen it shows, as it shows it, asked of
+  // clients. A menu is a select of its items, kept under one question
+  // while its items stay the same (it rebuilds as servers connect); the
+  // others are shown.
+  mcpScreens(p2, view) {
+    p2.mcp = { view };
+    const show = () => {
+      try {
+        if (!this.pending.includes(p2)) return;
+        const h2 = view.inputHandler;
+        const kids = Array.isArray(view.content?.children) ? view.content.children : [];
+        const at3 = kids.indexOf(h2);
+        let texts = (at3 >= 0 ? kids.slice(0, at3) : kids).flatMap((c2) => isRecord3(c2) && typeof c2.text === "string" ? [plain(c2.text, TEXT_MAX2)] : []).filter((t2) => t2.trim());
+        if (at3 < 0 && h2) texts = texts.slice(0, -1);
+        const [title = "", ...rest] = texts;
+        const message = rest.join("\n");
+        const menu = listed(h2);
+        const options = menu ? h2.items.map((i2) => i2.description ? `${i2.label || i2.value}: ${plain(i2.description, OPTION_MAX)}` : i2.label || i2.value) : [];
+        const kind = menu ? 1 /* SELECT */ : 5 /* CUSTOM */;
+        const q2 = p2.question;
+        const values = menu ? h2.items.map((i2) => i2.value) : void 0;
+        const same3 = q2.kind === kind && q2.title === clip3(title, TEXT_MAX2) && (values ?? []).join("\n") === (p2.options ?? []).join("\n");
+        const fits = options.length <= OPTIONS_MAX;
+        const shown = { kind, title: clip3(title, TEXT_MAX2), message: clip3(message, TEXT_MAX2), options: fits ? options.map((o2) => clip3(o2, OPTION_MAX)) : [], answerable: menu && fits };
+        if (same3) {
+          if (q2.message === shown.message && q2.options.join("\n") === shown.options.join("\n")) return;
+          p2.question = create(QuestionSchema, { ...q2, ...shown });
+          this.changed();
+          return;
+        }
+        const was = q2.id;
+        p2.question = create(QuestionSchema, {
+          id: randomBytes5(8).toString("hex"),
+          ...shown,
+          askedAt: atMs(Date.now())
+        });
+        p2.options = values;
+        this.ends.set(was, p2.mcp.chosen ? "client" : "answered");
+        p2.mcp.chosen = false;
+        this.changed();
+      } catch {
+      }
+    };
+    const set = view.setContent;
+    view.setContent = (...a2) => {
+      set.apply(view, a2);
+      show();
+    };
+    show();
+  }
+  // A client's choice in pi's /mcp manager, given to its menu as the
+  // terminal's Enter or Escape would.
+  answerMcp(p2, a2) {
+    const h2 = p2.mcp.view.inputHandler;
+    if (!listed(h2) || h2.items.map((i2) => i2.value).join("\n") !== (p2.options ?? []).join("\n")) return "pi's MCP manager shows something else now; answer what it shows";
+    if (a2.note.trim()) return "a note cannot go with this menu's choice";
+    const v2 = a2.value;
+    if (v2.case === "dismissed") {
+      p2.mcp.chosen = true;
+      h2.onCancel?.();
+      return void 0;
+    }
+    if (v2.case !== "option" || v2.value >= h2.items.length) return "a select is answered with one of its options";
+    p2.mcp.chosen = true;
+    h2.onSelect(h2.items[v2.value]);
+    return void 0;
+  }
   knownMenu(p2, dialog) {
     try {
       const d2 = dialog.dialog;
@@ -21180,6 +21259,7 @@ ${note}` : r2.text };
       return p2.kit ? this.answerKit(p2, a2) : this.answerQuestionnaire(p2, a2);
     }
     if (p2.menu && p2.question.answerable) return this.answerMenu(p2, a2);
+    if (p2.mcp && p2.question.answerable) return this.answerMcp(p2, a2);
     if (!p2.question.answerable || !p2.answer) return "that question can be answered only in pi's terminal";
     if (noted && (v2.case === "dismissed" || v2.case === "text")) return "a note goes with an option or a yes or no";
     let value;
@@ -24376,7 +24456,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.7.1-test.26" : "dev";
+var VERSION = true ? "0.7.1-test.27" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
