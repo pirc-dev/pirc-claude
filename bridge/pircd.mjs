@@ -1,4 +1,4 @@
-// PiRC extension-pircd 0.7.1-test.23. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
+// PiRC extension-pircd 0.7.1-test.26. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
 import { createRequire as __pircCreateRequire } from "node:module";
 const require = __pircCreateRequire(import.meta.url);
 var __create = Object.create;
@@ -3722,7 +3722,7 @@ var require_websocket_server = __commonJS({
 
 // extension/src/pircd-cli.ts
 import { spawn as spawn2 } from "node:child_process";
-import { existsSync as existsSync4, realpathSync as realpathSync4, statSync as statSync5 } from "node:fs";
+import { existsSync as existsSync4, realpathSync as realpathSync4, statSync as statSync6 } from "node:fs";
 import { userInfo as userInfo4 } from "node:os";
 
 // extension/src/account.ts
@@ -7659,6 +7659,20 @@ function isWrapperDesc(messageDesc2) {
   const f2 = messageDesc2.fields[0];
   return isWrapperTypeName(messageDesc2.typeName) && f2 !== void 0 && f2.fieldKind == "scalar" && f2.name == "value" && f2.number == 1;
 }
+function hasCustomJsonRepresentation(desc) {
+  switch (desc.typeName) {
+    case "google.protobuf.Any":
+    case "google.protobuf.Timestamp":
+    case "google.protobuf.Duration":
+    case "google.protobuf.FieldMask":
+    case "google.protobuf.Struct":
+    case "google.protobuf.Value":
+    case "google.protobuf.ListValue":
+      return true;
+    default:
+      return isWrapperDesc(desc);
+  }
+}
 var wrapperTypeNames = /* @__PURE__ */ new Set([
   "google.protobuf.DoubleValue",
   "google.protobuf.FloatValue",
@@ -7871,6 +7885,11 @@ function createZeroValue(field) {
 }
 
 // node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/reflect/error.js
+var errorNames = [
+  "FieldValueInvalidError",
+  "FieldListRangeError",
+  "ForeignFieldError"
+];
 var FieldError = class extends Error {
   constructor(fieldOrOneof, message, name = "FieldValueInvalidError") {
     super(message);
@@ -7878,6 +7897,9 @@ var FieldError = class extends Error {
     this.field = () => fieldOrOneof;
   }
 };
+function isFieldError(arg) {
+  return arg instanceof Error && errorNames.includes(arg.name) && "field" in arg && typeof arg.field == "function";
+}
 
 // node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/wire/text-encoding.js
 var te2;
@@ -9327,6 +9349,48 @@ function setFromBase64(bytes2, base64Str) {
   return bytePos;
 }
 var nativeToBase64 = Uint8Array.prototype.toBase64;
+var toBase64OptionsMap = {
+  std: { alphabet: "base64", omitPadding: false },
+  std_raw: { alphabet: "base64", omitPadding: true },
+  url: { alphabet: "base64url", omitPadding: true }
+};
+function base64Encode(bytes2, encoding = "std") {
+  if (nativeToBase64) {
+    return nativeToBase64.call(bytes2, toBase64OptionsMap[encoding]);
+  }
+  const table = getEncodeTable(encoding);
+  const pad = encoding == "std";
+  let base64 = "", groupPos = 0, b2, p2 = 0;
+  for (let i2 = 0; i2 < bytes2.length; i2++) {
+    b2 = bytes2[i2];
+    switch (groupPos) {
+      case 0:
+        base64 += table[b2 >> 2];
+        p2 = (b2 & 3) << 4;
+        groupPos = 1;
+        break;
+      case 1:
+        base64 += table[p2 | b2 >> 4];
+        p2 = (b2 & 15) << 2;
+        groupPos = 2;
+        break;
+      case 2:
+        base64 += table[p2 | b2 >> 6];
+        base64 += table[b2 & 63];
+        groupPos = 0;
+        break;
+    }
+  }
+  if (groupPos) {
+    base64 += table[p2];
+    if (pad) {
+      base64 += "=";
+      if (groupPos == 1)
+        base64 += "=";
+    }
+  }
+  return base64;
+}
 var encodeTableStd;
 var encodeTableUrl;
 var decodeTable;
@@ -9385,6 +9449,9 @@ function protoCamelCase(snakeCase) {
     }
   }
   return b2.join("");
+}
+function protoSnakeCase(lowerCamelCase) {
+  return lowerCamelCase.replace(/[A-Z]/g, (letter) => "_" + letter.toLowerCase());
 }
 var reservedObjectProperties = /* @__PURE__ */ new Set([
   // names reserved by JavaScript
@@ -10995,6 +11062,10 @@ function timestampMs(timestamp) {
 // node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/wkt/google/protobuf/duration_pb.js
 var file_google_protobuf_duration = /* @__PURE__ */ fileDesc("Ch5nb29nbGUvcHJvdG9idWYvZHVyYXRpb24ucHJvdG8SD2dvb2dsZS5wcm90b2J1ZiIqCghEdXJhdGlvbhIPCgdzZWNvbmRzGAEgASgDEg0KBW5hbm9zGAIgASgFQoMBChNjb20uZ29vZ2xlLnByb3RvYnVmQg1EdXJhdGlvblByb3RvUAFaMWdvb2dsZS5nb2xhbmcub3JnL3Byb3RvYnVmL3R5cGVzL2tub3duL2R1cmF0aW9ucGL4AQGiAgNHUEKqAh5Hb29nbGUuUHJvdG9idWYuV2VsbEtub3duVHlwZXNiBnByb3RvMw");
 
+// node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/wkt/google/protobuf/any_pb.js
+var file_google_protobuf_any = /* @__PURE__ */ fileDesc("Chlnb29nbGUvcHJvdG9idWYvYW55LnByb3RvEg9nb29nbGUucHJvdG9idWYiJgoDQW55EhAKCHR5cGVfdXJsGAEgASgJEg0KBXZhbHVlGAIgASgMQnYKE2NvbS5nb29nbGUucHJvdG9idWZCCEFueVByb3RvUAFaLGdvb2dsZS5nb2xhbmcub3JnL3Byb3RvYnVmL3R5cGVzL2tub3duL2FueXBiogIDR1BCqgIeR29vZ2xlLlByb3RvYnVmLldlbGxLbm93blR5cGVzYgZwcm90bzM");
+var AnySchema = /* @__PURE__ */ messageDesc(file_google_protobuf_any, 0);
+
 // node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/to-binary.js
 var IMPLICIT4 = 2;
 var LEGACY_REQUIRED2 = 3;
@@ -11315,6 +11386,9 @@ function compileScalarWrite(type) {
       return (writer, value) => writer.sint32(value);
   }
 }
+function writeField(writer, opts, msg, field) {
+  compileField(field)(writer, opts, msg[unsafeLocal]);
+}
 function compileChildWriter(field) {
   const fieldNo = field.number;
   const writeMessage = compiledWriter(field.message);
@@ -11350,6 +11424,16 @@ function writeTypeOfScalar(type) {
 }
 
 // node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/wkt/any.js
+function anyPack(schema, message, into) {
+  let ret = false;
+  if (!into) {
+    into = create(AnySchema);
+    ret = true;
+  }
+  into.value = toBinary(schema, message);
+  into.typeUrl = typeNameToUrl(message.$typeName);
+  return ret ? into : void 0;
+}
 function anyIs(any, descOrTypeName) {
   if (any.typeUrl === "") {
     return false;
@@ -11368,6 +11452,9 @@ function anyUnpack(any, registryOrMessageDesc) {
   }
   return fromBinary(desc, any.value);
 }
+function typeNameToUrl(name) {
+  return `type.googleapis.com/${name}`;
+}
 function typeUrlToName(url) {
   const slash = url.lastIndexOf("/");
   const name = slash >= 0 ? url.substring(slash + 1) : url;
@@ -11376,6 +11463,16 @@ function typeUrlToName(url) {
   }
   return name;
 }
+
+// node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/wkt/google/protobuf/struct_pb.js
+var file_google_protobuf_struct = /* @__PURE__ */ fileDesc("Chxnb29nbGUvcHJvdG9idWYvc3RydWN0LnByb3RvEg9nb29nbGUucHJvdG9idWYihAEKBlN0cnVjdBIzCgZmaWVsZHMYASADKAsyIy5nb29nbGUucHJvdG9idWYuU3RydWN0LkZpZWxkc0VudHJ5GkUKC0ZpZWxkc0VudHJ5EgsKA2tleRgBIAEoCRIlCgV2YWx1ZRgCIAEoCzIWLmdvb2dsZS5wcm90b2J1Zi5WYWx1ZToCOAEi6gEKBVZhbHVlEjAKCm51bGxfdmFsdWUYASABKA4yGi5nb29nbGUucHJvdG9idWYuTnVsbFZhbHVlSAASFgoMbnVtYmVyX3ZhbHVlGAIgASgBSAASFgoMc3RyaW5nX3ZhbHVlGAMgASgJSAASFAoKYm9vbF92YWx1ZRgEIAEoCEgAEi8KDHN0cnVjdF92YWx1ZRgFIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3RIABIwCgpsaXN0X3ZhbHVlGAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLkxpc3RWYWx1ZUgAQgYKBGtpbmQiMwoJTGlzdFZhbHVlEiYKBnZhbHVlcxgBIAMoCzIWLmdvb2dsZS5wcm90b2J1Zi5WYWx1ZSobCglOdWxsVmFsdWUSDgoKTlVMTF9WQUxVRRAAQn8KE2NvbS5nb29nbGUucHJvdG9idWZCC1N0cnVjdFByb3RvUAFaL2dvb2dsZS5nb2xhbmcub3JnL3Byb3RvYnVmL3R5cGVzL2tub3duL3N0cnVjdHBi+AEBogIDR1BCqgIeR29vZ2xlLlByb3RvYnVmLldlbGxLbm93blR5cGVzYgZwcm90bzM");
+var StructSchema = /* @__PURE__ */ messageDesc(file_google_protobuf_struct, 0);
+var ValueSchema = /* @__PURE__ */ messageDesc(file_google_protobuf_struct, 1);
+var ListValueSchema = /* @__PURE__ */ messageDesc(file_google_protobuf_struct, 2);
+var NullValue;
+(function(NullValue2) {
+  NullValue2[NullValue2["NULL_VALUE"] = 0] = "NULL_VALUE";
+})(NullValue || (NullValue = {}));
 
 // node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/extensions.js
 function getExtension(message, extension2, options) {
@@ -11387,6 +11484,21 @@ function getExtension(message, extension2, options) {
     readField(container, new BinaryReader(uf.data), field, uf.wireType, ctx);
   }
   return get();
+}
+function setExtension(message, extension2, value) {
+  var _a2;
+  assertExtendee(extension2, message);
+  const ufs = ((_a2 = message.$unknown) !== null && _a2 !== void 0 ? _a2 : []).filter((uf) => uf.no !== extension2.number);
+  const [container, field] = createExtensionContainer(extension2, value);
+  const writer = new BinaryWriter();
+  writeField(writer, { writeUnknownFields: true }, container, field);
+  const reader = new BinaryReader(writer.finish());
+  while (reader.pos < reader.len) {
+    const [no, wireType] = reader.tag();
+    const data = reader.skip(wireType, no);
+    ufs.push({ no, wireType, data });
+  }
+  message.$unknown = ufs;
 }
 function filterUnknownFields(unknownFields, extension2) {
   if (unknownFields === void 0)
@@ -11597,6 +11709,1266 @@ function extensionsEquals(a2, b2, opts) {
     }
   }
   return true;
+}
+
+// node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/wkt/json.js
+var timestampMsMin = /* @__PURE__ */ Date.parse("0001-01-01T00:00:00Z");
+var timestampMsMax = /* @__PURE__ */ Date.parse("9999-12-31T23:59:59Z");
+var durationSecondsMin = -315576e6;
+var durationSecondsMax = 315576e6;
+
+// node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/to-json.js
+var LEGACY_REQUIRED3 = 3;
+var IMPLICIT5 = 2;
+var jsonWriteDefaults = {
+  alwaysEmitImplicit: false,
+  enumAsInteger: false,
+  useProtoFieldName: false
+};
+function makeWriteOptions2(options) {
+  return options ? Object.assign(Object.assign({}, jsonWriteDefaults), options) : jsonWriteDefaults;
+}
+function toJson(schema, message, options) {
+  return compiledWriter2(schema)(makeWriteOptions2(options), message);
+}
+var compiledWriters2 = /* @__PURE__ */ new WeakMap();
+function compiledWriter2(desc) {
+  let compiled = compiledWriters2.get(desc);
+  if (compiled === void 0) {
+    compiled = compileMessage3(desc);
+  }
+  return compiled;
+}
+function compileMessage3(desc) {
+  const typeName = desc.typeName;
+  const writeWkt = compileWkt(desc);
+  if (writeWkt !== void 0) {
+    const foreignField2 = desc.fields[0];
+    const compiledWriter4 = (opts, message) => {
+      if (message.$typeName !== typeName && foreignField2 !== void 0) {
+        throw new FieldError(foreignField2, `cannot use ${foreignField2} with message ${message.$typeName}`, "ForeignFieldError");
+      }
+      return writeWkt(opts, message);
+    };
+    compiledWriters2.set(desc, compiledWriter4);
+    return compiledWriter4;
+  }
+  const sortedFields = desc.fields.concat().sort((a2, b2) => a2.number - b2.number);
+  const foreignField = sortedFields[0];
+  const fieldWriters = [];
+  const compiledWriter3 = (opts, message) => {
+    if (message.$typeName !== typeName && foreignField !== void 0) {
+      throw new FieldError(foreignField, `cannot use ${foreignField} with message ${message.$typeName}`, "ForeignFieldError");
+    }
+    const json2 = {};
+    for (let i2 = 0; i2 < fieldWriters.length; i2++) {
+      fieldWriters[i2](opts, message, json2);
+    }
+    if (opts.registry) {
+      writeExtensions(json2, opts, opts.registry, message, desc);
+    }
+    return json2;
+  };
+  compiledWriters2.set(desc, compiledWriter3);
+  for (const field of sortedFields) {
+    const writeField2 = compileField2(field);
+    fieldWriters.push(field.jsonName === "__proto__" || field.name === "__proto__" ? writeOwnKeys(writeField2) : writeField2);
+  }
+  return compiledWriter3;
+}
+function writeOwnKeys(writeField2) {
+  return (opts, message, json2) => {
+    const tmp = /* @__PURE__ */ Object.create(null);
+    writeField2(opts, message, tmp);
+    for (const key2 of Object.keys(tmp)) {
+      setOwn(json2, key2, tmp[key2]);
+    }
+  };
+}
+function compileWkt(desc) {
+  if (!desc.typeName.startsWith("google.protobuf.")) {
+    return void 0;
+  }
+  switch (desc.typeName) {
+    case "google.protobuf.Any":
+      return (opts, message) => anyToJson(message, opts);
+    case "google.protobuf.Timestamp":
+      return (opts, message) => timestampToJson(message);
+    case "google.protobuf.Duration":
+      return (opts, message) => durationToJson(message);
+    case "google.protobuf.FieldMask":
+      return (opts, message) => fieldMaskToJson(message);
+    case "google.protobuf.Struct":
+      return (opts, message) => structToJson(message);
+    case "google.protobuf.Value":
+      return (opts, message) => valueToJson(message);
+    case "google.protobuf.ListValue":
+      return (opts, message) => listValueToJson(message);
+    default:
+      if (isWrapperDesc(desc)) {
+        const valueField = desc.fields[0];
+        const localName = valueField.localName;
+        const zero = scalarZeroValue(valueField.scalar, false);
+        const writeScalar = compileScalarValue2(valueField);
+        return (opts, message) => {
+          const value = message[localName];
+          return writeScalar(opts, value === void 0 ? zero : value);
+        };
+      }
+      return void 0;
+  }
+}
+function compileField2(field) {
+  switch (field.fieldKind) {
+    case "scalar":
+    case "enum":
+    case "message":
+      return compileSingularField2(field);
+    case "list":
+    case "map": {
+      const writeValue = field.fieldKind == "list" ? compileListValue(field) : compileMapValue(field);
+      const protoName = field.name;
+      const jsonKey = field.jsonName;
+      const localName = field.localName;
+      return (opts, message, json2) => {
+        const value = writeValue(opts, message[localName]);
+        if (value !== void 0) {
+          json2[opts.useProtoFieldName ? protoName : jsonKey] = value;
+        }
+      };
+    }
+  }
+}
+function compileSingularField2(field) {
+  const writeValue = compileSingularValue2(field);
+  const protoName = field.name;
+  const jsonKey = field.jsonName;
+  const localName = field.localName;
+  if (field.oneof) {
+    const oneofLocalName = field.oneof.localName;
+    return (opts, message, json2) => {
+      const oneof = message[oneofLocalName];
+      if (oneof.case === localName) {
+        json2[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, oneof.value);
+      }
+    };
+  }
+  if (field.presence != IMPLICIT5) {
+    const requiredError = field.presence == LEGACY_REQUIRED3 ? `cannot encode ${field} to JSON: required field not set` : void 0;
+    return (opts, message, json2) => {
+      const value = message[localName];
+      if (value !== void 0 && Object.prototype.hasOwnProperty.call(message, localName)) {
+        json2[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
+      } else if (requiredError !== void 0) {
+        throw new Error(requiredError);
+      }
+    };
+  }
+  if (field.fieldKind == "enum") {
+    const zero = field.enum.values[0].number;
+    return (opts, message, json2) => {
+      const value = message[localName];
+      if (value !== zero || opts.alwaysEmitImplicit) {
+        json2[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
+      }
+    };
+  }
+  switch (field.scalar) {
+    case ScalarType.BOOL:
+      return (opts, message, json2) => {
+        const value = message[localName];
+        if (value !== false || opts.alwaysEmitImplicit) {
+          json2[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
+        }
+      };
+    case ScalarType.STRING:
+      return (opts, message, json2) => {
+        const value = message[localName];
+        if (value !== "" || opts.alwaysEmitImplicit) {
+          json2[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
+        }
+      };
+    case ScalarType.BYTES:
+      return (opts, message, json2) => {
+        const value = message[localName];
+        if (!(value instanceof Uint8Array) || value.byteLength > 0 || opts.alwaysEmitImplicit) {
+          json2[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
+        }
+      };
+    case ScalarType.DOUBLE:
+    case ScalarType.FLOAT:
+      return (opts, message, json2) => {
+        const value = message[localName];
+        if (!Object.is(value, 0) || opts.alwaysEmitImplicit) {
+          json2[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
+        }
+      };
+    default:
+      return (opts, message, json2) => {
+        const value = message[localName];
+        if (value != 0 || opts.alwaysEmitImplicit) {
+          json2[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
+        }
+      };
+  }
+}
+function compileFieldValue(field) {
+  switch (field.fieldKind) {
+    case "scalar":
+    case "enum":
+    case "message":
+      return compileSingularValue2(field);
+    case "list":
+      return compileListValue(field);
+    case "map":
+      return compileMapValue(field);
+  }
+}
+function compileSingularValue2(field) {
+  switch (field.fieldKind) {
+    case "scalar":
+      return compileScalarValue2(field);
+    case "enum":
+      return compileEnumValue(field);
+    case "message":
+      return compileMessageValue(field);
+  }
+}
+function compileMessageValue(field) {
+  const { toMessage } = localMessageMapper(field);
+  const writeMessage = compiledWriter2(field.message);
+  return (opts, value) => writeMessage(opts, toMessage(value));
+}
+function compileListValue(field) {
+  const writeItem = compileListItemValue(field);
+  return (opts, value) => {
+    const items = value;
+    if (items.length == 0 && !opts.alwaysEmitImplicit) {
+      return void 0;
+    }
+    const jsonArray = [];
+    for (let i2 = 0; i2 < items.length; i2++) {
+      jsonArray.push(writeItem(opts, items[i2]));
+    }
+    return jsonArray;
+  };
+}
+function compileListItemValue(field) {
+  switch (field.listKind) {
+    case "scalar":
+      return compileScalarValue2(field);
+    case "enum":
+      return compileEnumValue(field);
+    case "message":
+      return compileMessageValue(field);
+  }
+}
+function compileMapValue(field) {
+  const writeMapValue = compileMapEntryValue(field);
+  return (opts, value) => {
+    const record = value;
+    const keys = Object.keys(record);
+    if (keys.length == 0 && !opts.alwaysEmitImplicit) {
+      return void 0;
+    }
+    const jsonObject = {};
+    for (let i2 = 0; i2 < keys.length; i2++) {
+      const key2 = keys[i2];
+      setOwn(jsonObject, key2, writeMapValue(opts, record[key2]));
+    }
+    return jsonObject;
+  };
+}
+function compileMapEntryValue(field) {
+  switch (field.mapKind) {
+    case "scalar":
+      return compileScalarValue2(field);
+    case "enum":
+      return compileEnumValue(field);
+    case "message":
+      return compileMessageValue(field);
+  }
+}
+function compileEnumValue(field) {
+  const desc = field.enum;
+  if (desc.typeName == "google.protobuf.NullValue") {
+    return (opts, value) => {
+      if (typeof value != "number") {
+        throw errorEnumValue(desc, value);
+      }
+      return null;
+    };
+  }
+  return (opts, value) => {
+    var _a2, _b;
+    if (typeof value != "number") {
+      throw errorEnumValue(desc, value);
+    }
+    if (opts.enumAsInteger) {
+      return value;
+    }
+    return (_b = (_a2 = desc.value[value]) === null || _a2 === void 0 ? void 0 : _a2.jsonName) !== null && _b !== void 0 ? _b : value;
+  };
+}
+function errorEnumValue(desc, value) {
+  return new Error(`cannot encode ${desc} to JSON: expected number, got ${formatVal(value)}`);
+}
+function compileScalarValue2(field) {
+  switch (field.scalar) {
+    // int32, fixed32, uint32: JSON value will be a decimal number. Either numbers or strings are accepted.
+    case ScalarType.INT32:
+    case ScalarType.SFIXED32:
+    case ScalarType.SINT32:
+    case ScalarType.FIXED32:
+    case ScalarType.UINT32:
+      return (opts, value) => {
+        if (typeof value != "number") {
+          throw errorScalarValue(field, value);
+        }
+        return value;
+      };
+    // float, double: JSON value will be a number or one of the special string values "NaN", "Infinity", and "-Infinity".
+    // Either numbers or strings are accepted. Exponent notation is also accepted.
+    case ScalarType.FLOAT:
+    case ScalarType.DOUBLE:
+      return (opts, value) => {
+        if (typeof value != "number") {
+          throw errorScalarValue(field, value);
+        }
+        if (Number.isNaN(value))
+          return "NaN";
+        if (value === Number.POSITIVE_INFINITY)
+          return "Infinity";
+        if (value === Number.NEGATIVE_INFINITY)
+          return "-Infinity";
+        return value;
+      };
+    // string:
+    case ScalarType.STRING:
+      return (opts, value) => {
+        if (typeof value != "string") {
+          throw errorScalarValue(field, value);
+        }
+        return value;
+      };
+    // bool:
+    case ScalarType.BOOL:
+      return (opts, value) => {
+        if (typeof value != "boolean") {
+          throw errorScalarValue(field, value);
+        }
+        return value;
+      };
+    // JSON value will be a decimal string. Either numbers or strings are accepted.
+    case ScalarType.UINT64:
+    case ScalarType.FIXED64:
+    case ScalarType.INT64:
+    case ScalarType.SFIXED64:
+    case ScalarType.SINT64:
+      return (opts, value) => {
+        if (typeof value == "bigint" || typeof value == "string" || typeof value == "number" && Number.isInteger(value)) {
+          return value.toString();
+        }
+        throw errorScalarValue(field, value);
+      };
+    // bytes: JSON value will be the data encoded as a string using standard base64 encoding with paddings.
+    // Either standard or URL-safe base64 encoding with/without paddings are accepted.
+    case ScalarType.BYTES:
+      return (opts, value) => {
+        if (value instanceof Uint8Array) {
+          return base64Encode(value);
+        }
+        throw errorScalarValue(field, value);
+      };
+  }
+}
+function errorScalarValue(field, value) {
+  var _a2;
+  return new Error(`cannot encode ${field} to JSON: ${(_a2 = checkField(field, value)) === null || _a2 === void 0 ? void 0 : _a2.message}`);
+}
+function writeExtensions(json2, opts, registry, message, desc) {
+  const unknown = message.$unknown;
+  if (unknown === void 0) {
+    return;
+  }
+  const tagSeen = /* @__PURE__ */ new Set();
+  for (let i2 = 0; i2 < unknown.length; i2++) {
+    const { no } = unknown[i2];
+    if (!tagSeen.has(no)) {
+      tagSeen.add(no);
+      const extension2 = registry.getExtensionFor(desc, no);
+      if (!extension2) {
+        continue;
+      }
+      const value = getExtension(message, extension2);
+      const [container, field] = createExtensionContainer(extension2, value);
+      const local = container[unsafeLocal];
+      const jsonValue = compileFieldValue(field)(opts, local[field.localName]);
+      if (jsonValue !== void 0) {
+        json2[extension2.jsonName] = jsonValue;
+      }
+    }
+  }
+}
+function anyToJson(val, opts) {
+  if (val.typeUrl === "") {
+    return {};
+  }
+  const { registry } = opts;
+  let message;
+  let desc;
+  if (registry) {
+    message = anyUnpack(val, registry);
+    if (message) {
+      desc = registry.getMessage(message.$typeName);
+    }
+  }
+  if (!desc || !message) {
+    throw new Error(`cannot encode message ${val.$typeName} to JSON: "${val.typeUrl}" is not in the type registry`);
+  }
+  const json2 = hasCustomJsonRepresentation(desc) ? {
+    value: compiledWriter2(desc)(opts, message)
+  } : compiledWriter2(desc)(opts, message);
+  json2["@type"] = val.typeUrl;
+  return json2;
+}
+function durationToJson(val) {
+  const seconds = Number(val.seconds);
+  const nanos = val.nanos;
+  if (seconds > durationSecondsMax || seconds < durationSecondsMin) {
+    throw new Error(`cannot encode message ${val.$typeName} to JSON: value out of range`);
+  }
+  if (seconds > 0 && nanos < 0 || seconds < 0 && nanos > 0) {
+    throw new Error(`cannot encode message ${val.$typeName} to JSON: nanos sign must match seconds sign`);
+  }
+  let text = val.seconds.toString();
+  if (nanos !== 0) {
+    let nanosStr = Math.abs(nanos).toString();
+    nanosStr = "0".repeat(9 - nanosStr.length) + nanosStr;
+    if (nanosStr.substring(3) === "000000") {
+      nanosStr = nanosStr.substring(0, 3);
+    } else if (nanosStr.substring(6) === "000") {
+      nanosStr = nanosStr.substring(0, 6);
+    }
+    text += "." + nanosStr;
+    if (nanos < 0 && seconds == 0) {
+      text = "-" + text;
+    }
+  }
+  return text + "s";
+}
+function fieldMaskToJson(val) {
+  return val.paths.map((p2) => {
+    if (protoSnakeCase(protoCamelCase(p2)) !== p2) {
+      throw new Error(`cannot encode message ${val.$typeName} to JSON: lowerCamelCase of path name "${p2}" is irreversible`);
+    }
+    return protoCamelCase(p2);
+  }).join(",");
+}
+function structToJson(val) {
+  const json2 = {};
+  const keys = Object.keys(val.fields);
+  for (let i2 = 0; i2 < keys.length; i2++) {
+    const key2 = keys[i2];
+    setOwn(json2, key2, valueToJson(val.fields[key2]));
+  }
+  return json2;
+}
+function valueToJson(val) {
+  switch (val.kind.case) {
+    case "nullValue":
+      return null;
+    case "numberValue":
+      if (!Number.isFinite(val.kind.value)) {
+        throw new Error(`${val.$typeName} cannot be NaN or Infinity`);
+      }
+      return val.kind.value;
+    case "boolValue":
+      return val.kind.value;
+    case "stringValue":
+      return val.kind.value;
+    case "structValue":
+      return structToJson(val.kind.value);
+    case "listValue":
+      return listValueToJson(val.kind.value);
+    default:
+      throw new Error(`${val.$typeName} must have a value`);
+  }
+}
+function listValueToJson(val) {
+  return val.values.map(valueToJson);
+}
+function timestampToJson(val) {
+  const ms3 = Number(val.seconds) * 1e3;
+  if (ms3 < timestampMsMin || ms3 > timestampMsMax) {
+    throw new Error(`cannot encode message ${val.$typeName} to JSON: must be from 0001-01-01T00:00:00Z to 9999-12-31T23:59:59Z inclusive`);
+  }
+  if (val.nanos < 0) {
+    throw new Error(`cannot encode message ${val.$typeName} to JSON: nanos must not be negative`);
+  }
+  if (val.nanos > 999999999) {
+    throw new Error(`cannot encode message ${val.$typeName} to JSON: nanos must not be greater than 99999999`);
+  }
+  let z2 = "Z";
+  if (val.nanos > 0) {
+    const nanosStr = (val.nanos + 1e9).toString().substring(1);
+    if (nanosStr.substring(3) === "000000") {
+      z2 = "." + nanosStr.substring(0, 3) + "Z";
+    } else if (nanosStr.substring(6) === "000") {
+      z2 = "." + nanosStr.substring(0, 6) + "Z";
+    } else {
+      z2 = "." + nanosStr + "Z";
+    }
+  }
+  return new Date(ms3).toISOString().replace(".000Z", z2);
+}
+
+// node_modules/.pnpm/@bufbuild+protobuf@2.16.0/node_modules/@bufbuild/protobuf/dist/esm/from-json.js
+var IMPLICIT6 = 2;
+function makeReadContext2(options) {
+  return Object.assign(Object.assign({ ignoreUnknownFields: false, recursionLimit: 100 }, options), { depth: 0 });
+}
+function fromJson(schema, json2, options) {
+  const message = create(schema);
+  readMessage(schema, message, json2, options);
+  return message;
+}
+function readMessage(schema, message, json2, options) {
+  try {
+    compiledReader2(schema)(message, json2, makeReadContext2(options));
+  } catch (e) {
+    if (isFieldError(e)) {
+      throw new Error(`cannot decode ${e.field()} from JSON: ${e.message}`, {
+        cause: e
+      });
+    }
+    throw e;
+  }
+}
+var compiledReaders2 = /* @__PURE__ */ new WeakMap();
+function compiledReader2(desc) {
+  let compiled = compiledReaders2.get(desc);
+  if (compiled === void 0) {
+    compiled = compileMessage4(desc);
+  }
+  return compiled;
+}
+function compileMessage4(desc) {
+  const descString = String(desc);
+  const readWkt = compileWkt2(desc);
+  if (readWkt !== void 0) {
+    const compiled2 = (message, json2, ctx) => {
+      if (++ctx.depth > ctx.recursionLimit) {
+        throw new Error(`cannot decode ${descString} from JSON: maximum recursion depth of ${ctx.recursionLimit} reached`);
+      }
+      readWkt(message, json2, ctx);
+      ctx.depth--;
+    };
+    compiledReaders2.set(desc, compiled2);
+    return compiled2;
+  }
+  const typeName = desc.typeName;
+  const fieldsByJsonKey = /* @__PURE__ */ new Map();
+  const compiled = (message, json2, ctx) => {
+    var _a2;
+    if (++ctx.depth > ctx.recursionLimit) {
+      throw new Error(`cannot decode ${descString} from JSON: maximum recursion depth of ${ctx.recursionLimit} reached`);
+    }
+    if (json2 == null || Array.isArray(json2) || typeof json2 != "object") {
+      throw new Error(`cannot decode ${descString} from JSON: ${formatVal(json2)}`);
+    }
+    const oneofSeen = /* @__PURE__ */ new Map();
+    const fieldSeen = /* @__PURE__ */ new Set();
+    const jsonKeys = Object.keys(json2);
+    for (let i2 = 0; i2 < jsonKeys.length; i2++) {
+      const jsonKey = jsonKeys[i2];
+      const jsonValue = json2[jsonKey];
+      const entry = fieldsByJsonKey.get(jsonKey);
+      if (entry !== void 0) {
+        const field = entry.field;
+        if (fieldSeen.has(field)) {
+          throw new FieldError(field, "set multiple times");
+        }
+        fieldSeen.add(field);
+        if (entry.oneofScalarNullSkip && jsonValue === null) {
+          continue;
+        }
+        if (entry.oneof) {
+          const seen = oneofSeen.get(entry.oneof);
+          if (seen !== void 0) {
+            throw new FieldError(entry.oneof, `oneof set multiple times by ${seen.name} and ${field.name}`);
+          }
+          oneofSeen.set(entry.oneof, field);
+        }
+        entry.read(message, jsonValue, ctx);
+      } else {
+        const extension2 = jsonKey.startsWith("[") && jsonKey.endsWith("]") ? (_a2 = ctx.registry) === null || _a2 === void 0 ? void 0 : _a2.getExtension(jsonKey.substring(1, jsonKey.length - 1)) : void 0;
+        if ((extension2 === null || extension2 === void 0 ? void 0 : extension2.extendee.typeName) == typeName) {
+          const [container, field, get] = createExtensionContainer(extension2);
+          compileFieldReader2(field)(container[unsafeLocal], jsonValue, ctx);
+          setExtension(message, extension2, get());
+        }
+        if (extension2 === void 0 && !ctx.ignoreUnknownFields) {
+          throw new Error(`cannot decode ${descString} from JSON: key "${jsonKey}" is unknown`);
+        }
+      }
+    }
+    ctx.depth--;
+  };
+  compiledReaders2.set(desc, compiled);
+  for (const field of desc.fields) {
+    const entry = {
+      read: compileFieldReader2(field),
+      field,
+      oneof: field.oneof,
+      oneofScalarNullSkip: field.oneof !== void 0 && field.fieldKind == "scalar"
+    };
+    fieldsByJsonKey.set(field.name, entry).set(field.jsonName, entry);
+  }
+  return compiled;
+}
+function compileWkt2(desc) {
+  if (!desc.typeName.startsWith("google.protobuf.")) {
+    return void 0;
+  }
+  switch (desc.typeName) {
+    case "google.protobuf.Any":
+      return (message, json2, ctx) => anyFromJson(message, json2, ctx);
+    case "google.protobuf.Timestamp":
+      return (message, json2) => timestampFromJson(message, json2);
+    case "google.protobuf.Duration":
+      return (message, json2) => durationFromJson(message, json2);
+    case "google.protobuf.FieldMask":
+      return (message, json2) => fieldMaskFromJson(message, json2);
+    case "google.protobuf.Struct":
+      return (message, json2, ctx) => structFromJson(message, json2, ctx);
+    case "google.protobuf.Value":
+      return (message, json2, ctx) => valueFromJson(message, json2, ctx);
+    case "google.protobuf.ListValue":
+      return (message, json2, ctx) => listValueFromJson(message, json2, ctx);
+    default:
+      if (isWrapperDesc(desc)) {
+        const valueField = desc.fields[0];
+        const localName = valueField.localName;
+        const scalar = valueField.scalar;
+        const longAsString = valueField.longAsString;
+        const readScalar = compileScalarConverter(valueField);
+        return (message, json2) => {
+          if (json2 === null) {
+            message[localName] = scalarZeroValue(scalar, longAsString);
+          } else {
+            message[localName] = readScalar(json2);
+          }
+        };
+      }
+      return void 0;
+  }
+}
+function compileFieldReader2(field) {
+  switch (field.fieldKind) {
+    case "scalar":
+      return compileScalarFieldReader2(field);
+    case "enum":
+      return compileEnumFieldReader2(field);
+    case "message":
+      return compileMessageFieldReader2(field);
+    case "list":
+      return compileListFieldReader2(field);
+    case "map":
+      return compileMapFieldReader2(field);
+  }
+}
+function compileScalarFieldReader2(field) {
+  const readScalar = compileScalarConverter(field);
+  const localName = field.localName;
+  if (field.oneof) {
+    const oneofLocalName = field.oneof.localName;
+    return (message, json2) => {
+      message[oneofLocalName] = {
+        case: localName,
+        value: readScalar(json2)
+      };
+    };
+  }
+  const clear = compileClear(field);
+  return (message, json2) => {
+    if (json2 === null) {
+      clear(message);
+    } else {
+      message[localName] = readScalar(json2);
+    }
+  };
+}
+function compileClear(field) {
+  const localName = field.localName;
+  if (field.presence != IMPLICIT6) {
+    return (message) => {
+      delete message[localName];
+    };
+  }
+  if (field.fieldKind == "enum") {
+    const zero = field.enum.values[0].number;
+    return (message) => {
+      message[localName] = zero;
+    };
+  }
+  const scalar = field.scalar;
+  const longAsString = field.longAsString;
+  return (message) => {
+    message[localName] = scalarZeroValue(scalar, longAsString);
+  };
+}
+function compileEnumFieldReader2(field) {
+  const readEnumValue = compileEnumConverter(field.enum);
+  const checkEnum = compileEnumCheck(field.enum);
+  const localName = field.localName;
+  const nullResets = field.enum.typeName != "google.protobuf.NullValue";
+  if (field.oneof) {
+    const oneofLocalName = field.oneof.localName;
+    return (message, json2, ctx) => {
+      if (json2 === null && nullResets) {
+        const oneof = message[oneofLocalName];
+        if (oneof.case === localName) {
+          message[oneofLocalName] = { case: void 0 };
+        }
+        return;
+      }
+      const value = readEnumValue(json2, ctx.ignoreUnknownFields);
+      if (value === tokenIgnoredUnknownEnum) {
+        return;
+      }
+      const check = checkEnum(value);
+      if (check !== true) {
+        throw new FieldError(field, reasonSingular(field, value, check));
+      }
+      message[oneofLocalName] = { case: localName, value };
+    };
+  }
+  const clear = compileClear(field);
+  return (message, json2, ctx) => {
+    if (json2 === null && nullResets) {
+      clear(message);
+      return;
+    }
+    const value = readEnumValue(json2, ctx.ignoreUnknownFields);
+    if (value === tokenIgnoredUnknownEnum) {
+      return;
+    }
+    const check = checkEnum(value);
+    if (check !== true) {
+      throw new FieldError(field, reasonSingular(field, value, check));
+    }
+    message[localName] = value;
+  };
+}
+function compileMessageFieldReader2(field) {
+  const localName = field.localName;
+  const { toMessage, toLocal } = localMessageMapper(field);
+  const readChild = compiledReader2(field.message);
+  const nullResets = field.message.typeName != "google.protobuf.Value";
+  if (field.oneof) {
+    const oneofLocalName = field.oneof.localName;
+    return (message, json2, ctx) => {
+      const oneof = message[oneofLocalName];
+      if (json2 === null && nullResets) {
+        if (oneof.case === localName) {
+          message[oneofLocalName] = { case: void 0 };
+        }
+        return;
+      }
+      const child = toMessage(oneof.case === localName ? oneof.value : void 0);
+      readChild(child, json2, ctx);
+      message[oneofLocalName] = { case: localName, value: toLocal(child) };
+    };
+  }
+  return (message, json2, ctx) => {
+    if (json2 === null && nullResets) {
+      delete message[localName];
+      return;
+    }
+    const child = toMessage(message[localName]);
+    readChild(child, json2, ctx);
+    message[localName] = toLocal(child);
+  };
+}
+function compileListFieldReader2(field) {
+  const localName = field.localName;
+  const readItem = compileListItemReader(field);
+  return (message, json2, ctx) => {
+    if (json2 === null) {
+      return;
+    }
+    if (!Array.isArray(json2)) {
+      throw new FieldError(field, "expected Array, got " + formatVal(json2));
+    }
+    const items = message[localName];
+    for (let i2 = 0; i2 < json2.length; i2++) {
+      const value = readItem(json2[i2], ctx, items.length);
+      if (value !== tokenIgnoredUnknownEnum) {
+        items.push(value);
+      }
+    }
+  };
+}
+function compileListItemReader(field) {
+  switch (field.listKind) {
+    case "scalar": {
+      const parseScalar = compileScalarParse(field);
+      const checkValue = checkScalarValue(field.scalar);
+      const toLocal = compileScalarToLocal(field);
+      return (json2, ctx, index2) => {
+        if (json2 === null) {
+          throw new FieldError(field, "list item must not be null");
+        }
+        const value = parseScalar(json2);
+        const check = checkValue(value);
+        if (check !== true) {
+          throw new FieldError(field, `list item #${index2 + 1}: ${reasonSingular(field, value, check)}`);
+        }
+        return toLocal(value);
+      };
+    }
+    case "enum": {
+      const readEnumValue = compileEnumConverter(field.enum);
+      const checkEnum = compileEnumCheck(field.enum);
+      const nullResets = field.enum.typeName != "google.protobuf.NullValue";
+      return (json2, ctx, index2) => {
+        if (json2 === null && nullResets) {
+          throw new FieldError(field, "list item must not be null");
+        }
+        const value = readEnumValue(json2, ctx.ignoreUnknownFields);
+        if (value === tokenIgnoredUnknownEnum) {
+          return value;
+        }
+        const check = checkEnum(value);
+        if (check !== true) {
+          throw new FieldError(field, `list item #${index2 + 1}: ${reasonSingular(field, value, check)}`);
+        }
+        return value;
+      };
+    }
+    case "message": {
+      const { toMessage, toLocal } = localMessageMapper(field);
+      const readChild = compiledReader2(field.message);
+      const nullResets = field.message.typeName != "google.protobuf.Value";
+      return (json2, ctx) => {
+        if (json2 === null && nullResets) {
+          throw new FieldError(field, "list item must not be null");
+        }
+        const child = toMessage(void 0);
+        readChild(child, json2, ctx);
+        return toLocal(child);
+      };
+    }
+  }
+}
+function compileMapFieldReader2(field) {
+  const localName = field.localName;
+  const mapKey = field.mapKey;
+  const parseMapKey = compileMapKeyParse(mapKey);
+  const checkMapKey = checkScalarValue(mapKey);
+  let parseValue;
+  let checkValue;
+  let toLocalValue = (value) => value;
+  let nullResets = true;
+  switch (field.mapKind) {
+    case "scalar": {
+      parseValue = compileScalarParse(field);
+      checkValue = checkScalarValue(field.scalar);
+      toLocalValue = compileScalarToLocal(field);
+      break;
+    }
+    case "enum": {
+      const readEnumValue = compileEnumConverter(field.enum);
+      parseValue = (json2, ctx) => readEnumValue(json2, ctx.ignoreUnknownFields);
+      checkValue = compileEnumCheck(field.enum);
+      nullResets = field.enum.typeName != "google.protobuf.NullValue";
+      break;
+    }
+    case "message": {
+      const { toMessage, toLocal } = localMessageMapper(field);
+      const readChild = compiledReader2(field.message);
+      nullResets = field.message.typeName != "google.protobuf.Value";
+      parseValue = (json2, ctx) => {
+        const child = toMessage(void 0);
+        readChild(child, json2, ctx);
+        return toLocal(child);
+      };
+      break;
+    }
+  }
+  return (message, json2, ctx) => {
+    if (json2 === null) {
+      return;
+    }
+    if (typeof json2 != "object" || Array.isArray(json2)) {
+      throw new FieldError(field, "expected object, got " + formatVal(json2));
+    }
+    const record = message[localName];
+    const seen = /* @__PURE__ */ new Set();
+    const jsonMapKeys = Object.keys(json2);
+    for (let i2 = 0; i2 < jsonMapKeys.length; i2++) {
+      const jsonMapKey = jsonMapKeys[i2];
+      const jsonMapValue = json2[jsonMapKey];
+      const key2 = parseMapKey(jsonMapKey);
+      if (seen.has(key2)) {
+        throw new FieldError(field, `duplicate map key "${jsonMapKey}"`);
+      }
+      seen.add(key2);
+      if (jsonMapValue === null && nullResets) {
+        throw new FieldError(field, "map value must not be null");
+      }
+      const value = parseValue(jsonMapValue, ctx);
+      if (value === tokenIgnoredUnknownEnum) {
+        continue;
+      }
+      const checkKey2 = checkMapKey(key2);
+      if (checkKey2 !== true) {
+        throw new FieldError(field, `invalid map key: ${reasonSingular({ scalar: mapKey }, key2, checkKey2)}`);
+      }
+      if (checkValue !== void 0) {
+        const check = checkValue(value);
+        if (check !== true) {
+          throw new FieldError(field, `map entry ${formatVal(key2)}: ${reasonSingular(field, value, check)}`);
+        }
+      }
+      setOwn(record, key2, toLocalValue(value));
+    }
+  };
+}
+var tokenIgnoredUnknownEnum = /* @__PURE__ */ Symbol();
+function compileEnumConverter(desc) {
+  const zero = desc.values[0].number;
+  const numbers = /* @__PURE__ */ new Map();
+  for (const value of desc.values) {
+    numbers.set(value.jsonName, value.number);
+  }
+  for (const value of desc.values) {
+    numbers.set(value.name, value.number);
+  }
+  return (json2, ignoreUnknownFields) => {
+    if (json2 === null) {
+      return zero;
+    }
+    switch (typeof json2) {
+      case "number":
+        if (Number.isInteger(json2)) {
+          return json2;
+        }
+        break;
+      case "string": {
+        const number = numbers.get(json2);
+        if (number !== void 0) {
+          return number;
+        }
+        if (ignoreUnknownFields) {
+          return tokenIgnoredUnknownEnum;
+        }
+        break;
+      }
+    }
+    throw new Error(`cannot decode ${desc} from JSON: ${formatVal(json2)}`);
+  };
+}
+function compileEnumCheck(desc) {
+  if (desc.open) {
+    return checkScalarValue(ScalarType.INT32);
+  }
+  const values = desc.values;
+  return (value) => values.some((v2) => v2.number === value);
+}
+function compileScalarConverter(field) {
+  const parseScalar = compileScalarParse(field);
+  const checkValue = checkScalarValue(field.scalar);
+  const toLocal = compileScalarToLocal(field);
+  return (json2) => {
+    const value = parseScalar(json2);
+    const check = checkValue(value);
+    if (check !== true) {
+      throw new FieldError(field, reasonSingular(field, value, check));
+    }
+    return toLocal(value);
+  };
+}
+function compileScalarParse(field) {
+  switch (field.scalar) {
+    // float, double: JSON value will be a number or one of the special string values "NaN", "Infinity", and "-Infinity".
+    // Either numbers or strings are accepted. Exponent notation is also accepted.
+    case ScalarType.DOUBLE:
+    case ScalarType.FLOAT:
+      return (json2) => {
+        if (json2 === "NaN")
+          return NaN;
+        if (json2 === "Infinity")
+          return Number.POSITIVE_INFINITY;
+        if (json2 === "-Infinity")
+          return Number.NEGATIVE_INFINITY;
+        if (typeof json2 == "number") {
+          if (Number.isNaN(json2)) {
+            throw new FieldError(field, "unexpected NaN number");
+          }
+          if (!Number.isFinite(json2)) {
+            throw new FieldError(field, "unexpected infinite number");
+          }
+          return json2;
+        }
+        if (typeof json2 == "string") {
+          if (json2 === "") {
+            return json2;
+          }
+          if (json2.trim().length !== json2.length) {
+            return json2;
+          }
+          const float = Number(json2);
+          if (!Number.isFinite(float)) {
+            return json2;
+          }
+          return float;
+        }
+        return json2;
+      };
+    // int32, fixed32, uint32: JSON value will be a decimal number. Either numbers or strings are accepted.
+    case ScalarType.INT32:
+    case ScalarType.FIXED32:
+    case ScalarType.SFIXED32:
+    case ScalarType.SINT32:
+    case ScalarType.UINT32:
+      return int32FromJson;
+    // bytes: JSON value will be the data encoded as a string using standard base64 encoding with paddings.
+    // Either standard or URL-safe base64 encoding with/without paddings are accepted.
+    case ScalarType.BYTES:
+      return (json2) => {
+        if (typeof json2 == "string") {
+          if (json2 === "") {
+            return new Uint8Array(0);
+          }
+          try {
+            return base64Decode(json2);
+          } catch (e) {
+            const message = e instanceof Error ? e.message : String(e);
+            throw new FieldError(field, message);
+          }
+        }
+        return json2;
+      };
+    // int64, sfixed64, sint64, fixed64, uint64: The validation step accepts
+    // string and number. string, bool: no conversion.
+    default:
+      return (json2) => json2;
+  }
+}
+function compileScalarToLocal(field) {
+  const longAsString = field.fieldKind !== "map" && field.longAsString;
+  switch (field.scalar) {
+    case ScalarType.INT64:
+    case ScalarType.SFIXED64:
+    case ScalarType.SINT64:
+      if (longAsString) {
+        return (value) => String(value);
+      }
+      return (value) => typeof value == "string" || typeof value == "number" ? protoInt64.parse(value) : value;
+    case ScalarType.FIXED64:
+    case ScalarType.UINT64:
+      if (longAsString) {
+        return (value) => String(value);
+      }
+      return (value) => typeof value == "string" || typeof value == "number" ? protoInt64.uParse(value) : value;
+    default:
+      return (value) => value;
+  }
+}
+function compileMapKeyParse(type) {
+  switch (type) {
+    case ScalarType.BOOL:
+      return (jsonString) => {
+        switch (jsonString) {
+          case "true":
+            return true;
+          case "false":
+            return false;
+        }
+        return jsonString;
+      };
+    case ScalarType.INT32:
+    case ScalarType.FIXED32:
+    case ScalarType.UINT32:
+    case ScalarType.SFIXED32:
+    case ScalarType.SINT32:
+      return int32FromJson;
+    case ScalarType.INT64:
+    case ScalarType.SINT64:
+    case ScalarType.SFIXED64:
+    case ScalarType.UINT64:
+    case ScalarType.FIXED64:
+      return (jsonString) => /^-?0+$/.test(jsonString) ? "0" : jsonString.replace(/^(-?)0+(?=\d)/, "$1");
+    default:
+      return (jsonString) => jsonString;
+  }
+}
+function int32FromJson(json2) {
+  if (typeof json2 == "string") {
+    if (json2 === "") {
+      return json2;
+    }
+    if (json2.trim().length !== json2.length) {
+      return json2;
+    }
+    const num = Number(json2);
+    if (Number.isNaN(num)) {
+      return json2;
+    }
+    return num;
+  }
+  return json2;
+}
+function anyFromJson(any, json2, ctx) {
+  var _a2;
+  if (json2 === null || Array.isArray(json2) || typeof json2 != "object") {
+    throw new Error(`cannot decode message ${any.$typeName} from JSON: expected object but got ${formatVal(json2)}`);
+  }
+  if (Object.keys(json2).length == 0) {
+    return;
+  }
+  const typeUrl = json2["@type"];
+  if (typeof typeUrl != "string" || typeUrl == "") {
+    throw new Error(`cannot decode message ${any.$typeName} from JSON: "@type" is empty`);
+  }
+  const typeName = typeUrl.includes("/") ? typeUrl.substring(typeUrl.lastIndexOf("/") + 1) : typeUrl;
+  if (!typeName.length) {
+    throw new Error(`cannot decode message ${any.$typeName} from JSON: "@type" is invalid`);
+  }
+  const desc = (_a2 = ctx.registry) === null || _a2 === void 0 ? void 0 : _a2.getMessage(typeName);
+  if (!desc) {
+    throw new Error(`cannot decode message ${any.$typeName} from JSON: ${typeUrl} is not in the type registry`);
+  }
+  const message = create(desc);
+  if (hasCustomJsonRepresentation(desc) && Object.prototype.hasOwnProperty.call(json2, "value")) {
+    compiledReader2(desc)(message, json2.value, ctx);
+  } else {
+    const copy = {};
+    for (const key2 of Object.keys(json2)) {
+      if (key2 !== "@type") {
+        setOwn(copy, key2, json2[key2]);
+      }
+    }
+    compiledReader2(desc)(message, copy, ctx);
+  }
+  anyPack(desc, message, any);
+}
+function timestampFromJson(timestamp, json2) {
+  if (typeof json2 !== "string") {
+    throw new Error(`cannot decode message ${timestamp.$typeName} from JSON: ${formatVal(json2)}`);
+  }
+  const matches = json2.match(/^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\.([0-9]{1,9}))?(?:Z|([+-][0-9][0-9]:[0-9][0-9]))$/);
+  if (!matches) {
+    throw new Error(`cannot decode message ${timestamp.$typeName} from JSON: invalid RFC 3339 string`);
+  }
+  const ms3 = Date.parse(
+    // biome-ignore format: want this to read well
+    matches[1] + "-" + matches[2] + "-" + matches[3] + "T" + matches[4] + ":" + matches[5] + ":" + matches[6] + (matches[8] ? matches[8] : "Z")
+  );
+  if (Number.isNaN(ms3)) {
+    throw new Error(`cannot decode message ${timestamp.$typeName} from JSON: invalid RFC 3339 string`);
+  }
+  if (ms3 < timestampMsMin || ms3 > timestampMsMax) {
+    throw new Error(`cannot decode message ${timestamp.$typeName} from JSON: must be from 0001-01-01T00:00:00Z to 9999-12-31T23:59:59Z inclusive`);
+  }
+  timestamp.seconds = protoInt64.parse(ms3 / 1e3);
+  timestamp.nanos = 0;
+  if (matches[7]) {
+    timestamp.nanos = parseInt("1" + matches[7] + "0".repeat(9 - matches[7].length)) - 1e9;
+  }
+}
+function durationFromJson(duration, json2) {
+  if (typeof json2 !== "string") {
+    throw new Error(`cannot decode message ${duration.$typeName} from JSON: ${formatVal(json2)}`);
+  }
+  const match = json2.match(/^(-?[0-9]+)(?:\.([0-9]+))?s/);
+  if (match === null) {
+    throw new Error(`cannot decode message ${duration.$typeName} from JSON: ${formatVal(json2)}`);
+  }
+  const longSeconds = Number(match[1]);
+  if (longSeconds > durationSecondsMax || longSeconds < durationSecondsMin) {
+    throw new Error(`cannot decode message ${duration.$typeName} from JSON: ${formatVal(json2)}`);
+  }
+  duration.seconds = protoInt64.parse(longSeconds);
+  if (typeof match[2] !== "string") {
+    return;
+  }
+  const nanosStr = match[2] + "0".repeat(9 - match[2].length);
+  duration.nanos = parseInt(nanosStr);
+  if (longSeconds < 0 || Object.is(longSeconds, -0)) {
+    duration.nanos = -duration.nanos;
+  }
+}
+function fieldMaskFromJson(fieldMask, json2) {
+  if (typeof json2 !== "string") {
+    throw new Error(`cannot decode message ${fieldMask.$typeName} from JSON: ${formatVal(json2)}`);
+  }
+  if (json2 === "") {
+    return;
+  }
+  fieldMask.paths = json2.split(",").map((path2) => {
+    if (path2.includes("_")) {
+      throw new Error(`cannot decode message ${fieldMask.$typeName} from JSON: path names must be lowerCamelCase`);
+    }
+    return protoSnakeCase(path2);
+  });
+}
+function structFromJson(struct, json2, ctx) {
+  if (typeof json2 != "object" || json2 == null || Array.isArray(json2)) {
+    throw new Error(`cannot decode message ${struct.$typeName} from JSON ${formatVal(json2)}`);
+  }
+  const keys = Object.keys(json2);
+  for (let i2 = 0; i2 < keys.length; i2++) {
+    const key2 = keys[i2];
+    const parsedValue = create(ValueSchema);
+    valueFromJson(parsedValue, json2[key2], ctx);
+    setOwn(struct.fields, key2, parsedValue);
+  }
+}
+function valueFromJson(value, json2, ctx) {
+  if (++ctx.depth > ctx.recursionLimit) {
+    throw new Error(`cannot decode ${value.$typeName} from JSON: maximum recursion depth of ${ctx.recursionLimit} reached`);
+  }
+  switch (typeof json2) {
+    case "number":
+      value.kind = { case: "numberValue", value: json2 };
+      break;
+    case "string":
+      value.kind = { case: "stringValue", value: json2 };
+      break;
+    case "boolean":
+      value.kind = { case: "boolValue", value: json2 };
+      break;
+    case "object":
+      if (json2 === null) {
+        value.kind = { case: "nullValue", value: NullValue.NULL_VALUE };
+      } else if (Array.isArray(json2)) {
+        const listValue = create(ListValueSchema);
+        listValueFromJson(listValue, json2, ctx);
+        value.kind = { case: "listValue", value: listValue };
+      } else {
+        const struct = create(StructSchema);
+        structFromJson(struct, json2, ctx);
+        value.kind = { case: "structValue", value: struct };
+      }
+      break;
+    default:
+      throw new Error(`cannot decode message ${value.$typeName} from JSON ${formatVal(json2)}`);
+  }
+  ctx.depth--;
+  return value;
+}
+function listValueFromJson(listValue, json2, ctx) {
+  if (!Array.isArray(json2)) {
+    throw new Error(`cannot decode message ${listValue.$typeName} from JSON ${formatVal(json2)}`);
+  }
+  for (let i2 = 0; i2 < json2.length; i2++) {
+    const value = create(ValueSchema);
+    valueFromJson(value, json2[i2], ctx);
+    listValue.values.push(value);
+  }
 }
 
 // protocol/gen/pirc/v1alpha1/common_pb.ts
@@ -14202,6 +15574,7 @@ var file_pirc_local_v1alpha1_local = /* @__PURE__ */ fileDesc("Ch9waXJjL2xvY2FsL
 var PiFrameSchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_local, 0);
 var PircdFrameSchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_local, 3);
 var RelayStateSchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_local, 18);
+var ManifestSchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_local, 24);
 
 // extension/src/pircd/wire.ts
 var LOCAL_MIN_VERSION = 1;
@@ -16443,7 +17816,7 @@ function checkFolder(given, home) {
 }
 var COMPUTER_KEPT_MS = 2e3;
 var reject = (code, message) => create(RejectionSchema, { code, message });
-function computerOf(o2, manifests) {
+function computerOf(o2, manifests, known = []) {
   const by = /* @__PURE__ */ new Map();
   for (const m2 of manifests) {
     const id = m2.agent?.id;
@@ -16458,6 +17831,10 @@ function computerOf(o2, manifests) {
     pastSessions: m2.catalogueCommand.length > 0 || manifests.some((x2) => x2.agent?.id === m2.agent.id),
     headless: m2.headless
   }));
+  for (const m2 of known) {
+    if (by.has(m2.agent?.id ?? "") || !m2.agent?.id) continue;
+    agents.push({ agent: m2.agent, launch: true, why: "", pastSessions: m2.catalogueCommand.length > 0, headless: m2.headless });
+  }
   const parts = [{ name: "pircd", version: o2.pircdVersion, status: 1, why: "" }];
   for (const m2 of by.values()) {
     const v2 = m2.agent.adapterVersion;
@@ -16492,7 +17869,7 @@ var ComputerService = class {
     if (this.o.describe) return this.o.describe();
     const now = this.now();
     if (this.made && now - this.made.at < COMPUTER_KEPT_MS) return this.made.computer;
-    const computer = computerOf(this.o, this.o.model.agents());
+    const computer = computerOf(this.o, this.o.model.agents(), this.o.known?.() ?? []);
     this.made = { at: now, computer };
     return computer;
   }
@@ -16560,7 +17937,7 @@ ${b2.value.past}`);
     const by = launcher || c2.launcher;
     if (!known.headless && !c2.launchers.some((l2) => l2.id === by)) return reject(INVALID, `no launcher ${by} on this computer`);
     const launchId = as?.launchId || this.o.newLaunchId();
-    const manifest = this.o.model.agents().find((m2) => m2.agent?.id === agent);
+    const manifest = this.o.model.agents().find((m2) => m2.agent?.id === agent) ?? this.o.known?.().find((m2) => m2.agent?.id === agent);
     try {
       await this.o.launch({ agent, folder: folder2, path: f2.path, launcher: known.headless ? "" : by, name, resume, launchId, manifest, beside: as?.beside });
     } catch (e) {
@@ -16596,9 +17973,82 @@ ${key2}`;
   }
 };
 
+// extension/src/pircd/known.ts
+import { accessSync as accessSync3, constants as constants3, mkdirSync as mkdirSync6, readFileSync as readFileSync6, renameSync as renameSync5, statSync as statSync4, writeFileSync as writeFileSync5 } from "node:fs";
+import { dirname as dirname6, isAbsolute } from "node:path";
+var KNOWN_FILE = "agents.json";
+function present(part, i2) {
+  if (!isAbsolute(part)) return true;
+  try {
+    if (!statSync4(part).isFile()) return false;
+    accessSync3(part, i2 === 0 ? constants3.X_OK : constants3.R_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+function startable(m2) {
+  return m2.launchCommand.length > 0 && m2.launchCommand.every(present);
+}
+var KnownAgents = class {
+  /** `file` unset: kept in memory only (tests). */
+  constructor(file, log = () => {
+  }) {
+    this.file = file;
+    this.log = log;
+    if (!file) return;
+    let text;
+    try {
+      text = readFileSync6(file, "utf8");
+    } catch {
+      return;
+    }
+    try {
+      for (const j2 of JSON.parse(text)) {
+        const m2 = fromJson(ManifestSchema, j2, { ignoreUnknownFields: true });
+        if (m2.agent?.id) this.by.set(m2.agent.id, m2);
+      }
+    } catch {
+      log(`known agents: ${file} did not parse; starting afresh`);
+    }
+  }
+  file;
+  log;
+  by = /* @__PURE__ */ new Map();
+  /** The adapters connected now: each agent's newest manifest is kept. */
+  remember(manifests) {
+    let changed = false;
+    for (const m2 of manifests) {
+      const id = m2.agent?.id;
+      if (!id || !m2.launchCommand.length) continue;
+      const had = this.by.get(id);
+      if (had && compareReleases(m2.agent.adapterVersion, had.agent.adapterVersion) < 0) continue;
+      if (had && JSON.stringify(toJson(ManifestSchema, had)) === JSON.stringify(toJson(ManifestSchema, m2))) continue;
+      this.by.set(id, m2);
+      changed = true;
+    }
+    if (changed) this.write();
+  }
+  /** The agents known that can still be started here. */
+  list() {
+    return [...this.by.values()].filter(startable);
+  }
+  write() {
+    if (!this.file) return;
+    try {
+      mkdirSync6(dirname6(this.file), { recursive: true });
+      const tmp = `${this.file}.tmp`;
+      writeFileSync5(tmp, JSON.stringify([...this.by.values()].map((m2) => toJson(ManifestSchema, m2))), { mode: 384 });
+      renameSync5(tmp, this.file);
+    } catch (e) {
+      this.log(`known agents: not written: ${e.message}`);
+    }
+  }
+};
+
 // extension/src/pircd/reads.ts
-import { mkdirSync as mkdirSync6, readFileSync as readFileSync6, renameSync as renameSync5, writeFileSync as writeFileSync5 } from "node:fs";
-import { dirname as dirname6 } from "node:path";
+import { mkdirSync as mkdirSync7, readFileSync as readFileSync7, renameSync as renameSync6, writeFileSync as writeFileSync6 } from "node:fs";
+import { dirname as dirname7 } from "node:path";
 var READS_KEPT = 4096;
 var READS_FILE = "read.json";
 var READS_WRITE_MS = 1e3;
@@ -16611,7 +18061,7 @@ var ReadMarks = class {
     if (!file) return;
     let text;
     try {
-      text = readFileSync6(file, "utf8");
+      text = readFileSync7(file, "utf8");
     } catch {
       return;
     }
@@ -16647,10 +18097,10 @@ var ReadMarks = class {
     const o2 = {};
     for (const [k2, v2] of this.marks) o2[k2] = v2.toString();
     try {
-      mkdirSync6(dirname6(this.file), { recursive: true });
+      mkdirSync7(dirname7(this.file), { recursive: true });
       const tmp = `${this.file}.tmp`;
-      writeFileSync5(tmp, JSON.stringify(o2), { mode: 384 });
-      renameSync5(tmp, this.file);
+      writeFileSync6(tmp, JSON.stringify(o2), { mode: 384 });
+      renameSync6(tmp, this.file);
     } catch (e) {
       this.log(`read marks: not written: ${e.message}`);
     }
@@ -17972,12 +19422,14 @@ var Carry = class {
     const path2 = () => process.env.PATH ?? "";
     let service;
     this.reads = new ReadMarks(o2.readsFile, o2.log);
+    this.known = new KnownAgents(o2.knownFile, o2.log);
     this.model = new ModelHost({
       reads: this.reads,
       pircdVersion: version,
       computer: () => service.computer(),
       computerRequest: (r2, client) => service.request(r2, client),
       agentsChanged: () => {
+        this.known.remember(this.model.agents());
         service.changed();
         this.model.computerChanged();
       },
@@ -18015,7 +19467,8 @@ var Carry = class {
       launcher: () => o2.machine?.defaultLauncher(path2()) ?? "",
       folder: (g2) => checkFolder(g2),
       launch: (l2) => this.launchAgent(l2),
-      newLaunchId: () => randomBytes6(8).toString("hex")
+      newLaunchId: () => randomBytes6(8).toString("hex"),
+      known: () => this.known.list()
     });
   }
   o;
@@ -18036,6 +19489,7 @@ var Carry = class {
   /** The session model the adapters at local version 4 send, served to v2 clients. */
   model;
   reads;
+  known;
   service;
   // Each model session as today's clients see it (derive.ts), with the
   // newest notice pushed; why a session took another's place; and old
@@ -18325,7 +19779,7 @@ ${who}
   // Runs an agent's catalogue to list its past sessions: false if no
   // adapter of it said how.
   catalogue(agent) {
-    const m2 = this.model.agents().find((x2) => x2.agent?.id === agent && x2.catalogueCommand.length);
+    const m2 = [...this.model.agents(), ...this.known.list()].find((x2) => x2.agent?.id === agent && x2.catalogueCommand.length);
     if (!m2) return false;
     const c2 = m2.catalogueCommand;
     const child = spawn(c2[0], c2.slice(1), { env: { ...process.env, ...m2.launchEnv }, detached: true, stdio: "ignore" });
@@ -18624,9 +20078,9 @@ function pathOf(s2, paged) {
 }
 
 // extension/src/pircd/machine.ts
-import { existsSync as existsSync3, readFileSync as readFileSync7, realpathSync as realpathSync3, renameSync as renameSync6, writeFileSync as writeFileSync6 } from "node:fs";
+import { existsSync as existsSync3, readFileSync as readFileSync8, realpathSync as realpathSync3, renameSync as renameSync7, writeFileSync as writeFileSync7 } from "node:fs";
 import { hostname as hostname3 } from "node:os";
-import { dirname as dirname7, join as join8 } from "node:path";
+import { dirname as dirname8, join as join8 } from "node:path";
 import { pathToFileURL } from "node:url";
 
 // extension/src/pi/commands.ts
@@ -18936,7 +20390,7 @@ var Machine = class {
     if (!f2) return;
     let saved;
     try {
-      saved = JSON.parse(readFileSync7(f2, "utf8"));
+      saved = JSON.parse(readFileSync8(f2, "utf8"));
     } catch {
       return;
     }
@@ -18957,8 +20411,8 @@ var Machine = class {
     const out = {};
     for (const [key2, v2] of this.answers) if (Date.now() - v2.at <= KEPT_MS) out[key2] = { at: v2.at, ...v2.reply ? { reply: Buffer.from(messageBytes(v2.reply)).toString("base64") } : {} };
     try {
-      writeFileSync6(`${f2}.tmp`, JSON.stringify(out), { mode: 384 });
-      renameSync6(`${f2}.tmp`, f2);
+      writeFileSync7(`${f2}.tmp`, JSON.stringify(out), { mode: 384 });
+      renameSync7(`${f2}.tmp`, f2);
     } catch (e) {
       this.o.log(`${f2}: ${e.message}`);
     }
@@ -18978,7 +20432,7 @@ async function savedPi(s2) {
 async function listThroughPi(command, env, allFolders) {
   const root = piPackage(command);
   if (!root) throw new Error("pi's package was not found");
-  const main2 = JSON.parse(readFileSync7(join8(root, "package.json"), "utf8")).main ?? "dist/index.js";
+  const main2 = JSON.parse(readFileSync8(join8(root, "package.json"), "utf8")).main ?? "dist/index.js";
   for (const [k2, v2] of Object.entries(env)) if (/^PI_/.test(k2)) process.env[k2] = v2;
   const pi = await import(pathToFileURL(join8(root, main2)).href);
   if (typeof pi.SessionManager?.listAll !== "function") throw new Error("this pi gives no way to list its sessions");
@@ -18990,15 +20444,15 @@ function piPackage(command) {
     if (!part.startsWith("/") || !existsSync3(part)) continue;
     let dir;
     try {
-      dir = dirname7(realpathSync3(part));
+      dir = dirname8(realpathSync3(part));
     } catch {
       continue;
     }
-    for (; dir !== dirname7(dir); dir = dirname7(dir)) {
+    for (; dir !== dirname8(dir); dir = dirname8(dir)) {
       const pkg = join8(dir, "package.json");
       if (!existsSync3(pkg)) continue;
       try {
-        if (JSON.parse(readFileSync7(pkg, "utf8")).name === PI_PACKAGE) return dir;
+        if (JSON.parse(readFileSync8(pkg, "utf8")).name === PI_PACKAGE) return dir;
       } catch {
       }
     }
@@ -19072,7 +20526,7 @@ var SelfHosted = class {
 
 // extension/src/pircd/server.ts
 import { randomBytes as randomBytes7 } from "node:crypto";
-import { appendFileSync as appendFileSync2, readFileSync as readFileSync8, renameSync as renameSync7, statSync as statSync4, unlinkSync as unlinkSync4, utimesSync, writeFileSync as writeFileSync7 } from "node:fs";
+import { appendFileSync as appendFileSync2, readFileSync as readFileSync9, renameSync as renameSync8, statSync as statSync5, unlinkSync as unlinkSync4, utimesSync, writeFileSync as writeFileSync8 } from "node:fs";
 import { createServer } from "node:net";
 import { join as join9 } from "node:path";
 var PING_MS = 15e3;
@@ -19182,7 +20636,7 @@ var Pircd = class {
     });
     server.on("error", (e) => this.log(`socket: ${e.message}`));
     this.server = server;
-    this.inode = statSync4(this.o.paths.socket).ino;
+    this.inode = statSync5(this.o.paths.socket).ino;
   }
   // Node removes a Unix socket's path whenever its server closes, even if
   // another socket is there by then: close it only if the path is still
@@ -19193,7 +20647,7 @@ var Pircd = class {
     this.server = void 0;
     let ours = true;
     try {
-      ours = statSync4(this.o.paths.socket).ino === this.inode;
+      ours = statSync5(this.o.paths.socket).ino === this.inode;
     } catch {
       ours = true;
     }
@@ -19340,7 +20794,7 @@ var Pircd = class {
         }
       }
       try {
-        const s2 = statSync4(this.o.paths.socket);
+        const s2 = statSync5(this.o.paths.socket);
         if (s2.ino !== this.inode) {
           this.log("another socket is at pircd's path; binding again");
           void this.rebind();
@@ -19389,19 +20843,19 @@ var Pircd = class {
 };
 function keptInstance(path2) {
   try {
-    const v3 = readFileSync8(path2, "utf8").trim();
+    const v3 = readFileSync9(path2, "utf8").trim();
     if (/^[0-9a-f]{16}$/.test(v3)) return v3;
   } catch {
   }
   const v2 = randomBytes7(8).toString("hex");
-  writeFileSync7(path2, v2 + "\n", { mode: 384 });
+  writeFileSync8(path2, v2 + "\n", { mode: 384 });
   return v2;
 }
 function fileLog(stateDir) {
   const path2 = join9(stateDir, LOG_FILE);
   return (line) => {
     try {
-      if (statSync4(path2).size > LOG_LIMIT) renameSync7(path2, `${path2}.1`);
+      if (statSync5(path2).size > LOG_LIMIT) renameSync8(path2, `${path2}.1`);
     } catch {
     }
     appendFileSync2(path2, line + "\n", { mode: 384 });
@@ -19414,7 +20868,7 @@ var EXIT_RESTART = 75;
 
 // extension/src/pircd-cli.ts
 var DAY_MS2 = 24 * 60 * 60 * 1e3;
-var VERSION = true ? "0.7.1-test.23" : "dev";
+var VERSION = true ? "0.7.1-test.26" : "dev";
 function main() {
   process.umask(63);
   const config = configPath();
@@ -19513,7 +20967,7 @@ function main() {
       service,
       launcher: () => pircdSettings(config).launcher,
       everyCheck,
-      carry: (instanceId, ended) => new Carry({ accountDir: dir, instanceId, computerName: host2.label, log: stamp, ended, machine: machineFor(instanceId), version: VERSION, selfHosted: host2, removed: (at2) => saveRemoved(at2), readsFile: `${paths.stateDir}/${READS_FILE}` })
+      carry: (instanceId, ended) => new Carry({ accountDir: dir, instanceId, computerName: host2.label, log: stamp, ended, machine: machineFor(instanceId), version: VERSION, selfHosted: host2, removed: (at2) => saveRemoved(at2), readsFile: `${paths.stateDir}/${READS_FILE}`, knownFile: `${paths.stateDir}/${KNOWN_FILE}` })
     });
     void pircd2.start().catch(fail);
     return;
@@ -19542,7 +20996,7 @@ function main() {
     service,
     launcher: () => pircdSettings(config).launcher,
     everyCheck,
-    carry: (instanceId, ended) => new Carry({ accountDir: dir, instanceId, computerName: loadConfig().label, log: stamp, ended, machine: machineFor(instanceId), version: VERSION, model: settings.model, readsFile: `${paths.stateDir}/${READS_FILE}` })
+    carry: (instanceId, ended) => new Carry({ accountDir: dir, instanceId, computerName: loadConfig().label, log: stamp, ended, machine: machineFor(instanceId), version: VERSION, model: settings.model, readsFile: `${paths.stateDir}/${READS_FILE}`, knownFile: `${paths.stateDir}/${KNOWN_FILE}` })
   });
   void pircd.start().catch(fail);
 }
@@ -19569,7 +21023,7 @@ var HandedOver = class extends Error {
 };
 function updatedCheck(dir, builds = true) {
   const entry = process.argv[1];
-  const built = statSync5(entry);
+  const built = statSync6(entry);
   let fromBuilds = false;
   try {
     fromBuilds = builds && realpathSync4(entry).startsWith(`${realpathSync4(dir)}/`);
@@ -19579,7 +21033,7 @@ function updatedCheck(dir, builds = true) {
     if (builds && newerInstalled(dir, VERSION)) return true;
     if (fromBuilds && (!existsSync4(entry) || !vouched(dir, VERSION))) return true;
     try {
-      const now = statSync5(entry);
+      const now = statSync6(entry);
       return now.mtimeMs !== built.mtimeMs || now.size !== built.size;
     } catch {
       return false;
