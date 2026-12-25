@@ -21036,7 +21036,6 @@ var Questions = class {
   answerMcp(p2, a2) {
     const h2 = p2.mcp.view.inputHandler;
     if (!listed(h2) || h2.items.map((i2) => i2.value).join("\n") !== (p2.options ?? []).join("\n")) return "pi's MCP manager shows something else now; answer what it shows";
-    if (a2.note.trim()) return "a note cannot go with this menu's choice";
     const v2 = a2.value;
     if (v2.case === "dismissed") {
       p2.mcp.chosen = true;
@@ -24456,7 +24455,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.7.1-test.27" : "dev";
+var VERSION = true ? "0.7.1-test.29" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
