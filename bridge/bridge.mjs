@@ -6024,10 +6024,10 @@ function parseTextFormatScalarValue(type, value) {
       return parseInt(value, 10);
   }
 }
-function unescapeBytesDefaultValue(str4) {
+function unescapeBytesDefaultValue(str5) {
   const b2 = [];
   const input = {
-    tail: str4,
+    tail: str5,
     c: "",
     next() {
       if (this.tail.length == 0) {
@@ -12630,7 +12630,7 @@ function removeIfStale(path2, sys) {
 }
 async function takeLock(path2, me2, o2 = {}) {
   const sys = o2.sys ?? thisSystem();
-  const sleep2 = o2.sleep ?? ((ms3) => new Promise((r2) => setTimeout(r2, ms3)));
+  const sleep2 = o2.sleep ?? ((ms4) => new Promise((r2) => setTimeout(r2, ms4)));
   const deadline = Date.now() + (o2.timeoutMs ?? 2e4);
   for (; ; ) {
     if (createRecord(path2, me2)) return () => void removeRecordOf(path2, me2);
@@ -14215,8 +14215,8 @@ function resultFacts(m2, text) {
   if (m2.toolName === "edit" && typeof patch === "string" && patch) out2.diff = clip2(patch);
   return out2;
 }
-function atMs(ms3) {
-  return timestampFromMs(ms3 ?? Date.now());
+function atMs(ms4) {
+  return timestampFromMs(ms4 ?? Date.now());
 }
 function atIso(iso) {
   return timestampFromDate(new Date(iso));
@@ -14303,8 +14303,8 @@ function lastTurnId(branch2) {
 function firstPrompt(branch2) {
   for (const e of branch2) {
     if (e.type !== "message" || e.message.role !== "user") continue;
-    const line = firstLine(promptText(textOf(e.message.content)));
-    if (line) return line;
+    const line2 = firstLine(promptText(textOf(e.message.content)));
+    if (line2) return line2;
   }
   return "";
 }
@@ -14333,9 +14333,9 @@ function latestMessage(m2, at3) {
     text = texts.length ? texts[texts.length - 1].text : m2.stopReason === "error" ? `\u26A0 ${m2.errorMessage || "the model failed"}` : m2.stopReason === "aborted" ? "Stopped." : void 0;
   }
   if (text === void 0) return void 0;
-  const line = (text.split("\n").find((l2) => l2.trim()) ?? "").replace(LINE_MARK, "").replace(INLINE_MARK, "").trim();
-  const points = Array.from(line);
-  const cut2 = points.length > LATEST_CHARS ? `${points.slice(0, LATEST_CHARS - 1).join("")}\u2026` : line;
+  const line2 = (text.split("\n").find((l2) => l2.trim()) ?? "").replace(LINE_MARK, "").replace(INLINE_MARK, "").trim();
+  const points = Array.from(line2);
+  const cut2 = points.length > LATEST_CHARS ? `${points.slice(0, LATEST_CHARS - 1).join("")}\u2026` : line2;
   return create(LatestMessageSchema, { fromUser: m2.role === "user", text: cut2, at: at3 });
 }
 var SKILL = /^<skill name="([^"]+)" location="[^"]+">\n[\s\S]*?\n<\/skill>(?:\n\n([\s\S]+))?$/;
@@ -14345,8 +14345,8 @@ function promptText(text) {
 }
 var FIRST_CHARS = 120;
 function firstLine(text) {
-  const line = (text.split("\n").find((l2) => l2.trim()) ?? "").trim();
-  return line.length > FIRST_CHARS ? `${line.slice(0, FIRST_CHARS - 1)}\u2026` : line;
+  const line2 = (text.split("\n").find((l2) => l2.trim()) ?? "").trim();
+  return line2.length > FIRST_CHARS ? `${line2.slice(0, FIRST_CHARS - 1)}\u2026` : line2;
 }
 function withNotes(items, notes) {
   if (notes.length === 0) return items;
@@ -14369,20 +14369,20 @@ function plainText(md) {
   if (/[\ud800-\udbff]$/.test(head2)) head2 = head2.slice(0, -1);
   const lines = [];
   let fence;
-  for (const line of head2.split("\n")) {
-    const f2 = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
+  for (const line2 of head2.split("\n")) {
+    const f2 = /^\s*(`{3,}|~{3,})/.exec(line2)?.[1];
     if (fence !== void 0) {
-      if (f2 && f2[0] === fence[0] && f2.length >= fence.length && !line.trim().slice(f2.length)) fence = void 0;
-      else lines.push(line);
+      if (f2 && f2[0] === fence[0] && f2.length >= fence.length && !line2.trim().slice(f2.length)) fence = void 0;
+      else lines.push(line2);
       continue;
     }
     if (f2) {
       fence = f2;
       continue;
     }
-    if (/^\s*([-*_]\s*){3,}$/.test(line) || /^\s*=+\s*$/.test(line)) continue;
-    if (/^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)+\|?\s*$/.test(line)) continue;
-    let l2 = line.replace(/^(\s*>)+\s?/, "");
+    if (/^\s*([-*_]\s*){3,}$/.test(line2) || /^\s*=+\s*$/.test(line2)) continue;
+    if (/^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)+\|?\s*$/.test(line2)) continue;
+    let l2 = line2.replace(/^(\s*>)+\s?/, "");
     const heading = /^\s{0,3}#{1,6}\s+(.*?)(\s+#+)?\s*$/.exec(l2);
     if (heading) {
       const h2 = inline(heading[1]).trim();
@@ -14765,8 +14765,8 @@ async function rexChild(run2, rex, env, server, block) {
 }
 async function ancestry(run2, env, pid = process.pid) {
   const parent = /* @__PURE__ */ new Map();
-  for (const line of (await run2("ps", ["-A", "-o", "pid=,ppid="], env)).split("\n")) {
-    const [a2, b2] = line.trim().split(/\s+/).map(Number);
+  for (const line2 of (await run2("ps", ["-A", "-o", "pid=,ppid="], env)).split("\n")) {
+    const [a2, b2] = line2.trim().split(/\s+/).map(Number);
     if (a2 && b2 !== void 0 && !Number.isNaN(b2)) parent.set(a2, b2);
   }
   const out2 = /* @__PURE__ */ new Set();
@@ -14911,11 +14911,11 @@ function herdrSession(path2) {
           buf += d2;
           let i2;
           while ((i2 = buf.indexOf("\n")) >= 0) {
-            const line = buf.slice(0, i2);
+            const line2 = buf.slice(0, i2);
             buf = buf.slice(i2 + 1);
             let m2;
             try {
-              m2 = JSON.parse(line);
+              m2 = JSON.parse(line2);
             } catch {
               continue;
             }
@@ -14981,10 +14981,10 @@ var REX_MOVES = /* @__PURE__ */ new Set([
   "session_created",
   "session_removed"
 ]);
-function rexMoved(line) {
+function rexMoved(line2) {
   let e;
   try {
-    e = JSON.parse(line);
+    e = JSON.parse(line2);
   } catch {
     return false;
   }
@@ -15016,9 +15016,9 @@ function rexFollow(env = process.env, start2 = spawn) {
         buf += d2;
         let i2;
         while ((i2 = buf.indexOf("\n")) >= 0) {
-          const line = buf.slice(0, i2);
+          const line2 = buf.slice(0, i2);
           buf = buf.slice(i2 + 1);
-          if (rexMoved(line)) moved();
+          if (rexMoved(line2)) moved();
         }
       });
       child.on("error", () => {
@@ -15095,8 +15095,8 @@ var PlaceTracker = class {
     clearInterval(this.timer);
     const w2 = this.watching;
     if (!w2) return;
-    const ms3 = this.unfollow ? w2.followedPollMs ?? PLACE_FOLLOWED_POLL_MS : w2.pollMs ?? PLACE_POLL_MS;
-    this.timer = setInterval(() => void this.refresh(), ms3);
+    const ms4 = this.unfollow ? w2.followedPollMs ?? PLACE_FOLLOWED_POLL_MS : w2.pollMs ?? PLACE_POLL_MS;
+    this.timer = setInterval(() => void this.refresh(), ms4);
     this.timer.unref?.();
   }
   moved = () => {
@@ -15258,7 +15258,7 @@ function launcherDescription(l2, place2) {
 function launchName(name) {
   return name.replace(/[\p{Cc}\s]+/gu, " ").trim().slice(0, 64);
 }
-function tmuxLauncher(env, exec = run, wait = (ms3) => new Promise((r2) => setTimeout(r2, ms3))) {
+function tmuxLauncher(env, exec = run, wait = (ms4) => new Promise((r2) => setTimeout(r2, ms4))) {
   const pane = env.TMUX_PANE;
   if (!env.TMUX || !pane) return void 0;
   return {
@@ -15309,7 +15309,7 @@ function herdrLauncher(env, connect2 = herdrSession) {
 var runLaunch = (cmd, args, env) => new Promise(
   (resolve4, reject) => execFile2(cmd, args, { env, timeout: LAUNCH_MS, encoding: "utf8" }, (err, out2, stderr) => err ? reject(new Error((stderr || err.message).trim().split("\n")[0])) : resolve4(out2))
 );
-function rexLauncher(env, at3, exec = runLaunch, wait = (ms3) => new Promise((r2) => setTimeout(r2, ms3)), here = rexHere) {
+function rexLauncher(env, at3, exec = runLaunch, wait = (ms4) => new Promise((r2) => setTimeout(r2, ms4)), here = rexHere) {
   if (!at3) return void 0;
   return {
     name: "rex",
@@ -15412,11 +15412,11 @@ function sessionInfoText(s3) {
   return lines.join("\n");
 }
 var EXPORT_MS = 3e4;
-function runPi(command2, ms3 = EXPORT_MS) {
+function runPi(command2, ms4 = EXPORT_MS) {
   return (args) => new Promise(
-    (ok, fail) => execFile3(command2[0], [...command2.slice(1), ...args], { timeout: ms3, encoding: "utf8", maxBuffer: 1 << 20 }, (err, _out, stderr) => {
+    (ok, fail) => execFile3(command2[0], [...command2.slice(1), ...args], { timeout: ms4, encoding: "utf8", maxBuffer: 1 << 20 }, (err, _out, stderr) => {
       if (!err) return ok();
-      if (err.killed) return fail(new Error(`pi --export took too long (over ${Math.round(ms3 / 1e3)} s)`));
+      if (err.killed) return fail(new Error(`pi --export took too long (over ${Math.round(ms4 / 1e3)} s)`));
       fail(new Error((stderr.trim().split("\n").pop() || err.message).replace(/^Error: /, "").slice(0, 300)));
     })
   );
@@ -17243,7 +17243,7 @@ var PiModel = class {
   }
   /** What runs beside the session now, as the session's children. */
   children() {
-    const kids = this.o.subagents?.list() ?? [];
+    const kids = this.o.children?.list() ?? [];
     const now = new Set(kids.map((k2) => k2.id));
     for (const c2 of [...this.model.state.children]) if (!now.has(c2.id)) this.model.childRemoved(c2.id);
     for (const k2 of kids) {
@@ -17403,15 +17403,15 @@ var PiModel = class {
       other: async (c2) => {
         if (c2.body.case === "child") {
           const { childId, change, text } = c2.body.value;
-          const subagents = this.o.subagents;
-          const k2 = subagents?.list().find((x2) => x2.id === childId);
-          if (!subagents || !k2) throw new Refused(GONE, "that task has ended");
-          if (change === 1 && !k2.canStop) throw new Refused(NOT_OFFERED, "a workflow run is stopped at the computer");
-          if (change === 2 && !k2.canMessage) throw new Refused(NOT_OFFERED, "a workflow run takes no messages");
+          const children2 = this.o.children;
+          const k2 = children2?.list().find((x2) => x2.id === childId);
+          if (!children2 || !k2) throw new Refused(GONE, "that task has ended");
+          if (change === 1 && !k2.canStop) throw new Refused(NOT_OFFERED, "this task is stopped at the computer");
+          if (change === 2 && !k2.canMessage) throw new Refused(NOT_OFFERED, "this task takes no messages");
           if (change === 2 && !text.trim()) throw new Refused(INVALID, "an empty message");
           if (change !== 1 && change !== 2) throw new Refused(NOT_OFFERED, "not offered by this agent");
           try {
-            await (change === 1 ? subagents.stop(childId) : subagents.message(childId, text));
+            await (change === 1 ? children2.stop(childId) : children2.message(childId, text));
           } catch (e) {
             throw new Refused(e instanceof Gone ? GONE : FAILED, e instanceof Error ? e.message : String(e));
           }
@@ -17588,6 +17588,109 @@ function answerValue(q2, a2) {
     default:
       throw new Refused(NOT_OFFERED, "this is answered at the computer");
   }
+}
+
+// extension/src/pi/background.ts
+import { randomUUID as randomUUID2 } from "node:crypto";
+var STOP_WAIT_MS2 = 8e3;
+var TITLE_MAX = 200;
+var DETAIL_MAX = 300;
+var isRecord2 = (v2) => typeof v2 === "object" && v2 !== null && !Array.isArray(v2);
+var str2 = (v2) => typeof v2 === "string" ? v2 : "";
+var ms2 = (v2) => Math.max(0, Math.floor(Number(v2) || 0));
+var line = (s3, max) => {
+  const first = s3.trim().split("\n", 1)[0].trim();
+  return first.length > max ? `${first.slice(0, max - 1)}\u2026` : first;
+};
+var Background = class {
+  constructor(changed) {
+    this.changed = changed;
+  }
+  changed;
+  kids = /* @__PURE__ */ new Map();
+  bus;
+  /** The tasks running now, oldest first. */
+  list() {
+    return [...this.kids.values()];
+  }
+  listen(bus) {
+    this.bus = bus;
+    const offs = [
+      bus.on("background:started", (d2) => this.started(d2)),
+      bus.on("background:ended", (d2) => {
+        if (isRecord2(d2)) this.remove(str2(d2.id));
+      })
+    ];
+    bus.emit("background:list", {});
+    return () => {
+      for (const off of offs) off();
+      if (this.bus === bus) this.bus = void 0;
+      if (this.kids.size) {
+        this.kids.clear();
+        this.changed();
+      }
+    };
+  }
+  /** Asks the task's owner to stop it. */
+  stop(id) {
+    const k2 = this.kids.get(id);
+    if (!k2) return Promise.reject(new Gone("that task has ended"));
+    if (!k2.canStop) return Promise.reject(new Error("this task is stopped at the computer"));
+    const bus = this.bus;
+    if (!bus) return Promise.reject(new Gone("that task has ended"));
+    return new Promise((resolve4, reject) => {
+      const requestId = randomUUID2();
+      const timer = setTimeout(() => {
+        off();
+        reject(new Error("the extension running it did not answer"));
+      }, STOP_WAIT_MS2);
+      timer.unref?.();
+      const off = bus.on(`background:stop:reply:${requestId}`, (r2) => {
+        off();
+        clearTimeout(timer);
+        if (isRecord2(r2) && r2.success === true) return resolve4();
+        const why = isRecord2(r2) && str2(r2.error) || "the extension running it refused";
+        if (!this.kids.has(id) || isRecord2(r2) && r2.ended === true) {
+          this.remove(id);
+          return reject(new Gone("that task has ended"));
+        }
+        reject(new Error(why));
+      });
+      bus.emit("background:stop", { id, requestId });
+    });
+  }
+  message(_id, _text) {
+    return Promise.reject(new Error("a background task takes no messages"));
+  }
+  started(d2) {
+    if (!isRecord2(d2)) return;
+    const id = str2(d2.id);
+    if (!id) return;
+    const held = this.kids.get(id);
+    this.kids.set(id, {
+      id,
+      kind: 4,
+      title: line(str2(d2.title), TITLE_MAX) || held?.title || "Background task",
+      detail: typeof d2.detail === "string" ? line(d2.detail, DETAIL_MAX) : held?.detail ?? "",
+      status: 2,
+      model: "",
+      canStop: d2.canStop !== false,
+      canMessage: false,
+      startedAt: ms2(d2.startedAt) || held?.startedAt || 0
+    });
+    this.changed();
+  }
+  remove(id) {
+    if (this.kids.delete(id)) this.changed();
+  }
+};
+function children(...sources) {
+  const owner = (id) => sources.find((s3) => s3.list().some((k2) => k2.id === id));
+  return {
+    list: () => sources.flatMap((s3) => s3.list()),
+    stop: (id) => owner(id)?.stop(id) ?? Promise.reject(new Gone("that task has ended")),
+    message: (id, text) => owner(id)?.message(id, text) ?? Promise.reject(new Gone("that task has ended"))
+  };
 }
 
 // extension/src/host.ts
@@ -18407,9 +18510,9 @@ var DeviceJoin = class {
   deadline = 0;
   /** Waits under the lookup; the code works for ten minutes. */
   start() {
-    const ms3 = this.d.joinMs ?? JOIN_MS;
-    this.deadline = this.now() + ms3;
-    this.timer = setTimeout(() => this.fail(expiredText), ms3);
+    const ms4 = this.d.joinMs ?? JOIN_MS;
+    this.deadline = this.now() + ms4;
+    this.timer = setTimeout(() => this.fail(expiredText), ms4);
     this.timer.unref?.();
     this.conn.start();
     return this.done;
@@ -19031,14 +19134,14 @@ function getTotalBits(segs, version) {
   }
   return result;
 }
-function toUtf8ByteArray(str4) {
-  str4 = encodeURI(str4);
+function toUtf8ByteArray(str5) {
+  str5 = encodeURI(str5);
   const result = [];
-  for (let i2 = 0; i2 < str4.length; i2++) {
-    if (str4.charAt(i2) !== "%") {
-      result.push(str4.charCodeAt(i2));
+  for (let i2 = 0; i2 < str5.length; i2++) {
+    if (str5.charAt(i2) !== "%") {
+      result.push(str5.charCodeAt(i2));
     } else {
-      result.push(Number.parseInt(str4.substring(i2 + 1, i2 + 3), 16));
+      result.push(Number.parseInt(str5.substring(i2 + 1, i2 + 3), 16));
       i2 += 2;
     }
   }
@@ -19236,33 +19339,33 @@ function qrLines(text) {
   const { data } = encode(text, { ecc: "M", border: 4 });
   const lines = [];
   for (let y2 = 0; y2 < data.length; y2 += 2) {
-    let line = "";
+    let line2 = "";
     for (let x2 = 0; x2 < data.length; x2++) {
       const top = data[y2][x2];
       const bottom = y2 + 1 < data.length && data[y2 + 1][x2];
-      line += top && bottom ? "\u2588" : top ? "\u2580" : bottom ? "\u2584" : " ";
+      line2 += top && bottom ? "\u2588" : top ? "\u2580" : bottom ? "\u2584" : " ";
     }
-    lines.push(QR_COLOURS + line + QR_RESET);
+    lines.push(QR_COLOURS + line2 + QR_RESET);
   }
   return lines;
 }
-var visible = (line) => line.replace(/\x1b\[[0-9;]*m/g, "").length;
+var visible = (line2) => line2.replace(/\x1b\[[0-9;]*m/g, "").length;
 function wrap(text, width) {
   const lines = [];
-  let line = "";
+  let line2 = "";
   for (let word of text.split(" ").filter(Boolean)) {
-    if (line && line.length + 1 + word.length <= width) {
-      line += ` ${word}`;
+    if (line2 && line2.length + 1 + word.length <= width) {
+      line2 += ` ${word}`;
       continue;
     }
-    if (line) lines.push(line);
+    if (line2) lines.push(line2);
     while (word.length > width) {
       lines.push(word.slice(0, width));
       word = word.slice(width);
     }
-    line = word;
+    line2 = word;
   }
-  if (line || !lines.length) lines.push(line);
+  if (line2 || !lines.length) lines.push(line2);
   return lines;
 }
 function joinWidget(text, qr2) {
@@ -20624,8 +20727,8 @@ var Launching = class {
         clearTimeout(kill);
         if (code === 0) return finish();
         if (code === 126 || code === 127) return finish(new Error(`the launch command could not be run (status ${code})`));
-        const line = err.trim().split("\n")[0]?.trim();
-        finish(new Error(line ? line.slice(0, 300) : signal ? `the launch command was ended by ${signal}` : `the launch command failed with status ${code}`));
+        const line2 = err.trim().split("\n")[0]?.trim();
+        finish(new Error(line2 ? line2.slice(0, 300) : signal ? `the launch command was ended by ${signal}` : `the launch command failed with status ${code}`));
       });
       const timer = setTimeout(() => {
         signalGroup(child, "SIGTERM");
@@ -20651,7 +20754,7 @@ function folder(cwd) {
 function vars(env) {
   return Object.entries(env).flatMap(([k2, v2]) => ["-e", `${k2}=${v2}`]);
 }
-var sleep = (ms3) => new Promise((r2) => setTimeout(r2, ms3));
+var sleep = (ms4) => new Promise((r2) => setTimeout(r2, ms4));
 function reportFrame(r2) {
   return { case: "report", value: { rex: r2.rex, tmux: r2.tmux, herdr: r2.herdr, command: r2.command, path: r2.path, shell: r2.shell, env: r2.env, tmuxTmpdir: r2.tmuxTmpdir ?? "", rexServer: r2.rexServer ?? "", agentPid: r2.agentPid ?? 0 } };
 }
@@ -20699,18 +20802,18 @@ async function herdrAt(env) {
 import { randomBytes as randomBytes5 } from "node:crypto";
 
 // extension/src/tuikit.ts
-var isRecord2 = (v2) => typeof v2 === "object" && v2 !== null && !Array.isArray(v2);
-var str2 = (v2) => typeof v2 === "string" ? v2 : "";
+var isRecord3 = (v2) => typeof v2 === "object" && v2 !== null && !Array.isArray(v2);
+var str3 = (v2) => typeof v2 === "string" ? v2 : "";
 var KIT_TOOLS = {
   // pi-plan-mode: 1-3 questions of 2-4 options, one chosen each, or the
   // person's own words, with a note each (its question-tool.ts).
   plan_mode_question: {
     questions(args) {
-      if (!isRecord2(args) || !Array.isArray(args.questions)) return void 0;
-      return args.questions.filter(isRecord2).map((q2) => ({
-        header: str2(q2.header),
-        question: str2(q2.question),
-        options: (Array.isArray(q2.options) ? q2.options : []).filter(isRecord2).map((o2) => ({ label: str2(o2.label), description: str2(o2.description) }))
+      if (!isRecord3(args) || !Array.isArray(args.questions)) return void 0;
+      return args.questions.filter(isRecord3).map((q2) => ({
+        header: str3(q2.header),
+        question: str3(q2.question),
+        options: (Array.isArray(q2.options) ? q2.options : []).filter(isRecord3).map((o2) => ({ label: str3(o2.label), description: str3(o2.description) }))
       }));
     },
     textMax: 4e3
@@ -20723,7 +20826,7 @@ var LEFT = "\x1B[D";
 var NOTE = "n";
 var paste = (text) => `\x1B[200~${text}\x1B[201~`;
 function withKeys(kb) {
-  if (!isRecord2(kb) || typeof kb.matches !== "function") return kb;
+  if (!isRecord3(kb) || typeof kb.matches !== "function") return kb;
   return new Proxy(kb, {
     get(target, prop, receiver) {
       if (prop === "matches") {
@@ -20937,10 +21040,10 @@ var OPTION_MAX = 500;
 var OPTIONS_MAX = 200;
 var ORIGINALS2 = /* @__PURE__ */ Symbol.for("pirc.questions.originals");
 function isMcpManager(d2) {
-  if (!isRecord3(d2)) return false;
+  if (!isRecord4(d2)) return false;
   return ["menu", "status", "redirectUrl", "setContent", "render"].every((k2) => typeof d2[k2] === "function");
 }
-var listed = (h2) => isRecord3(h2) && Array.isArray(h2.items) && typeof h2.onSelect === "function";
+var listed = (h2) => isRecord4(h2) && Array.isArray(h2.items) && typeof h2.onSelect === "function";
 var ASK_PROMPT = "rpiv:ask-user:prompt";
 var ASK_BLOCKED = "rpiv:ask-user:blocked";
 var ASK_ANSWER = "rpiv:ask-user:answer";
@@ -20948,8 +21051,8 @@ var ASK_RESULT = "rpiv:ask-user:answer-result";
 var ITEMS_MAX = 8;
 var ITEM_OPTIONS_MAX = 12;
 var HEADER_MAX = 60;
-var isRecord3 = (v2) => typeof v2 === "object" && v2 !== null && !Array.isArray(v2);
-var str3 = (v2) => typeof v2 === "string" ? v2 : "";
+var isRecord4 = (v2) => typeof v2 === "object" && v2 !== null && !Array.isArray(v2);
+var str4 = (v2) => typeof v2 === "string" ? v2 : "";
 function watched(dialog, kit) {
   if (typeof dialog !== "object" || dialog === null) return dialog;
   const d2 = dialog;
@@ -21195,7 +21298,7 @@ var Questions = class {
         const h2 = view.inputHandler;
         const kids = Array.isArray(view.content?.children) ? view.content.children : [];
         const at3 = kids.indexOf(h2);
-        let texts = (at3 >= 0 ? kids.slice(0, at3) : kids).flatMap((c2) => isRecord3(c2) && typeof c2.text === "string" ? [plain(c2.text, TEXT_MAX2)] : []).filter((t2) => t2.trim());
+        let texts = (at3 >= 0 ? kids.slice(0, at3) : kids).flatMap((c2) => isRecord4(c2) && typeof c2.text === "string" ? [plain(c2.text, TEXT_MAX2)] : []).filter((t2) => t2.trim());
         if (at3 < 0 && h2) texts = texts.slice(0, -1);
         const [title = "", ...rest] = texts;
         const message = rest.join("\n");
@@ -21327,10 +21430,10 @@ var Questions = class {
     const offs = [
       bus.on(ASK_PROMPT, (d2) => this.questionnaire(d2)),
       bus.on(ASK_BLOCKED, (d2) => {
-        if (isRecord3(d2) && d2.active === false && typeof d2.toolCallId === "string") this.closeQuestionnaire(d2.toolCallId);
+        if (isRecord4(d2) && d2.active === false && typeof d2.toolCallId === "string") this.closeQuestionnaire(d2.toolCallId);
       }),
       bus.on(ASK_RESULT, (d2) => {
-        if (isRecord3(d2) && this.verdict && d2.requestId === this.verdict.requestId) this.verdict.result = d2;
+        if (isRecord4(d2) && this.verdict && d2.requestId === this.verdict.requestId) this.verdict.result = d2;
       })
     ];
     return () => {
@@ -21341,14 +21444,14 @@ var Questions = class {
   // A questionnaire opened: asked of clients until it closes. One without
   // its tool call's ID (an older extension) cannot be answered from here.
   questionnaire(d2) {
-    if (!isRecord3(d2) || !Array.isArray(d2.questions) || d2.questions.length === 0) return;
-    const toolCallId = str3(d2.toolCallId);
+    if (!isRecord4(d2) || !Array.isArray(d2.questions) || d2.questions.length === 0) return;
+    const toolCallId = str4(d2.toolCallId);
     if (toolCallId && this.pending.some((p2) => p2.toolCallId === toolCallId)) return;
-    const items = d2.questions.filter(isRecord3).map((q2) => ({
-      header: str3(q2.header),
-      question: str3(q2.question),
+    const items = d2.questions.filter(isRecord4).map((q2) => ({
+      header: str4(q2.header),
+      question: str4(q2.question),
       multiSelect: q2.multiSelect === true,
-      options: (Array.isArray(q2.options) ? q2.options : []).filter(isRecord3).map((o2) => ({ label: str3(o2.label), description: str3(o2.description) }))
+      options: (Array.isArray(q2.options) ? q2.options : []).filter(isRecord4).map((o2) => ({ label: str4(o2.label), description: str4(o2.description) }))
     }));
     this.addQuestionnaire(items, toolCallId, toolCallId !== "", {});
   }
@@ -21441,7 +21544,7 @@ ${note}` : r2.text };
     }
     const result = verdict.result;
     if (!result) return "the extension asking did not take the answer; update rpiv-ask-user-question, or answer in pi's terminal";
-    if (result.ok !== true) return result.code === "not_found" ? "that question is no longer asked" : `the extension refused the answer: ${clip3(str3(result.reason) || str3(result.code), 300)}`;
+    if (result.ok !== true) return result.code === "not_found" ? "that question is no longer asked" : `the extension refused the answer: ${clip3(str4(result.reason) || str4(result.code), 300)}`;
     this.remove(p2, "client");
     return void 0;
   }
@@ -21570,7 +21673,7 @@ var Host = class _Host {
   // Where this process runs in Rex, as last found (rex.ts, rexHere).
   rex;
   // Launching with pircd on (launching.ts).
-  launching = new Launching({ log: (line) => this.log(line), onChange: () => this.announceAgain() });
+  launching = new Launching({ log: (line2) => this.log(line2), onChange: () => this.announceAgain() });
   // What opens a new pi beside this one; another extension can change it.
   launchers = new LauncherChoice(
     () => {
@@ -21585,9 +21688,12 @@ var Host = class _Host {
   }, (message, type) => this.live?.onNotify(message, type));
   // What pi-subagents runs beside the session, its children on the
   // session model.
-  subagents = new Subagents(() => {
+  subagents = new Subagents(() => this.childrenChanged());
+  // What other extensions run or watch beside the session (pi/background.ts).
+  background = new Background(() => this.childrenChanged());
+  childrenChanged() {
     for (const m2 of this.models.values()) m2.model.children();
-  });
+  }
   // What other extensions show around pi's input, shown to clients too.
   widgets = new Widgets(() => this.live?.onExtensionUi());
   // Why extensions' messages reach clients only with History, if they do.
@@ -22148,7 +22254,7 @@ var Host = class _Host {
         emit: (b2) => entry.adapter.emitter(live.sessionId)(b2),
         saveFile: (client, name, mimeType, data) => this.uploads.saveWhole(live.sessionId, client, name, mimeType, data),
         takeFile: (client, name, mimeType, path2) => this.uploads.takeFile(live.sessionId, client, name, mimeType, path2),
-        subagents: this.subagents,
+        children: children(this.subagents, this.background),
         builtins: this.builtins
       }),
       adapter: adapter2,
@@ -22168,7 +22274,7 @@ var Host = class _Host {
   async pastSessions(list) {
     const live = this.live;
     if (!live) throw new Refused(GONE, "no pi session runs here");
-    const all = (await live.listPast(!list.folder || list.folder !== live.cwd)).filter((x2) => x2.id !== live.sessionId && (!list.folder || x2.cwd === list.folder)).map((x2) => ({ id: x2.path, sessionId: x2.id, title: x2.name ?? "", folder: x2.cwd, firstPrompt: x2.firstMessage, createdAt: BigInt(ms2(x2.created)), modifiedAt: BigInt(ms2(x2.modified)), messages: x2.messageCount }));
+    const all = (await live.listPast(!list.folder || list.folder !== live.cwd)).filter((x2) => x2.id !== live.sessionId && (!list.folder || x2.cwd === list.folder)).map((x2) => ({ id: x2.path, sessionId: x2.id, title: x2.name ?? "", folder: x2.cwd, firstPrompt: x2.firstMessage, createdAt: BigInt(ms3(x2.created)), modifiedAt: BigInt(ms3(x2.modified)), messages: x2.messageCount }));
     return { agent: "pi", ...page(all, list) };
   }
   // --- Sink -------------------------------------------------------------
@@ -22396,7 +22502,7 @@ var Host = class _Host {
     if (this.replies.size > IDEMPOTENCY_ENTRIES) this.replies.delete(this.replies.keys().next().value);
   }
 };
-function ms2(d2) {
+function ms3(d2) {
   const t2 = d2?.getTime();
   return t2 !== void 0 && Number.isFinite(t2) ? t2 : 0;
 }
@@ -22436,8 +22542,8 @@ function publishBuild(dir, version, file) {
   mkdirSync7(join9(dir, version), { recursive: true, mode: 448 });
   if (realpathSync2(file).startsWith(`${realpathSync2(dir)}/`)) return;
   const st2 = statSync4(file);
-  const line = `${realpathSync2(file)}	${st2.size}	${Math.trunc(st2.mtimeMs)}`;
-  if (!sourcesOf(dir, version).includes(line)) appendFileSync2(join9(dir, version, SOURCES_FILE), `${line}
+  const line2 = `${realpathSync2(file)}	${st2.size}	${Math.trunc(st2.mtimeMs)}`;
+  if (!sourcesOf(dir, version).includes(line2)) appendFileSync2(join9(dir, version, SOURCES_FILE), `${line2}
 `, { mode: 384 });
   if (existsSync4(target)) return;
   const temp = `${target}.${process.pid}.${Date.now()}`;
@@ -22510,11 +22616,11 @@ var PircdLink = class {
     this.socket?.destroy();
     this.setState({ kind: "closed" });
   }
-  later(ms3, fn) {
+  later(ms4, fn) {
     const t2 = setTimeout(() => {
       this.timers.delete(t2);
       if (!this.closed) fn();
-    }, ms3);
+    }, ms4);
     t2.unref();
     this.timers.add(t2);
   }
@@ -22575,8 +22681,8 @@ var PircdLink = class {
       s3.once("error", () => resolve4(void 0));
     });
   }
-  async waitConnect(ms3) {
-    const until = Date.now() + ms3;
+  async waitConnect(ms4) {
+    const until = Date.now() + ms4;
     for (; ; ) {
       const s3 = await this.connectOnce();
       if (s3 || Date.now() > until || this.closed) return s3;
@@ -23235,7 +23341,7 @@ function standIn(agent, first) {
       env: cleanEnv(process.env, !!agent.model && pircdSettings(config).model),
       systemd: process.platform === "linux" && existsSync6(`/run/user/${userInfo3().uid}/systemd/private`),
       cwd: userInfo3().homedir,
-      log: (line) => host.log(line),
+      log: (line2) => host.log(line2),
       say: (text) => process.stderr.write(`pirc: ${text}
 `),
       onState: (st2) => {
@@ -24418,7 +24524,7 @@ function typed(text) {
 
 // extension/src/claude/lines.ts
 import { StringDecoder } from "node:string_decoder";
-function readLines(input, line, end) {
+function readLines(input, line2, end) {
   const utf86 = new StringDecoder("utf8");
   let rest = "";
   const take = (text) => {
@@ -24427,7 +24533,7 @@ function readLines(input, line, end) {
     while ((i2 = rest.indexOf("\n")) >= 0) {
       const one = rest.slice(0, i2);
       rest = rest.slice(i2 + 1);
-      if (one !== "") line(one);
+      if (one !== "") line2(one);
     }
   };
   input.on("data", (chunk) => take(utf86.write(chunk)));
@@ -24436,7 +24542,7 @@ function readLines(input, line, end) {
     if (ended) return;
     ended = true;
     take(utf86.end());
-    if (rest !== "") line(rest);
+    if (rest !== "") line2(rest);
     rest = "";
     end();
   };
@@ -24499,10 +24605,10 @@ function stampsOf(transcript) {
   } catch {
     return out2;
   }
-  for (const line of text.split("\n")) {
-    if (!line.startsWith("{") || !line.includes('"timestamp"')) continue;
+  for (const line2 of text.split("\n")) {
+    if (!line2.startsWith("{") || !line2.includes('"timestamp"')) continue;
     try {
-      const j2 = JSON.parse(line);
+      const j2 = JSON.parse(line2);
       const at3 = typeof j2.timestamp === "string" ? Date.parse(j2.timestamp) : NaN;
       if (typeof j2.uuid === "string" && at3 > 0) out2.set(j2.uuid, at3);
     } catch {
@@ -24519,12 +24625,12 @@ function summariesOf(transcript) {
     return out2;
   }
   const marks2 = /* @__PURE__ */ new Map();
-  for (const line of text.split("\n")) {
-    if (!line.startsWith("{")) continue;
-    const mark = line.includes('"compact_boundary"');
-    if (!mark && !line.includes('"isCompactSummary":true')) continue;
+  for (const line2 of text.split("\n")) {
+    if (!line2.startsWith("{")) continue;
+    const mark = line2.includes('"compact_boundary"');
+    if (!mark && !line2.includes('"isCompactSummary":true')) continue;
     try {
-      const j2 = JSON.parse(line);
+      const j2 = JSON.parse(line2);
       if (typeof j2.uuid !== "string") continue;
       if (mark && j2.subtype === "compact_boundary") {
         const m2 = j2.compactMetadata ?? {};
@@ -24546,12 +24652,12 @@ function stepsOf(transcript) {
   } catch {
     return { steps, results };
   }
-  for (const line of text.split("\n")) {
-    if (!line.startsWith("{")) continue;
-    const assistant = line.includes('"assistant"');
-    if (!assistant && !line.includes('"tool_result"')) continue;
+  for (const line2 of text.split("\n")) {
+    if (!line2.startsWith("{")) continue;
+    const assistant = line2.includes('"assistant"');
+    if (!assistant && !line2.includes('"tool_result"')) continue;
     try {
-      const j2 = JSON.parse(line);
+      const j2 = JSON.parse(line2);
       if (j2.type === "assistant" && typeof j2.uuid === "string" && typeof j2.message?.id === "string") steps.set(j2.uuid, j2.message.id);
       if (j2.type === "user" && Array.isArray(j2.message?.content)) {
         for (const b2 of j2.message.content) if (b2?.type === "tool_result" && typeof b2.tool_use_id === "string" && !results.has(b2.tool_use_id)) results.set(b2.tool_use_id, results.size);
@@ -24569,10 +24675,10 @@ function queuedOf(transcript) {
   } catch {
     return out2;
   }
-  for (const line of text.split("\n")) {
-    if (!line.startsWith("{") || !line.includes('"queued_command"')) continue;
+  for (const line2 of text.split("\n")) {
+    if (!line2.startsWith("{") || !line2.includes('"queued_command"')) continue;
     try {
-      const j2 = JSON.parse(line);
+      const j2 = JSON.parse(line2);
       const a2 = j2.attachment;
       if (a2?.type !== "queued_command") continue;
       const p2 = a2.prompt;
@@ -24606,11 +24712,11 @@ function head(path2) {
   } catch {
     return { cwd, firstPrompt: firstPrompt2, createdAt };
   }
-  for (const line of text.split("\n")) {
-    if (!line.startsWith("{")) continue;
+  for (const line2 of text.split("\n")) {
+    if (!line2.startsWith("{")) continue;
     let j2;
     try {
-      j2 = JSON.parse(line);
+      j2 = JSON.parse(line2);
     } catch {
       continue;
     }
@@ -24672,7 +24778,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.7.1-test.46" : "dev";
+var VERSION = true ? "0.7.1-test.47" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
@@ -24726,7 +24832,7 @@ var adapter = new ModelAdapter(
     resumeArgs: ["--resume", "{}"],
     minor: MODEL_MINOR
   }),
-  (line) => s2.host.log(`Claude Code: ${line}`),
+  (line2) => s2.host.log(`Claude Code: ${line2}`),
   // Every one but this session.
   async (list) => pastSessions2(list, void 0, (id) => id === claude?.model.sessionId)
 );
@@ -24965,9 +25071,9 @@ var REPLACED_WAIT_MS = 3e4;
 var TRACE = process.env.PIRC_CLAUDE_TRACE;
 var calls = /* @__PURE__ */ new Map();
 var parts = new HistoryParts();
-function onLine(line) {
-  if (TRACE) appendFileSync3(TRACE, JSON.stringify(line).slice(0, 400) + "\n");
-  const e = parts.take(line);
+function onLine(line2) {
+  if (TRACE) appendFileSync3(TRACE, JSON.stringify(line2).slice(0, 400) + "\n");
+  const e = parts.take(line2);
   if (!e) return;
   modelLine(e);
   switch (e.t) {
@@ -25101,9 +25207,9 @@ function modelLine(e) {
 }
 readLines(
   process.stdin,
-  (line) => {
+  (line2) => {
     try {
-      onLine(JSON.parse(line));
+      onLine(JSON.parse(line2));
     } catch (err) {
       s2.host.fail("claude line", err);
     }
