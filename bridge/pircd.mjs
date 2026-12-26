@@ -1,4 +1,4 @@
-// PiRC extension-pircd 0.7.1-test.48. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
+// PiRC extension-pircd 0.7.1-test.49. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
 import { createRequire as __pircCreateRequire } from "node:module";
 const require = __pircCreateRequire(import.meta.url);
 var __create = Object.create;
@@ -7363,7 +7363,7 @@ function makeInt64Support() {
   const ok = typeof BigInt === "function" && typeof dv.getBigInt64 === "function" && typeof dv.getBigUint64 === "function" && typeof dv.setBigInt64 === "function" && typeof dv.setBigUint64 === "function" && (!!globalThis.Deno || !!globalThis.Bun || typeof process != "object" || typeof process.env != "object" || process.env.BUF_BIGINT_DISABLE !== "1");
   if (ok) {
     const MIN = BigInt("-9223372036854775808");
-    const MAX = BigInt("9223372036854775807");
+    const MAX2 = BigInt("9223372036854775807");
     const UMIN = BigInt("0");
     const UMAX = BigInt("18446744073709551615");
     return {
@@ -7371,7 +7371,7 @@ function makeInt64Support() {
       supported: true,
       parse(value) {
         const bi = typeof value == "bigint" ? value : BigInt(value);
-        if (bi > MAX || bi < MIN) {
+        if (bi > MAX2 || bi < MIN) {
           throw new Error(`invalid int64: ${value}`);
         }
         return bi;
@@ -14761,11 +14761,12 @@ var SessionReplySchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session,
 var RejectionSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 68);
 
 // protocol/gen/pirc/v2alpha1/computer_pb.ts
-var file_pirc_v2alpha1_computer = /* @__PURE__ */ fileDesc("ChxwaXJjL3YyYWxwaGExL2NvbXB1dGVyLnByb3RvEg1waXJjLnYyYWxwaGExIuwBCghDb21wdXRlchIMCgRuYW1lGAEgASgJEhAKCGhvc3RuYW1lGAIgASgJEg4KBm1vZGVscxgDIAMoDRIVCg1waXJjZF92ZXJzaW9uGAQgASgJEigKBmFnZW50cxgFIAMoCzIYLnBpcmMudjJhbHBoYTEuQWdlbnRJbmZvEioKCWxhdW5jaGVycxgGIAMoCzIXLnBpcmMudjJhbHBoYTEuTGF1bmNoZXISEAoIbGF1bmNoZXIYByABKAkSIgoFcGFydHMYCCADKAsyEy5waXJjLnYyYWxwaGExLlBhcnQSDQoFbW92ZXMYCSABKAgidgoJQWdlbnRJbmZvEiMKBWFnZW50GAEgASgLMhQucGlyYy52MmFscGhhMS5BZ2VudBIOCgZsYXVuY2gYAiABKAgSCwoDd2h5GAMgASgJEhUKDXBhc3Rfc2Vzc2lvbnMYBCABKAgSEAoIaGVhZGxlc3MYBSABKAgiJAoITGF1bmNoZXISCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCSJCCgRQYXJ0EgwKBG5hbWUYASABKAkSDwoHdmVyc2lvbhgCIAEoCRIOCgZzdGF0dXMYAyABKA0SCwoDd2h5GAQgASgJIvMCCg9Db21wdXRlclJlcXVlc3QSFwoPaWRlbXBvdGVuY3lfa2V5GAUgASgJEicKBmxhdW5jaBgBIAEoCzIVLnBpcmMudjJhbHBoYTEuTGF1bmNoSAASMgoMY2hlY2tfZm9sZGVyGAIgASgLMhoucGlyYy52MmFscGhhMS5DaGVja0ZvbGRlckgAEjgKDXBhc3Rfc2Vzc2lvbnMYAyABKAsyHy5waXJjLnYyYWxwaGExLkxpc3RQYXN0U2Vzc2lvbnNIABIrCgZyZXN1bWUYBCABKAsyGS5waXJjLnYyYWxwaGExLlJlc3VtZVBhc3RIABIpCgdyZXN0YXJ0GAYgASgLMhYucGlyYy52MmFscGhhMS5SZXN0YXJ0SAASIwoEbW92ZRgHIAEoCzITLnBpcmMudjJhbHBoYTEuTW92ZUgAEisKBmdyb3VwcxgIIAEoCzIZLnBpcmMudjJhbHBoYTEuTGlzdEdyb3Vwc0gAQgYKBGJvZHkiVwoGTGF1bmNoEg0KBWFnZW50GAEgASgJEg4KBmZvbGRlchgCIAEoCRIQCghsYXVuY2hlchgDIAEoCRIMCgRuYW1lGAQgASgJEg4KBmJlc2lkZRgFIAEoCSIdCgtDaGVja0ZvbGRlchIOCgZmb2xkZXIYASABKAkiTgoQTGlzdFBhc3RTZXNzaW9ucxINCgVhZ2VudBgBIAEoCRIOCgZmb2xkZXIYAiABKAkSCwoDbWF4GAMgASgNEg4KBmN1cnNvchgEIAEoCSJZCgxQYXN0U2Vzc2lvbnMSDQoFYWdlbnQYASABKAkSLAoIc2Vzc2lvbnMYAiADKAsyGi5waXJjLnYyYWxwaGExLlBhc3RTZXNzaW9uEgwKBG5leHQYAyABKAkinQEKC1Bhc3RTZXNzaW9uEgoKAmlkGAEgASgJEg0KBXRpdGxlGAIgASgJEg4KBmZvbGRlchgDIAEoCRIUCgxmaXJzdF9wcm9tcHQYBCABKAkSEgoKY3JlYXRlZF9hdBgFIAEoAxITCgttb2RpZmllZF9hdBgGIAEoAxIQCghtZXNzYWdlcxgHIAEoDRISCgpzZXNzaW9uX2lkGAggASgJIlkKClJlc3VtZVBhc3QSDQoFYWdlbnQYASABKAkSDAoEcGFzdBgCIAEoCRIQCghsYXVuY2hlchgDIAEoCRIMCgRuYW1lGAQgASgJEg4KBmJlc2lkZRgFIAEoCSIsCgdSZXN0YXJ0EhAKCGluc3RhbmNlGAEgASgJEg8KB3Nlc3Npb24YAiABKAkiOAoETW92ZRIQCghpbnN0YW5jZRgBIAEoCRIPCgdzZXNzaW9uGAIgASgJEg0KBWdyb3VwGAMgASgJIgwKCkxpc3RHcm91cHMiLgoGR3JvdXBzEiQKBmdyb3VwcxgBIAMoCzIULnBpcmMudjJhbHBoYTEuR3JvdXAiTwoFR3JvdXASCgoCaWQYASABKAkSDAoEa2luZBgCIAEoCRIMCgRuYW1lGAMgASgJEhMKBm51bWJlchgEIAEoDUgAiAEBQgkKB19udW1iZXIiowEKDUNvbXB1dGVyUmVwbHkSKwoIbGF1bmNoZWQYASABKAsyFy5waXJjLnYyYWxwaGExLkxhdW5jaGVkSAASNAoNcGFzdF9zZXNzaW9ucxgCIAEoCzIbLnBpcmMudjJhbHBoYTEuUGFzdFNlc3Npb25zSAASJwoGZ3JvdXBzGAMgASgLMhUucGlyYy52MmFscGhhMS5Hcm91cHNIAEIGCgRib2R5Ih0KCExhdW5jaGVkEhEKCWxhdW5jaF9pZBgBIAEoCUKuAQoRY29tLnBpcmMudjJhbHBoYTFCDUNvbXB1dGVyUHJvdG9QAVo1cGlyYy5kZXYvcmVsYXkvaW50ZXJuYWwvcGIvcGlyYy92MmFscGhhMTtwaXJjdjJhbHBoYTGiAgNQWFiqAg1QaXJjLlYyYWxwaGExygINUGlyY1xWMmFscGhhMeICGVBpcmNcVjJhbHBoYTFcR1BCTWV0YWRhdGHqAg5QaXJjOjpWMmFscGhhMWIGcHJvdG8z", [file_pirc_v2alpha1_session]);
+var file_pirc_v2alpha1_computer = /* @__PURE__ */ fileDesc("ChxwaXJjL3YyYWxwaGExL2NvbXB1dGVyLnByb3RvEg1waXJjLnYyYWxwaGExIpsCCghDb21wdXRlchIMCgRuYW1lGAEgASgJEhAKCGhvc3RuYW1lGAIgASgJEg4KBm1vZGVscxgDIAMoDRIVCg1waXJjZF92ZXJzaW9uGAQgASgJEigKBmFnZW50cxgFIAMoCzIYLnBpcmMudjJhbHBoYTEuQWdlbnRJbmZvEioKCWxhdW5jaGVycxgGIAMoCzIXLnBpcmMudjJhbHBoYTEuTGF1bmNoZXISEAoIbGF1bmNoZXIYByABKAkSIgoFcGFydHMYCCADKAsyEy5waXJjLnYyYWxwaGExLlBhcnQSDQoFbW92ZXMYCSABKAgSLQoHcGVuZGluZxgKIAMoCzIcLnBpcmMudjJhbHBoYTEuUGVuZGluZ0xhdW5jaCKhAQoNUGVuZGluZ0xhdW5jaBIRCglsYXVuY2hfaWQYASABKAkSDQoFYWdlbnQYAiABKAkSDgoGZm9sZGVyGAMgASgJEgwKBG5hbWUYBCABKAkSDQoFc3RhdGUYBSABKA0SDgoGc2NyZWVuGAYgASgJEhEKCW9wZW5lZF9hdBgHIAEoAxIRCglzY3JlZW5fYXQYCCABKAMSCwoDd2h5GAkgASgJInYKCUFnZW50SW5mbxIjCgVhZ2VudBgBIAEoCzIULnBpcmMudjJhbHBoYTEuQWdlbnQSDgoGbGF1bmNoGAIgASgIEgsKA3doeRgDIAEoCRIVCg1wYXN0X3Nlc3Npb25zGAQgASgIEhAKCGhlYWRsZXNzGAUgASgIIiQKCExhdW5jaGVyEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkiQgoEUGFydBIMCgRuYW1lGAEgASgJEg8KB3ZlcnNpb24YAiABKAkSDgoGc3RhdHVzGAMgASgNEgsKA3doeRgEIAEoCSLfAwoPQ29tcHV0ZXJSZXF1ZXN0EhcKD2lkZW1wb3RlbmN5X2tleRgFIAEoCRInCgZsYXVuY2gYASABKAsyFS5waXJjLnYyYWxwaGExLkxhdW5jaEgAEjIKDGNoZWNrX2ZvbGRlchgCIAEoCzIaLnBpcmMudjJhbHBoYTEuQ2hlY2tGb2xkZXJIABI4Cg1wYXN0X3Nlc3Npb25zGAMgASgLMh8ucGlyYy52MmFscGhhMS5MaXN0UGFzdFNlc3Npb25zSAASKwoGcmVzdW1lGAQgASgLMhkucGlyYy52MmFscGhhMS5SZXN1bWVQYXN0SAASKQoHcmVzdGFydBgGIAEoCzIWLnBpcmMudjJhbHBoYTEuUmVzdGFydEgAEiMKBG1vdmUYByABKAsyEy5waXJjLnYyYWxwaGExLk1vdmVIABIrCgZncm91cHMYCCABKAsyGS5waXJjLnYyYWxwaGExLkxpc3RHcm91cHNIABI0Cg1hbnN3ZXJfbGF1bmNoGAkgASgLMhsucGlyYy52MmFscGhhMS5BbnN3ZXJMYXVuY2hIABI0Cg1mb3JnZXRfbGF1bmNoGAogASgLMhsucGlyYy52MmFscGhhMS5Gb3JnZXRMYXVuY2hIAEIGCgRib2R5IlcKBkxhdW5jaBINCgVhZ2VudBgBIAEoCRIOCgZmb2xkZXIYAiABKAkSEAoIbGF1bmNoZXIYAyABKAkSDAoEbmFtZRgEIAEoCRIOCgZiZXNpZGUYBSABKAkiHQoLQ2hlY2tGb2xkZXISDgoGZm9sZGVyGAEgASgJIk4KEExpc3RQYXN0U2Vzc2lvbnMSDQoFYWdlbnQYASABKAkSDgoGZm9sZGVyGAIgASgJEgsKA21heBgDIAEoDRIOCgZjdXJzb3IYBCABKAkiWQoMUGFzdFNlc3Npb25zEg0KBWFnZW50GAEgASgJEiwKCHNlc3Npb25zGAIgAygLMhoucGlyYy52MmFscGhhMS5QYXN0U2Vzc2lvbhIMCgRuZXh0GAMgASgJIp0BCgtQYXN0U2Vzc2lvbhIKCgJpZBgBIAEoCRINCgV0aXRsZRgCIAEoCRIOCgZmb2xkZXIYAyABKAkSFAoMZmlyc3RfcHJvbXB0GAQgASgJEhIKCmNyZWF0ZWRfYXQYBSABKAMSEwoLbW9kaWZpZWRfYXQYBiABKAMSEAoIbWVzc2FnZXMYByABKA0SEgoKc2Vzc2lvbl9pZBgIIAEoCSJZCgpSZXN1bWVQYXN0Eg0KBWFnZW50GAEgASgJEgwKBHBhc3QYAiABKAkSEAoIbGF1bmNoZXIYAyABKAkSDAoEbmFtZRgEIAEoCRIOCgZiZXNpZGUYBSABKAkiLAoHUmVzdGFydBIQCghpbnN0YW5jZRgBIAEoCRIPCgdzZXNzaW9uGAIgASgJIjgKBE1vdmUSEAoIaW5zdGFuY2UYASABKAkSDwoHc2Vzc2lvbhgCIAEoCRINCgVncm91cBgDIAEoCSIMCgpMaXN0R3JvdXBzIi4KBkdyb3VwcxIkCgZncm91cHMYASADKAsyFC5waXJjLnYyYWxwaGExLkdyb3VwIk8KBUdyb3VwEgoKAmlkGAEgASgJEgwKBGtpbmQYAiABKAkSDAoEbmFtZRgDIAEoCRITCgZudW1iZXIYBCABKA1IAIgBAUIJCgdfbnVtYmVyIksKDEFuc3dlckxhdW5jaBIRCglsYXVuY2hfaWQYASABKAkSCwoDa2V5GAIgASgNEgwKBHRleHQYAyABKAkSDQoFZW50ZXIYBCABKAgiIQoMRm9yZ2V0TGF1bmNoEhEKCWxhdW5jaF9pZBgBIAEoCSKjAQoNQ29tcHV0ZXJSZXBseRIrCghsYXVuY2hlZBgBIAEoCzIXLnBpcmMudjJhbHBoYTEuTGF1bmNoZWRIABI0Cg1wYXN0X3Nlc3Npb25zGAIgASgLMhsucGlyYy52MmFscGhhMS5QYXN0U2Vzc2lvbnNIABInCgZncm91cHMYAyABKAsyFS5waXJjLnYyYWxwaGExLkdyb3Vwc0gAQgYKBGJvZHkiHQoITGF1bmNoZWQSEQoJbGF1bmNoX2lkGAEgASgJQq4BChFjb20ucGlyYy52MmFscGhhMUINQ29tcHV0ZXJQcm90b1ABWjVwaXJjLmRldi9yZWxheS9pbnRlcm5hbC9wYi9waXJjL3YyYWxwaGExO3BpcmN2MmFscGhhMaICA1BYWKoCDVBpcmMuVjJhbHBoYTHKAg1QaXJjXFYyYWxwaGEx4gIZUGlyY1xWMmFscGhhMVxHUEJNZXRhZGF0YeoCDlBpcmM6OlYyYWxwaGExYgZwcm90bzM", [file_pirc_v2alpha1_session]);
 var ComputerSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_computer, 0);
-var ComputerRequestSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_computer, 4);
-var PastSessionsSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_computer, 8);
-var ComputerReplySchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_computer, 16);
+var PendingLaunchSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_computer, 1);
+var ComputerRequestSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_computer, 5);
+var PastSessionsSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_computer, 9);
+var ComputerReplySchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_computer, 19);
 
 // protocol/gen/pirc/v2alpha1/channel_pb.ts
 var file_pirc_v2alpha1_channel = /* @__PURE__ */ fileDesc("ChtwaXJjL3YyYWxwaGExL2NoYW5uZWwucHJvdG8SDXBpcmMudjJhbHBoYTEiZwoLQ2xpZW50RnJhbWUSKwoFaGVsbG8YASABKAsyGi5waXJjLnYyYWxwaGExLkNsaWVudEhlbGxvSAASIwoEc2VuZBgCIAEoCzITLnBpcmMudjJhbHBoYTEuU2VuZEgAQgYKBGJvZHkioQMKCUhvc3RGcmFtZRItCgd3ZWxjb21lGAEgASgLMhoucGlyYy52MmFscGhhMS5Ib3N0V2VsY29tZUgAEisKCGNvbXB1dGVyGAIgASgLMhcucGlyYy52MmFscGhhMS5Db21wdXRlckgAEi4KB3Nlc3Npb24YAyABKAsyGy5waXJjLnYyYWxwaGExLlNlc3Npb25FbnRyeUgAEioKBGdvbmUYBCABKAsyGi5waXJjLnYyYWxwaGExLlNlc3Npb25Hb25lSAASJwoGbGlzdGVkGAUgASgLMhUucGlyYy52MmFscGhhMS5MaXN0ZWRIABIlCgVyZXBseRgGIAEoCzIULnBpcmMudjJhbHBoYTEuUmVwbHlIABIrCghzbmFwc2hvdBgHIAEoCzIXLnBpcmMudjJhbHBoYTEuU25hcHNob3RIABIpCgdjaGFuZ2VzGAggASgLMhYucGlyYy52MmFscGhhMS5DaGFuZ2VzSAASLAoJY2hpbGRfbG9nGAogASgLMhcucGlyYy52MmFscGhhMS5DaGlsZExvZ0gAQgYKBGJvZHkiLAoLQ2xpZW50SGVsbG8SDgoGbW9kZWxzGAEgAygNEg0KBW1pbm9yGAIgASgNImEKC0hvc3RXZWxjb21lEg0KBW1vZGVsGAEgASgNEg0KBWVwb2NoGAIgASgJEhUKDXBpcmNkX3ZlcnNpb24YAyABKAkSDQoFbWlub3IYBSABKA0SDgoGY2xpZW50GAQgASgJIi8KClNlc3Npb25SZWYSEAoIaW5zdGFuY2UYASABKAkSDwoHc2Vzc2lvbhgCIAEoCSJgCgxTZXNzaW9uRW50cnkSJgoDcmVmGAEgASgLMhkucGlyYy52MmFscGhhMS5TZXNzaW9uUmVmEigKBGluZm8YAiABKAsyGi5waXJjLnYyYWxwaGExLlNlc3Npb25JbmZvInUKC1Nlc3Npb25Hb25lEiYKA3JlZhgBIAEoCzIZLnBpcmMudjJhbHBoYTEuU2Vzc2lvblJlZhIOCgZyZWFzb24YAiABKA0SLgoLcmVwbGFjZWRfYnkYAyABKAsyGS5waXJjLnYyYWxwaGExLlNlc3Npb25SZWYiCAoGTGlzdGVkIuICCgRTZW5kEhIKCmNsaWVudF9zZXEYASABKAQSJgoDcmVmGAIgASgLMhkucGlyYy52MmFscGhhMS5TZXNzaW9uUmVmEi0KCXN1YnNjcmliZRgDIAEoCzIYLnBpcmMudjJhbHBoYTEuU3Vic2NyaWJlSAASMQoLdW5zdWJzY3JpYmUYBCABKAsyGi5waXJjLnYyYWxwaGExLlVuc3Vic2NyaWJlSAASJQoFb2xkZXIYBSABKAsyFC5waXJjLnYyYWxwaGExLk9sZGVySAASJwoGZXhwYW5kGAYgASgLMhUucGlyYy52MmFscGhhMS5FeHBhbmRIABIwCgdjb21tYW5kGAcgASgLMh0ucGlyYy52MmFscGhhMS5TZXNzaW9uQ29tbWFuZEgAEjIKCGNvbXB1dGVyGAggASgLMh4ucGlyYy52MmFscGhhMS5Db21wdXRlclJlcXVlc3RIAEIGCgRib2R5IiYKCFBvc2l0aW9uEg0KBWVwb2NoGAEgASgJEgsKA3NlcRgCIAEoBCIyCglTdWJzY3JpYmUSJQoEZnJvbRgBIAEoCzIXLnBpcmMudjJhbHBoYTEuUG9zaXRpb24iDQoLVW5zdWJzY3JpYmUiPAoFT2xkZXISDQoFbGltaXQYAiABKA0SDAoEdXB0bxgGIAEoCUoECAEQAkoECAMQBEoECAQQBUoECAUQBiImCgZFeHBhbmQSEAoIY2hpbGRfaWQYASABKAkSCgoCb24YAiABKAgigAIKBVJlcGx5EhIKCmNsaWVudF9zZXEYASABKAQSIwoEZG9uZRgCIAEoCzITLnBpcmMudjJhbHBoYTEuRG9uZUgAEi4KB2NvbW1hbmQYAyABKAsyGy5waXJjLnYyYWxwaGExLlNlc3Npb25SZXBseUgAEiQKBW9sZGVyGAQgASgLMhMucGlyYy52MmFscGhhMS5QYWdlSAASMAoIY29tcHV0ZXIYBSABKAsyHC5waXJjLnYyYWxwaGExLkNvbXB1dGVyUmVwbHlIABIsCghyZWplY3RlZBgGIAEoCzIYLnBpcmMudjJhbHBoYTEuUmVqZWN0aW9uSABCCAoGcmVzdWx0IgYKBERvbmUipAEKCFNuYXBzaG90EiYKA3JlZhgBIAEoCzIZLnBpcmMudjJhbHBoYTEuU2Vzc2lvblJlZhINCgVlcG9jaBgCIAEoCRILCgNzZXEYAyABKAQSDgoGcmVhc29uGAQgASgNEioKBXN0YXRlGAUgASgLMhsucGlyYy52MmFscGhhMS5TZXNzaW9uU3RhdGUSDAoEbW9yZRgHIAEoCEoECAYQB0oECAgQCSJrCgdDaGFuZ2VzEiYKA3JlZhgBIAEoCzIZLnBpcmMudjJhbHBoYTEuU2Vzc2lvblJlZhILCgNzZXEYAiABKAQSKwoGZXZlbnRzGAMgAygLMhsucGlyYy52MmFscGhhMS5TZXNzaW9uRXZlbnQihgEKCENoaWxkTG9nEiYKA3JlZhgBIAEoCzIZLnBpcmMudjJhbHBoYTEuU2Vzc2lvblJlZhIQCghjaGlsZF9pZBgCIAEoCRILCgNzZXEYAyABKAQSJQoHZW50cmllcxgEIAMoCzIULnBpcmMudjJhbHBoYTEuRW50cnkSDAoEbGVhZhgFIAEoCUKtAQoRY29tLnBpcmMudjJhbHBoYTFCDENoYW5uZWxQcm90b1ABWjVwaXJjLmRldi9yZWxheS9pbnRlcm5hbC9wYi9waXJjL3YyYWxwaGExO3BpcmN2MmFscGhhMaICA1BYWKoCDVBpcmMuVjJhbHBoYTHKAg1QaXJjXFYyYWxwaGEx4gIZUGlyY1xWMmFscGhhMVxHUEJNZXRhZGF0YeoCDlBpcmM6OlYyYWxwaGExYgZwcm90bzM", [file_pirc_v2alpha1_computer, file_pirc_v2alpha1_session]);
@@ -17857,7 +17858,8 @@ var Launching = class {
   }
   /**
    * Opens a new pi, one launch at a time; resolves once it has opened, or
-   * rejects with why not, in words for the person.
+   * rejects with why not, in words for the person. The pane it opened,
+   * where it knows it.
    */
   launch(s2, r2, req) {
     const next = this.queue.then(() => this.launchNow(s2, r2, req));
@@ -17876,7 +17878,8 @@ var Launching = class {
       case "none":
         throw new Error(m2.why);
       case "command":
-        return this.command(s2, r2, { cwd: folder2.path, name: req.name, env });
+        await this.command(s2, r2, { cwd: folder2.path, name: req.name, env });
+        return void 0;
       case "rex-beside":
         return this.rexBeside(m2.rex, folder2.path, r2.command, env, req.name, r2);
       case "rex-background":
@@ -17908,6 +17911,7 @@ var Launching = class {
     if (!rex) throw new Error("Rex's command is not on the PATH of the pi in Rex");
     const block = await rexNewTab(run2, rex, e, at2.server, at2.block, { cwd, command, env, name });
     await rexStarted(run2, rex, e, at2.server, block, () => (this.o.wait ?? sleep)(STARTED_MS));
+    return { kind: "rex", rex, server: at2.server, block, env: e };
   }
   // A tab in the background session "pirc" on the Rex server that
   // answers, made if missing.
@@ -17920,6 +17924,7 @@ var Launching = class {
       this.o.log?.(`new agents open in Rex session ${REX_BACKGROUND}: Rex shows it among its sessions`);
     }
     await rexStarted(run2, rex, e, server, block, () => (this.o.wait ?? sleep)(STARTED_MS));
+    return { kind: "rex", rex, server, block, env: e };
   }
   // A new window after the pi's, in its tmux session and server.
   async tmux(server, pane, cwd, command, env, name, r2) {
@@ -17930,6 +17935,7 @@ var Launching = class {
     if (!window2) throw new Error("tmux did not say which window pi is in");
     const opened = (await run2(tmux, [...server, "new-window", "-d", "-a", "-P", "-F", "#{pane_id}", "-t", window2, ...named(name), ...folder(cwd), ...vars(env), "--", ...command], e)).trim();
     await this.started(tmux, server, opened, e);
+    return opened ? { kind: "tmux", tmux, server, pane: opened, env: e } : void 0;
   }
   // A window in the background session "pirc" on the person's default
   // tmux server, made if missing.
@@ -17949,6 +17955,7 @@ var Launching = class {
       this.o.log?.(`new agents open in tmux session ${BACKGROUND_SESSION}: tmux attach -t ${BACKGROUND_SESSION} shows them`);
     }
     await this.started(tmux, [], opened, e);
+    return opened ? { kind: "tmux", tmux, server: [], pane: opened, env: e } : void 0;
   }
   // A pi that does not start closes its window, or leaves it dead.
   async started(tmux, server, pane, e) {
@@ -17975,7 +17982,9 @@ var Launching = class {
       const { pane } = await h2.ask("pane.current", { caller_pane_id: at2.pane });
       const workspace = pane?.workspace_id || at2.workspace;
       if (!workspace) throw new Error("herdr did not say which workspace pi is in");
-      await h2.ask("layout.apply", { workspace_id: workspace, ...name ? { tab_label: name } : {}, focus: false, root: { type: "pane", cwd, command, env } });
+      const made = await h2.ask("layout.apply", { workspace_id: workspace, ...name ? { tab_label: name } : {}, focus: false, root: { type: "pane", cwd, command, env } });
+      const opened = herdrOpened(made);
+      return opened ? { kind: "herdr", socket: at2.socket, pane: opened } : void 0;
     } finally {
       clearTimeout(timer);
       h2.close();
@@ -18032,6 +18041,10 @@ var Launching = class {
     });
   }
 };
+function herdrOpened(result) {
+  const root = result.layout?.root;
+  return root?.type === "pane" && root.pane_id ? root.pane_id : void 0;
+}
 function signalGroup(child, sig) {
   try {
     if (child.pid) process.kill(-child.pid, sig);
@@ -18048,11 +18061,267 @@ function vars(env) {
   return Object.entries(env).flatMap(([k2, v2]) => ["-e", `${k2}=${v2}`]);
 }
 var sleep = (ms3) => new Promise((r2) => setTimeout(r2, ms3));
+function envReport(env, command = [], rex) {
+  const r2 = { command, path: env.PATH ?? "", shell: env.SHELL ?? "", env: {} };
+  for (const [k2, v2] of Object.entries(env)) if (v2 !== void 0 && /^(PI|PIRC)_/.test(k2) && k2 !== "PIRC_TOKEN" && k2 !== LAUNCH_ENV && k2 !== "PI_CODING_AGENT") r2.env[k2] = v2;
+  if (env.TMUX_TMPDIR) r2.tmuxTmpdir = env.TMUX_TMPDIR;
+  if (env.REX_SERVER) r2.rexServer = env.REX_SERVER;
+  if (rex) r2.rex = { server: rex.server, block: rex.block, sessionId: rex.sessionId, session: rex.session, window: rex.window };
+  else if (env.HERDR_ENV === "1" && env.HERDR_SOCKET_PATH && env.HERDR_PANE_ID) r2.herdr = { socket: env.HERDR_SOCKET_PATH, pane: env.HERDR_PANE_ID, workspace: "" };
+  else if (env.TMUX && env.TMUX_PANE) r2.tmux = { socket: env.TMUX.split(",")[0], pane: env.TMUX_PANE, session: "", window: "" };
+  return r2;
+}
 
 // extension/src/pircd/carry.ts
 import { spawn } from "node:child_process";
 import { randomBytes as randomBytes6 } from "node:crypto";
 import { hostname as hostname2, userInfo as userInfo3 } from "node:os";
+
+// extension/src/pane.ts
+var KEYS = { 1: "enter", 2: "escape", 3: "up", 4: "down", 5: "left", 6: "right", 7: "tab", 8: "backspace" };
+var SCREEN_LINES = 200;
+var SCREEN_CHARS = 16e3;
+var TEXT_MAX = 1e3;
+var HERDR_MS = 5e3;
+function typable(t2) {
+  return t2.length > 0 && t2.length <= TEXT_MAX && !/[\p{Cc}]/u.test(t2);
+}
+function screenText(raw) {
+  const lines = raw.replace(/\r\n?/g, "\n").replace(/[^\P{Cc}\n\t]/gu, "").split("\n").map((l2) => l2.trimEnd());
+  while (lines.length && !lines[lines.length - 1]) lines.pop();
+  let out = lines.slice(-SCREEN_LINES).join("\n");
+  if (out.length > SCREEN_CHARS) out = out.slice(out.length - SCREEN_CHARS);
+  return out;
+}
+var BYTES = { enter: "\r", escape: "\x1B", up: "\x1B[A", down: "\x1B[B", left: "\x1B[D", right: "\x1B[C", tab: "	", backspace: "\x7F" };
+var TMUX = { enter: "Enter", escape: "Escape", up: "Up", down: "Down", left: "Left", right: "Right", tab: "Tab", backspace: "BSpace" };
+var HERDR = { enter: "enter", escape: "esc", up: "up", down: "down", left: "left", right: "right", tab: "tab", backspace: "backspace" };
+function paneOf(o2, run2) {
+  switch (o2.kind) {
+    case "rex": {
+      const at2 = [...rexServer(o2.server)];
+      const write = (data) => run2(o2.rex, [...at2, "block", "call", "-b", o2.block, "write", JSON.stringify({ data })], o2.env).then(() => {
+      });
+      return {
+        async read() {
+          let screen;
+          try {
+            screen = await run2(o2.rex, [...at2, "capture", "-s", o2.block, "-b", o2.block, "--trim"], o2.env);
+          } catch (e) {
+            if (/not found|no such/i.test(e.message)) return void 0;
+            throw e;
+          }
+          const child = await rexChild(run2, o2.rex, o2.env, o2.server, o2.block).catch(() => ({}));
+          return { screen: screenText(screen), ended: !child.pid };
+        },
+        key: (k2) => write(BYTES[k2]),
+        text: (t2, enter) => write(enter ? `${t2}\r` : t2)
+      };
+    }
+    case "tmux": {
+      const t2 = (args) => run2(o2.tmux, [...o2.server, ...args], o2.env);
+      return {
+        async read() {
+          let state;
+          try {
+            state = (await t2(["display-message", "-p", "-t", o2.pane, "#{pane_id} #{pane_dead}"])).trim().split(" ");
+          } catch {
+            return void 0;
+          }
+          if (state[0] !== o2.pane) return void 0;
+          const screen = await t2(["capture-pane", "-p", "-t", o2.pane]);
+          return { screen: screenText(screen), ended: state[1] === "1" };
+        },
+        key: (k2) => t2(["send-keys", "-t", o2.pane, TMUX[k2]]).then(() => {
+        }),
+        async text(x2, enter) {
+          await t2(["send-keys", "-t", o2.pane, "-l", "--", x2]);
+          if (enter) await t2(["send-keys", "-t", o2.pane, "Enter"]);
+        }
+      };
+    }
+    case "herdr": {
+      const ask = async (method, params) => {
+        const h2 = herdrSession(o2.socket);
+        const timer = setTimeout(() => h2.close(), HERDR_MS);
+        try {
+          return await h2.ask(method, params);
+        } finally {
+          clearTimeout(timer);
+          h2.close();
+        }
+      };
+      return {
+        async read() {
+          let r2;
+          try {
+            r2 = await ask("pane.read", { pane_id: o2.pane, source: "visible", format: "text", strip_ansi: true });
+          } catch (e) {
+            if (/not found|no such|unknown pane/i.test(e.message)) return void 0;
+            throw e;
+          }
+          const text = r2.read?.text ?? "";
+          return { screen: screenText(text), ended: false };
+        },
+        key: (k2) => ask("pane.send_keys", { pane_id: o2.pane, keys: [HERDR[k2]] }).then(() => {
+        }),
+        async text(x2, enter) {
+          await ask("pane.send_text", { pane_id: o2.pane, text: x2 });
+          if (enter) await ask("pane.send_keys", { pane_id: o2.pane, keys: [HERDR.enter] });
+        }
+      };
+    }
+  }
+}
+
+// extension/src/pircd/pending.ts
+var WAIT_MS2 = 1e4;
+var READ_MS = 3e3;
+var GIVE_UP_MS = 15 * 6e4;
+var KEEP_MS = 60 * 6e4;
+var MAX = 32;
+var WAITING = 1;
+var ENDED = 2;
+var GAVE_UP = 3;
+var PendingLaunches = class {
+  constructor(o2) {
+    this.o = o2;
+    this.now = o2.now ?? Date.now;
+    this.setTimer = o2.setTimer ?? ((fn, ms3) => setTimeout(fn, ms3).unref());
+    this.clearTimer = o2.clearTimer ?? ((t2) => clearTimeout(t2));
+  }
+  o;
+  launches = /* @__PURE__ */ new Map();
+  now;
+  setTimer;
+  clearTimer;
+  /**
+   * A launch opened `pane` (undefined where the launcher gives none: its
+   * screen then cannot be read, `why`); watched until its session
+   * announces itself.
+   */
+  opened(launchId, asked, pane, why = "") {
+    if (!launchId || this.launches.has(launchId)) return;
+    const e = { asked, pane, why: pane ? "" : why || "this launcher does not say which pane it opened", openedAt: this.now(), state: WAITING, screen: "", screenAt: 0, shown: false, reading: false };
+    this.launches.set(launchId, e);
+    this.trim();
+    e.timer = this.setTimer(() => void this.tick(launchId), WAIT_MS2);
+  }
+  /** The launches shown to clients, oldest first. */
+  list() {
+    const old = this.now() - KEEP_MS;
+    const out = [];
+    for (const [id, e] of this.launches) {
+      if (e.state !== WAITING && Math.max(e.screenAt, e.openedAt) < old) {
+        this.launches.delete(id);
+        continue;
+      }
+      if (!e.shown) continue;
+      out.push(create(PendingLaunchSchema, { launchId: id, agent: e.asked.agent, folder: e.asked.folder, name: e.asked.name, state: e.state, screen: e.screen, openedAt: BigInt(e.openedAt), screenAt: BigInt(e.screenAt), why: e.why }));
+    }
+    return out;
+  }
+  /** Keys for a waiting launch's pane; why not, in words for the person. */
+  async answer(launchId, a2) {
+    const e = this.launches.get(launchId);
+    if (!e || !e.shown) return "no launch waits under that ID";
+    if (e.state !== WAITING) return e.state === ENDED ? "the agent has ended" : "PiRC stopped waiting for this launch";
+    if (!e.pane) return e.why;
+    try {
+      if (a2.key) await e.pane.key(a2.key);
+      else if (a2.text !== void 0) {
+        if (!typable(a2.text)) return "the text must be printable, without line breaks, at most 1,000 characters";
+        await e.pane.text(a2.text, !!a2.enter);
+      } else return "no key or text";
+    } catch (err) {
+      return `the keys were not sent: ${err.message}`;
+    }
+    this.again(launchId, 500);
+    return void 0;
+  }
+  /** A launch no longer shown. */
+  forget(launchId) {
+    const e = this.launches.get(launchId);
+    if (!e) return;
+    this.stop(e);
+    this.launches.delete(launchId);
+    if (e.shown) this.o.changed();
+  }
+  /** Every timer stopped (pircd stopping). */
+  close() {
+    for (const e of this.launches.values()) this.stop(e);
+  }
+  stop(e) {
+    if (e.timer !== void 0) this.clearTimer(e.timer);
+    e.timer = void 0;
+  }
+  again(launchId, ms3) {
+    const e = this.launches.get(launchId);
+    if (!e || e.state !== WAITING) return;
+    this.stop(e);
+    e.timer = this.setTimer(() => void this.tick(launchId), ms3);
+  }
+  async tick(launchId) {
+    const e = this.launches.get(launchId);
+    if (!e || e.state !== WAITING) return;
+    e.timer = void 0;
+    if (this.o.announced(launchId)) {
+      this.launches.delete(launchId);
+      if (e.shown) this.o.changed();
+      return;
+    }
+    if (e.reading) return this.again(launchId, READ_MS);
+    let changed = !e.shown;
+    e.shown = true;
+    if (e.pane) {
+      e.reading = true;
+      try {
+        const seen = await e.pane.read();
+        if (!seen) {
+          e.state = ENDED;
+        } else {
+          if (seen.screen !== e.screen) {
+            e.screen = seen.screen;
+            changed = true;
+          }
+          e.screenAt = this.now();
+          if (seen.ended) e.state = ENDED;
+        }
+      } catch (err) {
+        this.o.log?.(`launch ${launchId}: its pane was not read: ${err.message}`);
+      } finally {
+        e.reading = false;
+      }
+      if (this.launches.get(launchId) !== e) return;
+      if (this.o.announced(launchId)) {
+        this.launches.delete(launchId);
+        this.o.changed();
+        return;
+      }
+      if (e.state === ENDED) changed = true;
+    }
+    if (e.state === WAITING && this.now() - e.openedAt >= GIVE_UP_MS) {
+      e.state = GAVE_UP;
+      changed = true;
+    }
+    if (e.state === WAITING) this.again(launchId, READ_MS);
+    else if (e.state === GAVE_UP || e.state === ENDED) this.o.log?.(`launch ${launchId}: ${e.state === ENDED ? "its agent ended before its session announced itself" : "no session announced itself; stopped watching its pane"}`);
+    if (changed) this.o.changed();
+  }
+  // The oldest launches no longer waiting go first, past the most kept.
+  trim() {
+    if (this.launches.size <= MAX) return;
+    for (const [id, e] of this.launches) {
+      if (this.launches.size <= MAX) return;
+      if (e.state !== WAITING) this.launches.delete(id);
+    }
+    for (const [id, e] of this.launches) {
+      if (this.launches.size <= MAX) return;
+      this.stop(e);
+      this.launches.delete(id);
+    }
+  }
+};
 
 // extension/src/pircd/builds.ts
 import { appendFileSync, copyFileSync as copyFileSync2, existsSync as existsSync3, mkdirSync as mkdirSync7, readdirSync as readdirSync4, readFileSync as readFileSync6, realpathSync as realpathSync2, renameSync as renameSync5, rmSync as rmSync4, statSync as statSync5 } from "node:fs";
@@ -18244,6 +18513,7 @@ var ComputerService = class {
     const now = this.now();
     if (this.made && now - this.made.at < COMPUTER_KEPT_MS) return this.made.computer;
     const computer = computerOf(this.o, this.o.model.agents(), this.o.known?.() ?? []);
+    computer.pending = this.o.pending?.list() ?? [];
     this.made = { at: now, computer };
     return computer;
   }
@@ -18277,6 +18547,20 @@ ${p2.id}`, p2.folder || b2.value.folder);
 ${b2.value.past}`);
         if (folder2 === void 0) return Promise.resolve(reject(INVALID2, "list the agent's past sessions first: this one is not known here"));
         return this.once(client, r2.idempotencyKey, () => this.launch(b2.value.agent, folder2, b2.value.launcher, b2.value.name, b2.value.past, besideOf(as, b2.value.beside)));
+      }
+      case "answerLaunch":
+      case "forgetLaunch": {
+        const pending = this.o.pending;
+        if (!pending) return Promise.resolve(reject(NOT_OFFERED, "this computer's pircd does not start agents"));
+        if (b2.case === "forgetLaunch") {
+          pending.forget(b2.value.launchId);
+          return Promise.resolve(create(ComputerReplySchema));
+        }
+        const v2 = b2.value;
+        const key2 = KEYS[v2.key];
+        if (v2.key && !key2) return Promise.resolve(reject(INVALID2, `no key ${v2.key}`));
+        if (key2 && (v2.text || v2.enter)) return Promise.resolve(reject(INVALID2, "a key or text, not both"));
+        return pending.answer(v2.launchId, key2 ? { key: key2 } : { text: v2.text, enter: v2.enter }).then((why) => why ? reject(INVALID2, why) : create(ComputerReplySchema));
       }
       case "restart":
       case "move":
@@ -19078,8 +19362,8 @@ ${session}`;
       const r2 = this.o.relocator.current(p2.r, shape);
       await this.o.relocator.keepPane(r2, shape);
       await this.stopFor(instance, session, p2.pid);
-      if (shape.how === "beside") await this.o.beside(r2, p2.start.command, p2.extra, p2.start.folder, launchName(shape.label), launchId);
-      else await this.o.relocator.startInPlace(r2, shape, p2.start);
+      const opened = shape.how === "beside" ? await this.o.beside(r2, p2.start.command, p2.extra, p2.start.folder, launchName(shape.label), launchId) : await this.o.relocator.startInPlace(r2, shape, p2.start);
+      this.o.opened?.(launchId, { agent: p2.agent, folder: p2.start.folder, name: shape.label }, opened);
       this.o.log(`restarted ${p2.agent} ${session} (${shape.how})`);
     });
   }
@@ -19100,7 +19384,8 @@ ${session}`;
       }
       const p2 = this.prepare(instance, session, launchId);
       await this.stopFor(instance, session, p2.pid);
-      await this.o.relocator.startIn(g2, r2, p2.start, shape?.label ?? "");
+      const opened = await this.o.relocator.startIn(g2, r2, p2.start, shape?.label ?? "");
+      this.o.opened?.(launchId, { agent: p2.agent, folder: p2.start.folder, name: shape?.label ?? "" }, opened);
       this.o.log(`moved ${session} to ${g2.kind} ${g2.name}, starting it again there`);
       return launchId;
     });
@@ -19351,15 +19636,18 @@ var Relocator = class {
     throw new Error("the agent did not stop");
   }
   // --- Restart --------------------------------------------------------------
-  /** Starts the agent again in its pane, as `shape` found it before it stopped. */
+  /** Starts the agent again in its pane, as `shape` found it before it stopped; the pane it runs in. */
   async startInPlace(r2, shape, s2) {
     const e = this.env(r2);
-    if (shape.how === "typed") return this.type(r2, typedLine(s2.folder, s2.command, { [LAUNCH_ENV]: s2.env[LAUNCH_ENV] ?? "" }));
+    if (shape.how === "typed") {
+      await this.type(r2, typedLine(s2.folder, s2.command, { [LAUNCH_ENV]: s2.env[LAUNCH_ENV] ?? "" }));
+      return this.paneOf(r2);
+    }
     if (shape.how === "replaced") {
       if (r2.tmux) {
         await this.run(this.tmux(r2), ["-S", r2.tmux.socket, "respawn-pane", "-k", "-t", r2.tmux.pane, "-c", s2.folder.replaceAll("#", "##"), ...vars2(s2.env), "--", ...s2.command], e);
         await this.run(this.tmux(r2), ["-S", r2.tmux.socket, "set-option", "-p", "-u", "-t", r2.tmux.pane, "remain-on-exit"], e).catch(() => "");
-        return;
+        return this.paneOf(r2);
       }
       if (r2.rex) {
         const rex = this.rex(r2);
@@ -19367,23 +19655,34 @@ var Relocator = class {
         const w2 = await this.rexWindow({ ...r2, rex: { ...r2.rex, block } }, rex);
         const at2 = shape.alone ? ["--index", String(shape.index)] : ["--after", shape.window];
         if (w2) await this.run(rex, [...rexServer(r2.rex.server), "window", "move", w2.id, "-s", r2.rex.sessionId, ...at2], e).catch(() => "");
-        return;
+        return { kind: "rex", rex, server: r2.rex.server, block, env: e };
       }
       if (r2.herdr && shape.tab) {
         const root = { type: "pane", cwd: s2.folder, command: s2.command, env: s2.env };
+        const opened = (made2) => {
+          const pane = herdrOpened(made2);
+          return pane ? { kind: "herdr", socket: r2.herdr.socket, pane } : void 0;
+        };
         if (shape.alone) {
-          const ok2 = await this.herdrAsk(r2.herdr.socket, "layout.apply", { tab_id: shape.tab, tab_label: shape.label, focus: false, root }).then(() => true, () => false);
-          if (ok2) return;
+          const made2 = await this.herdrAsk(r2.herdr.socket, "layout.apply", { tab_id: shape.tab, tab_label: shape.label, focus: false, root }).catch(() => void 0);
+          if (made2) return opened(made2);
         }
-        const ok = await this.herdrAsk(r2.herdr.socket, "layout.apply", { workspace_id: shape.workspace, tab_label: shape.label, focus: false, root }).then(() => true, () => false);
-        if (ok) return;
-        const made = await this.herdrAsk(r2.herdr.socket, "workspace.create", { label: shape.workspaceName || null, cwd: s2.folder, focus: false });
-        if (!made.tab?.tab_id) throw new Error("herdr made no workspace");
-        await this.herdrAsk(r2.herdr.socket, "layout.apply", { tab_id: made.tab.tab_id, tab_label: shape.label, focus: false, root });
-        return;
+        const made = await this.herdrAsk(r2.herdr.socket, "layout.apply", { workspace_id: shape.workspace, tab_label: shape.label, focus: false, root }).catch(() => void 0);
+        if (made) return opened(made);
+        const ws = await this.herdrAsk(r2.herdr.socket, "workspace.create", { label: shape.workspaceName || null, cwd: s2.folder, focus: false });
+        if (!ws.tab?.tab_id) throw new Error("herdr made no workspace");
+        return opened(await this.herdrAsk(r2.herdr.socket, "layout.apply", { tab_id: ws.tab.tab_id, tab_label: shape.label, focus: false, root }));
       }
     }
     throw new Error("beside");
+  }
+  // The agent's own pane, which it starts again in.
+  async paneOf(r2) {
+    const e = this.env(r2);
+    if (r2.tmux) return { kind: "tmux", tmux: this.tmux(r2), server: ["-S", r2.tmux.socket], pane: r2.tmux.pane, env: e };
+    if (r2.rex) return { kind: "rex", rex: this.rex(r2), server: r2.rex.server, block: r2.rex.block, env: e };
+    if (r2.herdr) return { kind: "herdr", socket: r2.herdr.socket, pane: await this.herdrPaneId(r2).catch(() => r2.herdr.pane) };
+    return void 0;
   }
   /** A pane whose program is the agent outlives it, for its program to be replaced (tmux). */
   async keepPane(r2, shape) {
@@ -19497,14 +19796,17 @@ var Relocator = class {
     const r2 = { ...base };
     const e = this.env(r2);
     if (g2.kind === "rex") {
-      await rexNewTab(this.run.bind(this), this.rex(r2), e, g2.server, g2.target, { cwd: s2.folder, command: s2.command, env: s2.env, name });
-      return;
+      const rex = this.rex(r2);
+      const block = await rexNewTab(this.run.bind(this), rex, e, g2.server, g2.target, { cwd: s2.folder, command: s2.command, env: s2.env, name });
+      return { kind: "rex", rex, server: g2.server, block, env: e };
     }
     if (g2.kind === "tmux") {
-      await this.run(this.tmux(r2), ["-S", g2.server, "new-window", "-d", "-t", `${g2.target}:`, ...name ? ["-n", name.replaceAll("#", "##")] : [], "-c", s2.folder.replaceAll("#", "##"), ...vars2(s2.env), "--", ...s2.command], e);
-      return;
+      const tmux = this.tmux(r2);
+      const pane2 = (await this.run(tmux, ["-S", g2.server, "new-window", "-d", "-P", "-F", "#{pane_id}", "-t", `${g2.target}:`, ...name ? ["-n", name.replaceAll("#", "##")] : [], "-c", s2.folder.replaceAll("#", "##"), ...vars2(s2.env), "--", ...s2.command], e)).trim();
+      return pane2 ? { kind: "tmux", tmux, server: ["-S", g2.server], pane: pane2, env: e } : void 0;
     }
-    await this.herdrAsk(g2.server, "layout.apply", { workspace_id: g2.target, ...name ? { tab_label: name } : {}, focus: false, root: { type: "pane", cwd: s2.folder, command: s2.command, env: s2.env } });
+    const pane = herdrOpened(await this.herdrAsk(g2.server, "layout.apply", { workspace_id: g2.target, ...name ? { tab_label: name } : {}, focus: false, root: { type: "pane", cwd: s2.folder, command: s2.command, env: s2.env } }));
+    return pane ? { kind: "herdr", socket: g2.server, pane } : void 0;
   }
 };
 function vars2(env) {
@@ -19831,12 +20133,24 @@ var Carry = class {
         agentArgs: (a2) => (o2.agentArgs ?? agentArgs)(a2),
         env: (r2, id) => machine.startEnv(r2, id),
         beside: (r2, command, extra, folder2, name, id) => machine.launchAgent(r2, r2.rex ? "rex" : r2.herdr ? "herdr" : "tmux", command, extra, { cwd: folder2, name, launchId: id }),
+        opened: (id, asked, pane) => this.launches?.opened(id, asked, pane && paneOf(pane, runTool)),
         quit: (i2, s2) => this.quitSession(i2, s2),
+        log: o2.log
+      });
+    }
+    if (machine) {
+      this.launches = new PendingLaunches({
+        announced: (id) => this.announced(id),
+        changed: () => {
+          service.changed();
+          this.model.computerChanged();
+        },
         log: o2.log
       });
     }
     this.service = service = new ComputerService({
       moves: this.moves,
+      pending: this.launches,
       name: o2.computerName,
       hostname: hostname2(),
       pircdVersion: version,
@@ -19876,6 +20190,7 @@ var Carry = class {
   origins = /* @__PURE__ */ new Map();
   // Restarting and moving agents, with pircd launching.
   moves;
+  launches;
   // Answers a pi kept for repeats before the model carried its sessions
   // (local.proto, KeptReplies), by session, client and request ID.
   kept = /* @__PURE__ */ new Map();
@@ -19926,6 +20241,7 @@ var Carry = class {
   }
   /** Lets go of the relay: logging out ends every session; otherwise the relay keeps them 10 seconds. */
   stop(logout) {
+    this.launches?.close();
     if (this.stopped) return;
     this.stopped = true;
     this.reads.flush();
@@ -20141,6 +20457,10 @@ ${who}
   // An agent started by its manifest's recipe: a terminal agent through
   // the launcher, a headless one as pircd's own child.
   async launchAgent(l2) {
+    const opened = await this.launchOpening(l2);
+    if (opened !== "headless") this.launches?.opened(l2.launchId, { agent: l2.agent, folder: l2.path, name: l2.name }, opened && paneOf(opened, runTool), opened ? "" : "this launcher does not say which pane it opened, so its screen cannot be shown");
+  }
+  async launchOpening(l2) {
     const m2 = l2.manifest;
     if (!m2?.launchCommand.length) throw new Error(`${l2.agent} cannot be launched here`);
     const command = agentCommand(m2, l2, (this.o.agentArgs ?? agentArgs)(l2.agent));
@@ -20149,10 +20469,10 @@ ${who}
       const child = spawn(command[0], command.slice(1), { cwd: l2.path, env: { ...process.env, ...m2.launchEnv, [LAUNCH_ENV]: l2.launchId }, detached: true, stdio: "ignore" });
       child.on("error", (e) => this.o.log(`launch ${l2.launchId}: ${e.message}`));
       child.unref();
-      return;
+      return "headless";
     }
     if (!this.o.machine) throw new Error("this pircd does not launch");
-    await this.o.machine.launchAgent(this.reportBeside(l2.beside), l2.launcher, command, { ...m2.launchEnv }, { cwd: l2.path, name: launchName(l2.name), launchId: l2.launchId });
+    return this.o.machine.launchAgent(this.reportBeside(l2.beside), l2.launcher, command, { ...m2.launchEnv }, { cwd: l2.path, name: launchName(l2.name), launchId: l2.launchId });
   }
   // Runs an agent's catalogue to list its past sessions: false if no
   // adapter of it said how.
@@ -20596,7 +20916,9 @@ var Machine = class {
   alone(newest) {
     if (newest) return { command: newest.command, path: newest.path, shell: newest.shell, env: newest.env, tmuxTmpdir: newest.tmuxTmpdir, rexServer: newest.rexServer };
     const s2 = this.o.service();
-    return { command: [], path: s2?.path ?? process.env.PATH ?? "", shell: s2?.env.SHELL ?? "", env: s2?.env ?? {}, tmuxTmpdir: s2?.env.TMUX_TMPDIR, rexServer: s2?.env.REX_SERVER };
+    if (s2) return { command: [], path: s2.path, shell: s2.env.SHELL ?? "", env: s2.env, tmuxTmpdir: s2.env.TMUX_TMPDIR, rexServer: s2.env.REX_SERVER };
+    const own = envReport(process.env);
+    return { command: [], path: own.path, shell: own.shell, env: own.env, tmuxTmpdir: own.tmuxTmpdir, rexServer: own.rexServer };
   }
   // As alone(), with the command that runs pi now when no pi has said it:
   // the launcher's saved one, looked at again (launch.ts, runnable).
@@ -20709,8 +21031,9 @@ var Machine = class {
   async launchAgent(newest, launcher, command, env, req) {
     const base = newest ?? this.alone(void 0);
     const setting2 = launcher === "rex" || launcher === "tmux" || launcher === "herdr" ? { kind: launcher } : this.o.setting();
-    await this.o.launching.launch(setting2, { ...base, command, env: { ...base.env, ...env } }, req);
+    const opened = await this.o.launching.launch(setting2, { ...base, command, env: { ...base.env, ...env } }, req);
     this.o.log(`launched ${req.launchId}: ${command[0]} in ${req.cwd}`);
+    return opened;
   }
   /** What a new agent gets on top of its terminal's environment (Launching.env). */
   startEnv(r2, launchId) {
@@ -21246,7 +21569,7 @@ var EXIT_RESTART = 75;
 
 // extension/src/pircd-cli.ts
 var DAY_MS2 = 24 * 60 * 60 * 1e3;
-var VERSION = true ? "0.7.1-test.48" : "dev";
+var VERSION = true ? "0.7.1-test.49" : "dev";
 function main() {
   process.umask(63);
   const config = configPath();

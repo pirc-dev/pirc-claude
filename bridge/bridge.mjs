@@ -8195,7 +8195,7 @@ var SessionReplySchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session,
 var AcceptedSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 67);
 
 // protocol/gen/pirc/v2alpha1/computer_pb.ts
-var file_pirc_v2alpha1_computer = /* @__PURE__ */ fileDesc("ChxwaXJjL3YyYWxwaGExL2NvbXB1dGVyLnByb3RvEg1waXJjLnYyYWxwaGExIuwBCghDb21wdXRlchIMCgRuYW1lGAEgASgJEhAKCGhvc3RuYW1lGAIgASgJEg4KBm1vZGVscxgDIAMoDRIVCg1waXJjZF92ZXJzaW9uGAQgASgJEigKBmFnZW50cxgFIAMoCzIYLnBpcmMudjJhbHBoYTEuQWdlbnRJbmZvEioKCWxhdW5jaGVycxgGIAMoCzIXLnBpcmMudjJhbHBoYTEuTGF1bmNoZXISEAoIbGF1bmNoZXIYByABKAkSIgoFcGFydHMYCCADKAsyEy5waXJjLnYyYWxwaGExLlBhcnQSDQoFbW92ZXMYCSABKAgidgoJQWdlbnRJbmZvEiMKBWFnZW50GAEgASgLMhQucGlyYy52MmFscGhhMS5BZ2VudBIOCgZsYXVuY2gYAiABKAgSCwoDd2h5GAMgASgJEhUKDXBhc3Rfc2Vzc2lvbnMYBCABKAgSEAoIaGVhZGxlc3MYBSABKAgiJAoITGF1bmNoZXISCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCSJCCgRQYXJ0EgwKBG5hbWUYASABKAkSDwoHdmVyc2lvbhgCIAEoCRIOCgZzdGF0dXMYAyABKA0SCwoDd2h5GAQgASgJIvMCCg9Db21wdXRlclJlcXVlc3QSFwoPaWRlbXBvdGVuY3lfa2V5GAUgASgJEicKBmxhdW5jaBgBIAEoCzIVLnBpcmMudjJhbHBoYTEuTGF1bmNoSAASMgoMY2hlY2tfZm9sZGVyGAIgASgLMhoucGlyYy52MmFscGhhMS5DaGVja0ZvbGRlckgAEjgKDXBhc3Rfc2Vzc2lvbnMYAyABKAsyHy5waXJjLnYyYWxwaGExLkxpc3RQYXN0U2Vzc2lvbnNIABIrCgZyZXN1bWUYBCABKAsyGS5waXJjLnYyYWxwaGExLlJlc3VtZVBhc3RIABIpCgdyZXN0YXJ0GAYgASgLMhYucGlyYy52MmFscGhhMS5SZXN0YXJ0SAASIwoEbW92ZRgHIAEoCzITLnBpcmMudjJhbHBoYTEuTW92ZUgAEisKBmdyb3VwcxgIIAEoCzIZLnBpcmMudjJhbHBoYTEuTGlzdEdyb3Vwc0gAQgYKBGJvZHkiVwoGTGF1bmNoEg0KBWFnZW50GAEgASgJEg4KBmZvbGRlchgCIAEoCRIQCghsYXVuY2hlchgDIAEoCRIMCgRuYW1lGAQgASgJEg4KBmJlc2lkZRgFIAEoCSIdCgtDaGVja0ZvbGRlchIOCgZmb2xkZXIYASABKAkiTgoQTGlzdFBhc3RTZXNzaW9ucxINCgVhZ2VudBgBIAEoCRIOCgZmb2xkZXIYAiABKAkSCwoDbWF4GAMgASgNEg4KBmN1cnNvchgEIAEoCSJZCgxQYXN0U2Vzc2lvbnMSDQoFYWdlbnQYASABKAkSLAoIc2Vzc2lvbnMYAiADKAsyGi5waXJjLnYyYWxwaGExLlBhc3RTZXNzaW9uEgwKBG5leHQYAyABKAkinQEKC1Bhc3RTZXNzaW9uEgoKAmlkGAEgASgJEg0KBXRpdGxlGAIgASgJEg4KBmZvbGRlchgDIAEoCRIUCgxmaXJzdF9wcm9tcHQYBCABKAkSEgoKY3JlYXRlZF9hdBgFIAEoAxITCgttb2RpZmllZF9hdBgGIAEoAxIQCghtZXNzYWdlcxgHIAEoDRISCgpzZXNzaW9uX2lkGAggASgJIlkKClJlc3VtZVBhc3QSDQoFYWdlbnQYASABKAkSDAoEcGFzdBgCIAEoCRIQCghsYXVuY2hlchgDIAEoCRIMCgRuYW1lGAQgASgJEg4KBmJlc2lkZRgFIAEoCSIsCgdSZXN0YXJ0EhAKCGluc3RhbmNlGAEgASgJEg8KB3Nlc3Npb24YAiABKAkiOAoETW92ZRIQCghpbnN0YW5jZRgBIAEoCRIPCgdzZXNzaW9uGAIgASgJEg0KBWdyb3VwGAMgASgJIgwKCkxpc3RHcm91cHMiLgoGR3JvdXBzEiQKBmdyb3VwcxgBIAMoCzIULnBpcmMudjJhbHBoYTEuR3JvdXAiTwoFR3JvdXASCgoCaWQYASABKAkSDAoEa2luZBgCIAEoCRIMCgRuYW1lGAMgASgJEhMKBm51bWJlchgEIAEoDUgAiAEBQgkKB19udW1iZXIiowEKDUNvbXB1dGVyUmVwbHkSKwoIbGF1bmNoZWQYASABKAsyFy5waXJjLnYyYWxwaGExLkxhdW5jaGVkSAASNAoNcGFzdF9zZXNzaW9ucxgCIAEoCzIbLnBpcmMudjJhbHBoYTEuUGFzdFNlc3Npb25zSAASJwoGZ3JvdXBzGAMgASgLMhUucGlyYy52MmFscGhhMS5Hcm91cHNIAEIGCgRib2R5Ih0KCExhdW5jaGVkEhEKCWxhdW5jaF9pZBgBIAEoCUKuAQoRY29tLnBpcmMudjJhbHBoYTFCDUNvbXB1dGVyUHJvdG9QAVo1cGlyYy5kZXYvcmVsYXkvaW50ZXJuYWwvcGIvcGlyYy92MmFscGhhMTtwaXJjdjJhbHBoYTGiAgNQWFiqAg1QaXJjLlYyYWxwaGExygINUGlyY1xWMmFscGhhMeICGVBpcmNcVjJhbHBoYTFcR1BCTWV0YWRhdGHqAg5QaXJjOjpWMmFscGhhMWIGcHJvdG8z", [file_pirc_v2alpha1_session]);
+var file_pirc_v2alpha1_computer = /* @__PURE__ */ fileDesc("ChxwaXJjL3YyYWxwaGExL2NvbXB1dGVyLnByb3RvEg1waXJjLnYyYWxwaGExIpsCCghDb21wdXRlchIMCgRuYW1lGAEgASgJEhAKCGhvc3RuYW1lGAIgASgJEg4KBm1vZGVscxgDIAMoDRIVCg1waXJjZF92ZXJzaW9uGAQgASgJEigKBmFnZW50cxgFIAMoCzIYLnBpcmMudjJhbHBoYTEuQWdlbnRJbmZvEioKCWxhdW5jaGVycxgGIAMoCzIXLnBpcmMudjJhbHBoYTEuTGF1bmNoZXISEAoIbGF1bmNoZXIYByABKAkSIgoFcGFydHMYCCADKAsyEy5waXJjLnYyYWxwaGExLlBhcnQSDQoFbW92ZXMYCSABKAgSLQoHcGVuZGluZxgKIAMoCzIcLnBpcmMudjJhbHBoYTEuUGVuZGluZ0xhdW5jaCKhAQoNUGVuZGluZ0xhdW5jaBIRCglsYXVuY2hfaWQYASABKAkSDQoFYWdlbnQYAiABKAkSDgoGZm9sZGVyGAMgASgJEgwKBG5hbWUYBCABKAkSDQoFc3RhdGUYBSABKA0SDgoGc2NyZWVuGAYgASgJEhEKCW9wZW5lZF9hdBgHIAEoAxIRCglzY3JlZW5fYXQYCCABKAMSCwoDd2h5GAkgASgJInYKCUFnZW50SW5mbxIjCgVhZ2VudBgBIAEoCzIULnBpcmMudjJhbHBoYTEuQWdlbnQSDgoGbGF1bmNoGAIgASgIEgsKA3doeRgDIAEoCRIVCg1wYXN0X3Nlc3Npb25zGAQgASgIEhAKCGhlYWRsZXNzGAUgASgIIiQKCExhdW5jaGVyEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkiQgoEUGFydBIMCgRuYW1lGAEgASgJEg8KB3ZlcnNpb24YAiABKAkSDgoGc3RhdHVzGAMgASgNEgsKA3doeRgEIAEoCSLfAwoPQ29tcHV0ZXJSZXF1ZXN0EhcKD2lkZW1wb3RlbmN5X2tleRgFIAEoCRInCgZsYXVuY2gYASABKAsyFS5waXJjLnYyYWxwaGExLkxhdW5jaEgAEjIKDGNoZWNrX2ZvbGRlchgCIAEoCzIaLnBpcmMudjJhbHBoYTEuQ2hlY2tGb2xkZXJIABI4Cg1wYXN0X3Nlc3Npb25zGAMgASgLMh8ucGlyYy52MmFscGhhMS5MaXN0UGFzdFNlc3Npb25zSAASKwoGcmVzdW1lGAQgASgLMhkucGlyYy52MmFscGhhMS5SZXN1bWVQYXN0SAASKQoHcmVzdGFydBgGIAEoCzIWLnBpcmMudjJhbHBoYTEuUmVzdGFydEgAEiMKBG1vdmUYByABKAsyEy5waXJjLnYyYWxwaGExLk1vdmVIABIrCgZncm91cHMYCCABKAsyGS5waXJjLnYyYWxwaGExLkxpc3RHcm91cHNIABI0Cg1hbnN3ZXJfbGF1bmNoGAkgASgLMhsucGlyYy52MmFscGhhMS5BbnN3ZXJMYXVuY2hIABI0Cg1mb3JnZXRfbGF1bmNoGAogASgLMhsucGlyYy52MmFscGhhMS5Gb3JnZXRMYXVuY2hIAEIGCgRib2R5IlcKBkxhdW5jaBINCgVhZ2VudBgBIAEoCRIOCgZmb2xkZXIYAiABKAkSEAoIbGF1bmNoZXIYAyABKAkSDAoEbmFtZRgEIAEoCRIOCgZiZXNpZGUYBSABKAkiHQoLQ2hlY2tGb2xkZXISDgoGZm9sZGVyGAEgASgJIk4KEExpc3RQYXN0U2Vzc2lvbnMSDQoFYWdlbnQYASABKAkSDgoGZm9sZGVyGAIgASgJEgsKA21heBgDIAEoDRIOCgZjdXJzb3IYBCABKAkiWQoMUGFzdFNlc3Npb25zEg0KBWFnZW50GAEgASgJEiwKCHNlc3Npb25zGAIgAygLMhoucGlyYy52MmFscGhhMS5QYXN0U2Vzc2lvbhIMCgRuZXh0GAMgASgJIp0BCgtQYXN0U2Vzc2lvbhIKCgJpZBgBIAEoCRINCgV0aXRsZRgCIAEoCRIOCgZmb2xkZXIYAyABKAkSFAoMZmlyc3RfcHJvbXB0GAQgASgJEhIKCmNyZWF0ZWRfYXQYBSABKAMSEwoLbW9kaWZpZWRfYXQYBiABKAMSEAoIbWVzc2FnZXMYByABKA0SEgoKc2Vzc2lvbl9pZBgIIAEoCSJZCgpSZXN1bWVQYXN0Eg0KBWFnZW50GAEgASgJEgwKBHBhc3QYAiABKAkSEAoIbGF1bmNoZXIYAyABKAkSDAoEbmFtZRgEIAEoCRIOCgZiZXNpZGUYBSABKAkiLAoHUmVzdGFydBIQCghpbnN0YW5jZRgBIAEoCRIPCgdzZXNzaW9uGAIgASgJIjgKBE1vdmUSEAoIaW5zdGFuY2UYASABKAkSDwoHc2Vzc2lvbhgCIAEoCRINCgVncm91cBgDIAEoCSIMCgpMaXN0R3JvdXBzIi4KBkdyb3VwcxIkCgZncm91cHMYASADKAsyFC5waXJjLnYyYWxwaGExLkdyb3VwIk8KBUdyb3VwEgoKAmlkGAEgASgJEgwKBGtpbmQYAiABKAkSDAoEbmFtZRgDIAEoCRITCgZudW1iZXIYBCABKA1IAIgBAUIJCgdfbnVtYmVyIksKDEFuc3dlckxhdW5jaBIRCglsYXVuY2hfaWQYASABKAkSCwoDa2V5GAIgASgNEgwKBHRleHQYAyABKAkSDQoFZW50ZXIYBCABKAgiIQoMRm9yZ2V0TGF1bmNoEhEKCWxhdW5jaF9pZBgBIAEoCSKjAQoNQ29tcHV0ZXJSZXBseRIrCghsYXVuY2hlZBgBIAEoCzIXLnBpcmMudjJhbHBoYTEuTGF1bmNoZWRIABI0Cg1wYXN0X3Nlc3Npb25zGAIgASgLMhsucGlyYy52MmFscGhhMS5QYXN0U2Vzc2lvbnNIABInCgZncm91cHMYAyABKAsyFS5waXJjLnYyYWxwaGExLkdyb3Vwc0gAQgYKBGJvZHkiHQoITGF1bmNoZWQSEQoJbGF1bmNoX2lkGAEgASgJQq4BChFjb20ucGlyYy52MmFscGhhMUINQ29tcHV0ZXJQcm90b1ABWjVwaXJjLmRldi9yZWxheS9pbnRlcm5hbC9wYi9waXJjL3YyYWxwaGExO3BpcmN2MmFscGhhMaICA1BYWKoCDVBpcmMuVjJhbHBoYTHKAg1QaXJjXFYyYWxwaGEx4gIZUGlyY1xWMmFscGhhMVxHUEJNZXRhZGF0YeoCDlBpcmM6OlYyYWxwaGExYgZwcm90bzM", [file_pirc_v2alpha1_session]);
 
 // protocol/gen/pirc/local/v1alpha1/local_pb.ts
 var file_pirc_local_v1alpha1_local = /* @__PURE__ */ fileDesc("Ch9waXJjL2xvY2FsL3YxYWxwaGExL2xvY2FsLnByb3RvEhNwaXJjLmxvY2FsLnYxYWxwaGExIpwHCgdQaUZyYW1lEi0KBWhlbGxvGAEgASgLMhwucGlyYy5sb2NhbC52MWFscGhhMS5QaUhlbGxvSAASKQoEcGluZxgCIAEoCzIZLnBpcmMubG9jYWwudjFhbHBoYTEuUGluZ0gAEikKBHBvbmcYAyABKAsyGS5waXJjLmxvY2FsLnYxYWxwaGExLlBvbmdIABI0CgZzdGF0dXMYBCABKAsyIi5waXJjLmxvY2FsLnYxYWxwaGExLlN0YXR1c1JlcXVlc3RIABIxCghhbm5vdW5jZRgFIAEoCzIdLnBpcmMubG9jYWwudjFhbHBoYTEuQW5ub3VuY2VIABI4CgxzZXNzaW9uX2dvbmUYBiABKAsyIC5waXJjLmxvY2FsLnYxYWxwaGExLlNlc3Npb25Hb25lSAASMwoJYnJvYWRjYXN0GAcgASgLMh4ucGlyYy5sb2NhbC52MWFscGhhMS5Ccm9hZGNhc3RIABIrCgVyZXBseRgIIAEoCzIaLnBpcmMubG9jYWwudjFhbHBoYTEuUmVwbHlIABI+Cg9hY2NvdW50X2NoYW5nZWQYCSABKAsyIy5waXJjLmxvY2FsLnYxYWxwaGExLkFjY291bnRDaGFuZ2VkSAASMwoGcmVwb3J0GAogASgLMiEucGlyYy5sb2NhbC52MWFscGhhMS5MYXVuY2hSZXBvcnRIABIxCghtYW5pZmVzdBgLIAEoCzIdLnBpcmMubG9jYWwudjFhbHBoYTEuTWFuaWZlc3RIABIxCghzbmFwc2hvdBgMIAEoCzIdLnBpcmMubG9jYWwudjFhbHBoYTEuU25hcHNob3RIABItCgZldmVudHMYDSABKAsyGy5waXJjLmxvY2FsLnYxYWxwaGExLkV2ZW50c0gAEjoKDWNvbW1hbmRfcmVwbHkYDiABKAsyIS5waXJjLmxvY2FsLnYxYWxwaGExLkNvbW1hbmRSZXBseUgAEjgKDGhpc3RvcnlfcGFnZRgPIAEoCzIgLnBpcmMubG9jYWwudjFhbHBoYTEuSGlzdG9yeVBhZ2VIABJFChNwYXN0X3Nlc3Npb25zX3JlcGx5GBAgASgLMiYucGlyYy5sb2NhbC52MWFscGhhMS5QYXN0U2Vzc2lvbnNSZXBseUgAEjgKDGtlcHRfcmVwbGllcxgRIAEoCzIgLnBpcmMubG9jYWwudjFhbHBoYTEuS2VwdFJlcGxpZXNIAEIGCgRraW5kIj4KC0tlcHRSZXBsaWVzEi8KB3JlcGxpZXMYASADKAsyHi5waXJjLmxvY2FsLnYxYWxwaGExLktlcHRSZXBseSJYCglLZXB0UmVwbHkSEgoKc2Vzc2lvbl9pZBgBIAEoCRISCgpjbGllbnRfa2V5GAIgASgMEhIKCnJlcXVlc3RfaWQYAyABKAkSDwoHbWVzc2FnZRgEIAEoDCLABQoKUGlyY2RGcmFtZRI0Cgd3ZWxjb21lGAEgASgLMiEucGlyYy5sb2NhbC52MWFscGhhMS5QaXJjZFdlbGNvbWVIABIvCgdyZWZ1c2VkGAIgASgLMhwucGlyYy5sb2NhbC52MWFscGhhMS5SZWZ1c2VkSAASKQoEcGluZxgDIAEoCzIZLnBpcmMubG9jYWwudjFhbHBoYTEuUGluZ0gAEikKBHBvbmcYBCABKAsyGS5waXJjLmxvY2FsLnYxYWxwaGExLlBvbmdIABIpCgRzdG9wGAUgASgLMhkucGlyYy5sb2NhbC52MWFscGhhMS5TdG9wSAASMgoGc3RhdHVzGAYgASgLMiAucGlyYy5sb2NhbC52MWFscGhhMS5QaXJjZFN0YXR1c0gAEjAKBXJlbGF5GAcgASgLMh8ucGlyYy5sb2NhbC52MWFscGhhMS5SZWxheVN0YXRlSAASLwoHcmVxdWVzdBgIIAEoCzIcLnBpcmMubG9jYWwudjFhbHBoYTEuUmVxdWVzdEgAEi0KBnB1c2hlZBgJIAEoCzIbLnBpcmMubG9jYWwudjFhbHBoYTEuUHVzaGVkSAASLwoHY29tbWFuZBgKIAEoCzIcLnBpcmMubG9jYWwudjFhbHBoYTEuQ29tbWFuZEgAEkAKEHNuYXBzaG90X3JlcXVlc3QYCyABKAsyJC5waXJjLmxvY2FsLnYxYWxwaGExLlNuYXBzaG90UmVxdWVzdEgAEj4KD2hpc3RvcnlfcmVxdWVzdBgMIAEoCzIjLnBpcmMubG9jYWwudjFhbHBoYTEuSGlzdG9yeVJlcXVlc3RIABJJChVwYXN0X3Nlc3Npb25zX3JlcXVlc3QYDSABKAsyKC5waXJjLmxvY2FsLnYxYWxwaGExLlBhc3RTZXNzaW9uc1JlcXVlc3RIAEIGCgRraW5kInAKB1BpSGVsbG8SEwoLbWluX3ZlcnNpb24YASABKA0SEwoLbWF4X3ZlcnNpb24YAiABKA0SEwoLaW5zdGFuY2VfaWQYAyABKAkSGQoRZXh0ZW5zaW9uX3ZlcnNpb24YBCABKAkSCwoDcGlkGAUgASgNIpABCgxQaXJjZFdlbGNvbWUSDwoHdmVyc2lvbhgBIAEoDRISCgphY2NvdW50X2lkGAIgASgMEhMKC3NpZ25pbmdfa2V5GAMgASgMEhUKDXBpcmNkX3ZlcnNpb24YBCABKAkSEwoLaW5zdGFuY2VfaWQYBSABKAkSCwoDcGlkGAYgASgNEg0KBW1pbm9yGAcgASgNIkMKB1JlZnVzZWQSEwoLbWluX3ZlcnNpb24YASABKA0SEwoLbWF4X3ZlcnNpb24YAiABKA0SDgoGcmVhc29uGAMgASgJIhIKBFBpbmcSCgoCaWQYASABKAQiEgoEUG9uZxIKCgJpZBgBIAEoBCJHCgRTdG9wEi8KBnJlYXNvbhgBIAEoDjIfLnBpcmMubG9jYWwudjFhbHBoYTEuU3RvcFJlYXNvbhIOCgZkZXRhaWwYAiABKAkiDwoNU3RhdHVzUmVxdWVzdCJeCgtQaXJjZFN0YXR1cxIPCgd2ZXJzaW9uGAEgASgJEhIKCnN0YXJ0ZWRfbXMYAiABKAQSCwoDcGlzGAMgASgNEhAKCGNoYW5uZWxzGAQgASgNEgsKA3BpZBgFIAEoDSJECghBbm5vdW5jZRISCgpzZXNzaW9uX2lkGAEgASgJEhQKDGFubm91bmNlbWVudBgCIAEoDBIOCgZwdXNoZWQYAyABKAQiIQoLU2Vzc2lvbkdvbmUSEgoKc2Vzc2lvbl9pZBgBIAEoCSIwCglCcm9hZGNhc3QSEgoKc2Vzc2lvbl9pZBgBIAEoCRIPCgdtZXNzYWdlGAIgASgMIk4KB1JlcXVlc3QSCgoCaWQYASABKAQSEgoKc2Vzc2lvbl9pZBgCIAEoCRISCgpjbGllbnRfa2V5GAMgASgMEg8KB21lc3NhZ2UYBCABKAwiJAoFUmVwbHkSCgoCaWQYASABKAQSDwoHbWVzc2FnZRgCIAEoDCIQCg5BY2NvdW50Q2hhbmdlZCJ/CgpSZWxheVN0YXRlEiwKBG1vZGUYASABKA4yHi5waXJjLmxvY2FsLnYxYWxwaGExLlJlbGF5TW9kZRINCgVzdGF0ZRgCIAEoCRIOCgZyZWFzb24YAyABKAkSDgoGb3JpZ2luGAQgASgJEhQKDGxpc3RfY291bnRlchgFIAEoBCIsCgZQdXNoZWQSEgoKc2Vzc2lvbl9pZBgBIAEoCRIOCgZudW1iZXIYAiABKAQi5AIKDExhdW5jaFJlcG9ydBIrCgR0bXV4GAEgASgLMh0ucGlyYy5sb2NhbC52MWFscGhhMS5UbXV4UGFuZRItCgVoZXJkchgCIAEoCzIeLnBpcmMubG9jYWwudjFhbHBoYTEuSGVyZHJQYW5lEikKA3JleBgIIAEoCzIcLnBpcmMubG9jYWwudjFhbHBoYTEuUmV4UGFuZRIPCgdjb21tYW5kGAMgAygJEgwKBHBhdGgYBCABKAkSDQoFc2hlbGwYBSABKAkSNwoDZW52GAYgAygLMioucGlyYy5sb2NhbC52MWFscGhhMS5MYXVuY2hSZXBvcnQuRW52RW50cnkSEwoLdG11eF90bXBkaXIYByABKAkSEgoKcmV4X3NlcnZlchgJIAEoCRIRCglhZ2VudF9waWQYCiABKA0aKgoIRW52RW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASJJCghUbXV4UGFuZRIOCgZzb2NrZXQYASABKAkSDAoEcGFuZRgCIAEoCRIPCgdzZXNzaW9uGAMgASgJEg4KBndpbmRvdxgEIAEoCSJdCgdSZXhQYW5lEg4KBnNlcnZlchgBIAEoCRINCgVibG9jaxgCIAEoCRISCgpzZXNzaW9uX2lkGAMgASgJEg8KB3Nlc3Npb24YBCABKAkSDgoGd2luZG93GAUgASgJIjwKCUhlcmRyUGFuZRIOCgZzb2NrZXQYASABKAkSDAoEcGFuZRgCIAEoCRIRCgl3b3Jrc3BhY2UYAyABKAkinwIKCE1hbmlmZXN0EiMKBWFnZW50GAEgASgLMhQucGlyYy52MmFscGhhMS5BZ2VudBIWCg5sYXVuY2hfY29tbWFuZBgCIAMoCRJACgpsYXVuY2hfZW52GAMgAygLMiwucGlyYy5sb2NhbC52MWFscGhhMS5NYW5pZmVzdC5MYXVuY2hFbnZFbnRyeRIRCgluYW1lX2FyZ3MYBCADKAkSEwoLcmVzdW1lX2FyZ3MYBSADKAkSGQoRY2F0YWxvZ3VlX2NvbW1hbmQYBiADKAkSDQoFbWlub3IYCCABKA0SEAoIaGVhZGxlc3MYByABKAgaMAoOTGF1bmNoRW52RW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKCAQoIU25hcHNob3QSEgoKc2Vzc2lvbl9pZBgBIAEoCRIqCgVzdGF0ZRgCIAEoCzIbLnBpcmMudjJhbHBoYTEuU2Vzc2lvblN0YXRlEg4KBnB1c2hlZBgDIAEoBBISCgpyZXF1ZXN0X2lkGAUgASgEEgwKBG1vcmUYBiABKAhKBAgEEAUiSQoGRXZlbnRzEhIKCnNlc3Npb25faWQYASABKAkSKwoGZXZlbnRzGAIgAygLMhsucGlyYy52MmFscGhhMS5TZXNzaW9uRXZlbnQifQoHQ29tbWFuZBIKCgJpZBgBIAEoBBISCgpzZXNzaW9uX2lkGAIgASgJEhIKCmNsaWVudF9rZXkYAyABKAwSDgoGY2xpZW50GAQgASgJEi4KB2NvbW1hbmQYBSABKAsyHS5waXJjLnYyYWxwaGExLlNlc3Npb25Db21tYW5kIkYKDENvbW1hbmRSZXBseRIKCgJpZBgBIAEoBBIqCgVyZXBseRgCIAEoCzIbLnBpcmMudjJhbHBoYTEuU2Vzc2lvblJlcGx5IjEKD1NuYXBzaG90UmVxdWVzdBIKCgJpZBgBIAEoBBISCgpzZXNzaW9uX2lkGAIgASgJImUKDkhpc3RvcnlSZXF1ZXN0EgoKAmlkGAEgASgEEhIKCnNlc3Npb25faWQYAiABKAkSDAoEdXB0bxgIIAEoCRINCgVsaW1pdBgEIAEoDUoECAMQBEoECAUQBkoECAYQB0oECAcQCCJOCgtIaXN0b3J5UGFnZRIKCgJpZBgBIAEoBBIhCgRwYWdlGAYgASgLMhMucGlyYy52MmFscGhhMS5QYWdlSgQIAhADSgQIAxAESgQIBRAGIlAKE1Bhc3RTZXNzaW9uc1JlcXVlc3QSCgoCaWQYASABKAQSLQoEbGlzdBgCIAEoCzIfLnBpcmMudjJhbHBoYTEuTGlzdFBhc3RTZXNzaW9ucyKIAQoRUGFzdFNlc3Npb25zUmVwbHkSCgoCaWQYASABKAQSLwoIc2Vzc2lvbnMYAiABKAsyGy5waXJjLnYyYWxwaGExLlBhc3RTZXNzaW9uc0gAEiwKCHJlamVjdGVkGAMgASgLMhgucGlyYy52MmFscGhhMS5SZWplY3Rpb25IAEIICgZyZXN1bHQqcgoKU3RvcFJlYXNvbhIbChdTVE9QX1JFQVNPTl9VTlNQRUNJRklFRBAAEhkKFVNUT1BfUkVBU09OX1JFQ09OTkVDVBABEhQKEFNUT1BfUkVBU09OX1NUT1AQAhIWChJTVE9QX1JFQVNPTl9ESVJFQ1QQAypWCglSZWxheU1vZGUSGgoWUkVMQVlfTU9ERV9VTlNQRUNJRklFRBAAEhYKElJFTEFZX01PREVfQ0FSUklFRBABEhUKEVJFTEFZX01PREVfRElSRUNUEAJC0QEKF2NvbS5waXJjLmxvY2FsLnYxYWxwaGExQgpMb2NhbFByb3RvUAFaPHBpcmMuZGV2L3JlbGF5L2ludGVybmFsL3BiL3BpcmMvbG9jYWwvdjFhbHBoYTE7bG9jYWx2MWFscGhhMaICA1BMWKoCE1BpcmMuTG9jYWwuVjFhbHBoYTHKAhNQaXJjXExvY2FsXFYxYWxwaGEx4gIfUGlyY1xMb2NhbFxWMWFscGhhMVxHUEJNZXRhZGF0YeoCFVBpcmM6OkxvY2FsOjpWMWFscGhhMWIGcHJvdG8z", [file_pirc_v2alpha1_computer, file_pirc_v2alpha1_session]);
@@ -20633,7 +20633,8 @@ var Launching = class {
   }
   /**
    * Opens a new pi, one launch at a time; resolves once it has opened, or
-   * rejects with why not, in words for the person.
+   * rejects with why not, in words for the person. The pane it opened,
+   * where it knows it.
    */
   launch(s3, r2, req) {
     const next = this.queue.then(() => this.launchNow(s3, r2, req));
@@ -20652,7 +20653,8 @@ var Launching = class {
       case "none":
         throw new Error(m2.why);
       case "command":
-        return this.command(s3, r2, { cwd: folder2.path, name: req.name, env });
+        await this.command(s3, r2, { cwd: folder2.path, name: req.name, env });
+        return void 0;
       case "rex-beside":
         return this.rexBeside(m2.rex, folder2.path, r2.command, env, req.name, r2);
       case "rex-background":
@@ -20684,6 +20686,7 @@ var Launching = class {
     if (!rex) throw new Error("Rex's command is not on the PATH of the pi in Rex");
     const block = await rexNewTab(run2, rex, e, at3.server, at3.block, { cwd, command: command2, env, name });
     await rexStarted(run2, rex, e, at3.server, block, () => (this.o.wait ?? sleep)(STARTED_MS));
+    return { kind: "rex", rex, server: at3.server, block, env: e };
   }
   // A tab in the background session "pirc" on the Rex server that
   // answers, made if missing.
@@ -20696,6 +20699,7 @@ var Launching = class {
       this.o.log?.(`new agents open in Rex session ${REX_BACKGROUND}: Rex shows it among its sessions`);
     }
     await rexStarted(run2, rex, e, server, block, () => (this.o.wait ?? sleep)(STARTED_MS));
+    return { kind: "rex", rex, server, block, env: e };
   }
   // A new window after the pi's, in its tmux session and server.
   async tmux(server, pane, cwd, command2, env, name, r2) {
@@ -20706,6 +20710,7 @@ var Launching = class {
     if (!window2) throw new Error("tmux did not say which window pi is in");
     const opened = (await run2(tmux, [...server, "new-window", "-d", "-a", "-P", "-F", "#{pane_id}", "-t", window2, ...named(name), ...folder(cwd), ...vars(env), "--", ...command2], e)).trim();
     await this.started(tmux, server, opened, e);
+    return opened ? { kind: "tmux", tmux, server, pane: opened, env: e } : void 0;
   }
   // A window in the background session "pirc" on the person's default
   // tmux server, made if missing.
@@ -20725,6 +20730,7 @@ var Launching = class {
       this.o.log?.(`new agents open in tmux session ${BACKGROUND_SESSION}: tmux attach -t ${BACKGROUND_SESSION} shows them`);
     }
     await this.started(tmux, [], opened, e);
+    return opened ? { kind: "tmux", tmux, server: [], pane: opened, env: e } : void 0;
   }
   // A pi that does not start closes its window, or leaves it dead.
   async started(tmux, server, pane, e) {
@@ -20751,7 +20757,9 @@ var Launching = class {
       const { pane } = await h2.ask("pane.current", { caller_pane_id: at3.pane });
       const workspace = pane?.workspace_id || at3.workspace;
       if (!workspace) throw new Error("herdr did not say which workspace pi is in");
-      await h2.ask("layout.apply", { workspace_id: workspace, ...name ? { tab_label: name } : {}, focus: false, root: { type: "pane", cwd, command: command2, env } });
+      const made = await h2.ask("layout.apply", { workspace_id: workspace, ...name ? { tab_label: name } : {}, focus: false, root: { type: "pane", cwd, command: command2, env } });
+      const opened = herdrOpened(made);
+      return opened ? { kind: "herdr", socket: at3.socket, pane: opened } : void 0;
     } finally {
       clearTimeout(timer);
       h2.close();
@@ -20808,6 +20816,10 @@ var Launching = class {
     });
   }
 };
+function herdrOpened(result) {
+  const root = result.layout?.root;
+  return root?.type === "pane" && root.pane_id ? root.pane_id : void 0;
+}
 function signalGroup(child, sig) {
   try {
     if (child.pid) process.kill(-child.pid, sig);
@@ -22443,7 +22455,7 @@ var Host = class _Host {
       // Where it runs asked again, as Rex's block may have moved.
       launch: async ({ cwd, command: command2, env, name }) => {
         const now = this.rex ? await ownReport(process.env, command2, () => tmuxAt(process.env), () => herdrAt(process.env), () => rexHere(process.env, run)) : report;
-        return this.launching.launch(setting, { ...now, command: command2, env }, { cwd, name, launchId: env[LAUNCH_ENV] ?? "" });
+        await this.launching.launch(setting, { ...now, command: command2, env }, { cwd, name, launchId: env[LAUNCH_ENV] ?? "" });
       }
     };
   }
@@ -24847,7 +24859,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.7.1-test.48" : "dev";
+var VERSION = true ? "0.7.1-test.49" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
