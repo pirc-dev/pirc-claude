@@ -20518,8 +20518,9 @@ function parseLaunch(v2) {
   return { problem: 'host.json "launch" must be "auto", "rex", "tmux", "herdr", a command, or {"command": [...]}' };
 }
 var runTool = (cmd, args, env) => new Promise(
-  (resolve4, reject) => execFile4(cmd, args, { env, timeout: TMUX_MS, encoding: "utf8" }, (err, out2, stderr) => err ? reject(new Error((stderr || err.message).trim().split("\n")[0])) : resolve4(out2))
+  (resolve4, reject) => execFile4(cmd, args, { env, timeout: TMUX_MS, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 }, (err, out2, stderr) => err ? reject(new Error((stderr || err.message).trim().split("\n")[0])) : resolve4(out2))
 );
+var NOT_PASSED = /* @__PURE__ */ new Set(["PIRC_TOKEN", LAUNCH_ENV, "PI_CODING_AGENT", "PIRC_PIRCD_SERVICE"]);
 var Launching = class {
   constructor(o2 = {}) {
     this.o = o2;
@@ -20626,7 +20627,8 @@ var Launching = class {
     out2.HOME = this.home;
     const lang = this.o.lang ?? process.env.LANG;
     if (lang) out2.LANG = lang;
-    for (const [k2, v2] of Object.entries(r2.env)) if (/^(PI|PIRC)_/.test(k2) && k2 !== "PIRC_TOKEN" && k2 !== LAUNCH_ENV && k2 !== "PI_CODING_AGENT") out2[k2] = v2;
+    for (const [k2, v2] of Object.entries(r2.env)) if (/^(PI|PIRC)_/.test(k2) && !NOT_PASSED.has(k2)) out2[k2] = v2;
+    out2.PIRC_CONFIG = this.o.config ?? configPath();
     if (r2.rexServer) out2.REX_SERVER = r2.rexServer;
     out2[LAUNCH_ENV] = launchId;
     return out2;
@@ -20708,9 +20710,9 @@ var Launching = class {
     const tmux = this.find("tmux", e.PATH) ?? "tmux";
     const window2 = (await run2(tmux, [...server, "display-message", "-p", "-t", pane, "#{window_id}"], e)).trim();
     if (!window2) throw new Error("tmux did not say which window pi is in");
-    const opened = (await run2(tmux, [...server, "new-window", "-d", "-a", "-P", "-F", "#{pane_id}", "-t", window2, ...named(name), ...folder(cwd), ...vars(env), "--", ...command2], e)).trim();
-    await this.started(tmux, server, opened, e);
-    return opened ? { kind: "tmux", tmux, server, pane: opened, env: e } : void 0;
+    const opened = tmuxOpened(await run2(tmux, [...server, "new-window", "-d", "-a", "-P", "-F", TMUX_OPENED, "-t", window2, ...named(name), ...folder(cwd), ...vars(env), "--", ...command2], e));
+    await this.started(tmux, server, opened.pane, e);
+    return opened.pane ? { kind: "tmux", tmux, server, ...opened, env: e } : void 0;
   }
   // A window in the background session "pirc" on the person's default
   // tmux server, made if missing.
@@ -20724,13 +20726,15 @@ var Launching = class {
     } catch {
       exists = false;
     }
-    const opened = exists ? (await run2(tmux, ["new-window", "-d", "-P", "-F", "#{pane_id}", "-t", `${target}:`, ...named(name), ...folder(cwd), ...vars(env), "--", ...command2], e)).trim() : (await run2(tmux, ["new-session", "-d", "-P", "-F", "#{pane_id}", "-s", BACKGROUND_SESSION, ...named(name), ...folder(cwd), ...vars(env), "--", ...command2], e)).trim();
+    const opened = tmuxOpened(
+      exists ? await run2(tmux, ["new-window", "-d", "-P", "-F", TMUX_OPENED, "-t", `${target}:`, ...named(name), ...folder(cwd), ...vars(env), "--", ...command2], e) : await run2(tmux, ["new-session", "-d", "-P", "-F", TMUX_OPENED, "-s", BACKGROUND_SESSION, ...named(name), ...folder(cwd), ...vars(env), "--", ...command2], e)
+    );
     if (!this.toldBackground) {
       this.toldBackground = true;
       this.o.log?.(`new agents open in tmux session ${BACKGROUND_SESSION}: tmux attach -t ${BACKGROUND_SESSION} shows them`);
     }
-    await this.started(tmux, [], opened, e);
-    return opened ? { kind: "tmux", tmux, server: [], pane: opened, env: e } : void 0;
+    await this.started(tmux, [], opened.pane, e);
+    return opened.pane ? { kind: "tmux", tmux, server: [], ...opened, env: e } : void 0;
   }
   // A pi that does not start closes its window, or leaves it dead.
   async started(tmux, server, pane, e) {
@@ -20816,6 +20820,11 @@ var Launching = class {
     });
   }
 };
+var TMUX_OPENED = "#{pane_id} #{pane_pid} #{pid}";
+function tmuxOpened(out2) {
+  const [pane = "", ...who] = out2.trim().split(" ");
+  return who.length === 2 ? { pane, who: who.join(" ") } : { pane };
+}
 function herdrOpened(result) {
   const root = result.layout?.root;
   return root?.type === "pane" && root.pane_id ? root.pane_id : void 0;
@@ -24859,7 +24868,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.7.1-test.49" : "dev";
+var VERSION = true ? "0.7.1-test.50" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },

@@ -1,4 +1,4 @@
-// PiRC extension-pircd 0.7.1-test.49. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
+// PiRC extension-pircd 0.7.1-test.50. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
 import { createRequire as __pircCreateRequire } from "node:module";
 const require = __pircCreateRequire(import.meta.url);
 var __create = Object.create;
@@ -8791,24 +8791,24 @@ function localMessageMapper(field) {
 function usesJsonRepresentation(field) {
   return field.message.typeName == "google.protobuf.Struct" && field.parent.typeName != "google.protobuf.Value";
 }
-function wktStructToReflect(json2) {
+function wktStructToReflect(json3) {
   const struct = {
     $typeName: "google.protobuf.Struct",
     fields: {}
   };
-  if (isObject(json2)) {
-    for (const k2 of Object.keys(json2)) {
-      setOwn(struct.fields, k2, wktValueToReflect(json2[k2]));
+  if (isObject(json3)) {
+    for (const k2 of Object.keys(json3)) {
+      setOwn(struct.fields, k2, wktValueToReflect(json3[k2]));
     }
   }
   return struct;
 }
 function wktStructToLocal(val) {
-  const json2 = {};
+  const json3 = {};
   for (const k2 of Object.keys(val.fields)) {
-    setOwn(json2, k2, wktValueToLocal(val.fields[k2]));
+    setOwn(json3, k2, wktValueToLocal(val.fields[k2]));
   }
-  return json2;
+  return json3;
 }
 function wktValueToLocal(val) {
   switch (val.kind.case) {
@@ -8823,31 +8823,31 @@ function wktValueToLocal(val) {
       return val.kind.value;
   }
 }
-function wktValueToReflect(json2) {
+function wktValueToReflect(json3) {
   const value = {
     $typeName: "google.protobuf.Value",
     kind: { case: void 0 }
   };
-  switch (typeof json2) {
+  switch (typeof json3) {
     case "number":
-      value.kind = { case: "numberValue", value: json2 };
+      value.kind = { case: "numberValue", value: json3 };
       break;
     case "string":
-      value.kind = { case: "stringValue", value: json2 };
+      value.kind = { case: "stringValue", value: json3 };
       break;
     case "boolean":
-      value.kind = { case: "boolValue", value: json2 };
+      value.kind = { case: "boolValue", value: json3 };
       break;
     case "object":
-      if (json2 === null) {
+      if (json3 === null) {
         value.kind = { case: "nullValue", value: NULL_VALUE };
-      } else if (Array.isArray(json2)) {
+      } else if (Array.isArray(json3)) {
         const listValue = {
           $typeName: "google.protobuf.ListValue",
           values: []
         };
-        if (Array.isArray(json2)) {
-          for (const e of json2) {
+        if (Array.isArray(json3)) {
+          for (const e of json3) {
             listValue.values.push(wktValueToReflect(e));
           }
         }
@@ -8858,7 +8858,7 @@ function wktValueToReflect(json2) {
       } else {
         value.kind = {
           case: "structValue",
-          value: wktStructToReflect(json2)
+          value: wktStructToReflect(json3)
         };
       }
       break;
@@ -11760,14 +11760,14 @@ function compileMessage3(desc) {
     if (message.$typeName !== typeName && foreignField !== void 0) {
       throw new FieldError(foreignField, `cannot use ${foreignField} with message ${message.$typeName}`, "ForeignFieldError");
     }
-    const json2 = {};
+    const json3 = {};
     for (let i2 = 0; i2 < fieldWriters.length; i2++) {
-      fieldWriters[i2](opts, message, json2);
+      fieldWriters[i2](opts, message, json3);
     }
     if (opts.registry) {
-      writeExtensions(json2, opts, opts.registry, message, desc);
+      writeExtensions(json3, opts, opts.registry, message, desc);
     }
-    return json2;
+    return json3;
   };
   compiledWriters2.set(desc, compiledWriter3);
   for (const field of sortedFields) {
@@ -11777,11 +11777,11 @@ function compileMessage3(desc) {
   return compiledWriter3;
 }
 function writeOwnKeys(writeField2) {
-  return (opts, message, json2) => {
+  return (opts, message, json3) => {
     const tmp = /* @__PURE__ */ Object.create(null);
     writeField2(opts, message, tmp);
     for (const key2 of Object.keys(tmp)) {
-      setOwn(json2, key2, tmp[key2]);
+      setOwn(json3, key2, tmp[key2]);
     }
   };
 }
@@ -11830,10 +11830,10 @@ function compileField2(field) {
       const protoName = field.name;
       const jsonKey = field.jsonName;
       const localName = field.localName;
-      return (opts, message, json2) => {
+      return (opts, message, json3) => {
         const value = writeValue(opts, message[localName]);
         if (value !== void 0) {
-          json2[opts.useProtoFieldName ? protoName : jsonKey] = value;
+          json3[opts.useProtoFieldName ? protoName : jsonKey] = value;
         }
       };
     }
@@ -11846,19 +11846,19 @@ function compileSingularField2(field) {
   const localName = field.localName;
   if (field.oneof) {
     const oneofLocalName = field.oneof.localName;
-    return (opts, message, json2) => {
+    return (opts, message, json3) => {
       const oneof = message[oneofLocalName];
       if (oneof.case === localName) {
-        json2[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, oneof.value);
+        json3[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, oneof.value);
       }
     };
   }
   if (field.presence != IMPLICIT5) {
     const requiredError = field.presence == LEGACY_REQUIRED3 ? `cannot encode ${field} to JSON: required field not set` : void 0;
-    return (opts, message, json2) => {
+    return (opts, message, json3) => {
       const value = message[localName];
       if (value !== void 0 && Object.prototype.hasOwnProperty.call(message, localName)) {
-        json2[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
+        json3[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
       } else if (requiredError !== void 0) {
         throw new Error(requiredError);
       }
@@ -11866,48 +11866,48 @@ function compileSingularField2(field) {
   }
   if (field.fieldKind == "enum") {
     const zero = field.enum.values[0].number;
-    return (opts, message, json2) => {
+    return (opts, message, json3) => {
       const value = message[localName];
       if (value !== zero || opts.alwaysEmitImplicit) {
-        json2[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
+        json3[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
       }
     };
   }
   switch (field.scalar) {
     case ScalarType.BOOL:
-      return (opts, message, json2) => {
+      return (opts, message, json3) => {
         const value = message[localName];
         if (value !== false || opts.alwaysEmitImplicit) {
-          json2[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
+          json3[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
         }
       };
     case ScalarType.STRING:
-      return (opts, message, json2) => {
+      return (opts, message, json3) => {
         const value = message[localName];
         if (value !== "" || opts.alwaysEmitImplicit) {
-          json2[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
+          json3[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
         }
       };
     case ScalarType.BYTES:
-      return (opts, message, json2) => {
+      return (opts, message, json3) => {
         const value = message[localName];
         if (!(value instanceof Uint8Array) || value.byteLength > 0 || opts.alwaysEmitImplicit) {
-          json2[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
+          json3[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
         }
       };
     case ScalarType.DOUBLE:
     case ScalarType.FLOAT:
-      return (opts, message, json2) => {
+      return (opts, message, json3) => {
         const value = message[localName];
         if (!Object.is(value, 0) || opts.alwaysEmitImplicit) {
-          json2[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
+          json3[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
         }
       };
     default:
-      return (opts, message, json2) => {
+      return (opts, message, json3) => {
         const value = message[localName];
         if (value != 0 || opts.alwaysEmitImplicit) {
-          json2[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
+          json3[opts.useProtoFieldName ? protoName : jsonKey] = writeValue(opts, value);
         }
       };
   }
@@ -12086,7 +12086,7 @@ function errorScalarValue(field, value) {
   var _a2;
   return new Error(`cannot encode ${field} to JSON: ${(_a2 = checkField(field, value)) === null || _a2 === void 0 ? void 0 : _a2.message}`);
 }
-function writeExtensions(json2, opts, registry, message, desc) {
+function writeExtensions(json3, opts, registry, message, desc) {
   const unknown = message.$unknown;
   if (unknown === void 0) {
     return;
@@ -12105,7 +12105,7 @@ function writeExtensions(json2, opts, registry, message, desc) {
       const local = container[unsafeLocal];
       const jsonValue = compileFieldValue(field)(opts, local[field.localName]);
       if (jsonValue !== void 0) {
-        json2[extension2.jsonName] = jsonValue;
+        json3[extension2.jsonName] = jsonValue;
       }
     }
   }
@@ -12126,11 +12126,11 @@ function anyToJson(val, opts) {
   if (!desc || !message) {
     throw new Error(`cannot encode message ${val.$typeName} to JSON: "${val.typeUrl}" is not in the type registry`);
   }
-  const json2 = hasCustomJsonRepresentation(desc) ? {
+  const json3 = hasCustomJsonRepresentation(desc) ? {
     value: compiledWriter2(desc)(opts, message)
   } : compiledWriter2(desc)(opts, message);
-  json2["@type"] = val.typeUrl;
-  return json2;
+  json3["@type"] = val.typeUrl;
+  return json3;
 }
 function durationToJson(val) {
   const seconds = Number(val.seconds);
@@ -12166,13 +12166,13 @@ function fieldMaskToJson(val) {
   }).join(",");
 }
 function structToJson(val) {
-  const json2 = {};
+  const json3 = {};
   const keys = Object.keys(val.fields);
   for (let i2 = 0; i2 < keys.length; i2++) {
     const key2 = keys[i2];
-    setOwn(json2, key2, valueToJson(val.fields[key2]));
+    setOwn(json3, key2, valueToJson(val.fields[key2]));
   }
-  return json2;
+  return json3;
 }
 function valueToJson(val) {
   switch (val.kind.case) {
@@ -12228,14 +12228,14 @@ var IMPLICIT6 = 2;
 function makeReadContext2(options) {
   return Object.assign(Object.assign({ ignoreUnknownFields: false, recursionLimit: 100 }, options), { depth: 0 });
 }
-function fromJson(schema, json2, options) {
+function fromJson(schema, json3, options) {
   const message = create(schema);
-  readMessage(schema, message, json2, options);
+  readMessage(schema, message, json3, options);
   return message;
 }
-function readMessage(schema, message, json2, options) {
+function readMessage(schema, message, json3, options) {
   try {
-    compiledReader2(schema)(message, json2, makeReadContext2(options));
+    compiledReader2(schema)(message, json3, makeReadContext2(options));
   } catch (e) {
     if (isFieldError(e)) {
       throw new Error(`cannot decode ${e.field()} from JSON: ${e.message}`, {
@@ -12257,11 +12257,11 @@ function compileMessage4(desc) {
   const descString = String(desc);
   const readWkt = compileWkt2(desc);
   if (readWkt !== void 0) {
-    const compiled2 = (message, json2, ctx) => {
+    const compiled2 = (message, json3, ctx) => {
       if (++ctx.depth > ctx.recursionLimit) {
         throw new Error(`cannot decode ${descString} from JSON: maximum recursion depth of ${ctx.recursionLimit} reached`);
       }
-      readWkt(message, json2, ctx);
+      readWkt(message, json3, ctx);
       ctx.depth--;
     };
     compiledReaders2.set(desc, compiled2);
@@ -12269,20 +12269,20 @@ function compileMessage4(desc) {
   }
   const typeName = desc.typeName;
   const fieldsByJsonKey = /* @__PURE__ */ new Map();
-  const compiled = (message, json2, ctx) => {
+  const compiled = (message, json3, ctx) => {
     var _a2;
     if (++ctx.depth > ctx.recursionLimit) {
       throw new Error(`cannot decode ${descString} from JSON: maximum recursion depth of ${ctx.recursionLimit} reached`);
     }
-    if (json2 == null || Array.isArray(json2) || typeof json2 != "object") {
-      throw new Error(`cannot decode ${descString} from JSON: ${formatVal(json2)}`);
+    if (json3 == null || Array.isArray(json3) || typeof json3 != "object") {
+      throw new Error(`cannot decode ${descString} from JSON: ${formatVal(json3)}`);
     }
     const oneofSeen = /* @__PURE__ */ new Map();
     const fieldSeen = /* @__PURE__ */ new Set();
-    const jsonKeys = Object.keys(json2);
+    const jsonKeys = Object.keys(json3);
     for (let i2 = 0; i2 < jsonKeys.length; i2++) {
       const jsonKey = jsonKeys[i2];
-      const jsonValue = json2[jsonKey];
+      const jsonValue = json3[jsonKey];
       const entry = fieldsByJsonKey.get(jsonKey);
       if (entry !== void 0) {
         const field = entry.field;
@@ -12333,19 +12333,19 @@ function compileWkt2(desc) {
   }
   switch (desc.typeName) {
     case "google.protobuf.Any":
-      return (message, json2, ctx) => anyFromJson(message, json2, ctx);
+      return (message, json3, ctx) => anyFromJson(message, json3, ctx);
     case "google.protobuf.Timestamp":
-      return (message, json2) => timestampFromJson(message, json2);
+      return (message, json3) => timestampFromJson(message, json3);
     case "google.protobuf.Duration":
-      return (message, json2) => durationFromJson(message, json2);
+      return (message, json3) => durationFromJson(message, json3);
     case "google.protobuf.FieldMask":
-      return (message, json2) => fieldMaskFromJson(message, json2);
+      return (message, json3) => fieldMaskFromJson(message, json3);
     case "google.protobuf.Struct":
-      return (message, json2, ctx) => structFromJson(message, json2, ctx);
+      return (message, json3, ctx) => structFromJson(message, json3, ctx);
     case "google.protobuf.Value":
-      return (message, json2, ctx) => valueFromJson(message, json2, ctx);
+      return (message, json3, ctx) => valueFromJson(message, json3, ctx);
     case "google.protobuf.ListValue":
-      return (message, json2, ctx) => listValueFromJson(message, json2, ctx);
+      return (message, json3, ctx) => listValueFromJson(message, json3, ctx);
     default:
       if (isWrapperDesc(desc)) {
         const valueField = desc.fields[0];
@@ -12353,11 +12353,11 @@ function compileWkt2(desc) {
         const scalar = valueField.scalar;
         const longAsString = valueField.longAsString;
         const readScalar = compileScalarConverter(valueField);
-        return (message, json2) => {
-          if (json2 === null) {
+        return (message, json3) => {
+          if (json3 === null) {
             message[localName] = scalarZeroValue(scalar, longAsString);
           } else {
-            message[localName] = readScalar(json2);
+            message[localName] = readScalar(json3);
           }
         };
       }
@@ -12383,19 +12383,19 @@ function compileScalarFieldReader2(field) {
   const localName = field.localName;
   if (field.oneof) {
     const oneofLocalName = field.oneof.localName;
-    return (message, json2) => {
+    return (message, json3) => {
       message[oneofLocalName] = {
         case: localName,
-        value: readScalar(json2)
+        value: readScalar(json3)
       };
     };
   }
   const clear = compileClear(field);
-  return (message, json2) => {
-    if (json2 === null) {
+  return (message, json3) => {
+    if (json3 === null) {
       clear(message);
     } else {
-      message[localName] = readScalar(json2);
+      message[localName] = readScalar(json3);
     }
   };
 }
@@ -12425,15 +12425,15 @@ function compileEnumFieldReader2(field) {
   const nullResets = field.enum.typeName != "google.protobuf.NullValue";
   if (field.oneof) {
     const oneofLocalName = field.oneof.localName;
-    return (message, json2, ctx) => {
-      if (json2 === null && nullResets) {
+    return (message, json3, ctx) => {
+      if (json3 === null && nullResets) {
         const oneof = message[oneofLocalName];
         if (oneof.case === localName) {
           message[oneofLocalName] = { case: void 0 };
         }
         return;
       }
-      const value = readEnumValue(json2, ctx.ignoreUnknownFields);
+      const value = readEnumValue(json3, ctx.ignoreUnknownFields);
       if (value === tokenIgnoredUnknownEnum) {
         return;
       }
@@ -12445,12 +12445,12 @@ function compileEnumFieldReader2(field) {
     };
   }
   const clear = compileClear(field);
-  return (message, json2, ctx) => {
-    if (json2 === null && nullResets) {
+  return (message, json3, ctx) => {
+    if (json3 === null && nullResets) {
       clear(message);
       return;
     }
-    const value = readEnumValue(json2, ctx.ignoreUnknownFields);
+    const value = readEnumValue(json3, ctx.ignoreUnknownFields);
     if (value === tokenIgnoredUnknownEnum) {
       return;
     }
@@ -12468,42 +12468,42 @@ function compileMessageFieldReader2(field) {
   const nullResets = field.message.typeName != "google.protobuf.Value";
   if (field.oneof) {
     const oneofLocalName = field.oneof.localName;
-    return (message, json2, ctx) => {
+    return (message, json3, ctx) => {
       const oneof = message[oneofLocalName];
-      if (json2 === null && nullResets) {
+      if (json3 === null && nullResets) {
         if (oneof.case === localName) {
           message[oneofLocalName] = { case: void 0 };
         }
         return;
       }
       const child = toMessage(oneof.case === localName ? oneof.value : void 0);
-      readChild(child, json2, ctx);
+      readChild(child, json3, ctx);
       message[oneofLocalName] = { case: localName, value: toLocal(child) };
     };
   }
-  return (message, json2, ctx) => {
-    if (json2 === null && nullResets) {
+  return (message, json3, ctx) => {
+    if (json3 === null && nullResets) {
       delete message[localName];
       return;
     }
     const child = toMessage(message[localName]);
-    readChild(child, json2, ctx);
+    readChild(child, json3, ctx);
     message[localName] = toLocal(child);
   };
 }
 function compileListFieldReader2(field) {
   const localName = field.localName;
   const readItem = compileListItemReader(field);
-  return (message, json2, ctx) => {
-    if (json2 === null) {
+  return (message, json3, ctx) => {
+    if (json3 === null) {
       return;
     }
-    if (!Array.isArray(json2)) {
-      throw new FieldError(field, "expected Array, got " + formatVal(json2));
+    if (!Array.isArray(json3)) {
+      throw new FieldError(field, "expected Array, got " + formatVal(json3));
     }
     const items = message[localName];
-    for (let i2 = 0; i2 < json2.length; i2++) {
-      const value = readItem(json2[i2], ctx, items.length);
+    for (let i2 = 0; i2 < json3.length; i2++) {
+      const value = readItem(json3[i2], ctx, items.length);
       if (value !== tokenIgnoredUnknownEnum) {
         items.push(value);
       }
@@ -12516,11 +12516,11 @@ function compileListItemReader(field) {
       const parseScalar = compileScalarParse(field);
       const checkValue = checkScalarValue(field.scalar);
       const toLocal = compileScalarToLocal(field);
-      return (json2, ctx, index2) => {
-        if (json2 === null) {
+      return (json3, ctx, index2) => {
+        if (json3 === null) {
           throw new FieldError(field, "list item must not be null");
         }
-        const value = parseScalar(json2);
+        const value = parseScalar(json3);
         const check = checkValue(value);
         if (check !== true) {
           throw new FieldError(field, `list item #${index2 + 1}: ${reasonSingular(field, value, check)}`);
@@ -12532,11 +12532,11 @@ function compileListItemReader(field) {
       const readEnumValue = compileEnumConverter(field.enum);
       const checkEnum = compileEnumCheck(field.enum);
       const nullResets = field.enum.typeName != "google.protobuf.NullValue";
-      return (json2, ctx, index2) => {
-        if (json2 === null && nullResets) {
+      return (json3, ctx, index2) => {
+        if (json3 === null && nullResets) {
           throw new FieldError(field, "list item must not be null");
         }
-        const value = readEnumValue(json2, ctx.ignoreUnknownFields);
+        const value = readEnumValue(json3, ctx.ignoreUnknownFields);
         if (value === tokenIgnoredUnknownEnum) {
           return value;
         }
@@ -12551,12 +12551,12 @@ function compileListItemReader(field) {
       const { toMessage, toLocal } = localMessageMapper(field);
       const readChild = compiledReader2(field.message);
       const nullResets = field.message.typeName != "google.protobuf.Value";
-      return (json2, ctx) => {
-        if (json2 === null && nullResets) {
+      return (json3, ctx) => {
+        if (json3 === null && nullResets) {
           throw new FieldError(field, "list item must not be null");
         }
         const child = toMessage(void 0);
-        readChild(child, json2, ctx);
+        readChild(child, json3, ctx);
         return toLocal(child);
       };
     }
@@ -12580,7 +12580,7 @@ function compileMapFieldReader2(field) {
     }
     case "enum": {
       const readEnumValue = compileEnumConverter(field.enum);
-      parseValue = (json2, ctx) => readEnumValue(json2, ctx.ignoreUnknownFields);
+      parseValue = (json3, ctx) => readEnumValue(json3, ctx.ignoreUnknownFields);
       checkValue = compileEnumCheck(field.enum);
       nullResets = field.enum.typeName != "google.protobuf.NullValue";
       break;
@@ -12589,27 +12589,27 @@ function compileMapFieldReader2(field) {
       const { toMessage, toLocal } = localMessageMapper(field);
       const readChild = compiledReader2(field.message);
       nullResets = field.message.typeName != "google.protobuf.Value";
-      parseValue = (json2, ctx) => {
+      parseValue = (json3, ctx) => {
         const child = toMessage(void 0);
-        readChild(child, json2, ctx);
+        readChild(child, json3, ctx);
         return toLocal(child);
       };
       break;
     }
   }
-  return (message, json2, ctx) => {
-    if (json2 === null) {
+  return (message, json3, ctx) => {
+    if (json3 === null) {
       return;
     }
-    if (typeof json2 != "object" || Array.isArray(json2)) {
-      throw new FieldError(field, "expected object, got " + formatVal(json2));
+    if (typeof json3 != "object" || Array.isArray(json3)) {
+      throw new FieldError(field, "expected object, got " + formatVal(json3));
     }
     const record = message[localName];
     const seen = /* @__PURE__ */ new Set();
-    const jsonMapKeys = Object.keys(json2);
+    const jsonMapKeys = Object.keys(json3);
     for (let i2 = 0; i2 < jsonMapKeys.length; i2++) {
       const jsonMapKey = jsonMapKeys[i2];
-      const jsonMapValue = json2[jsonMapKey];
+      const jsonMapValue = json3[jsonMapKey];
       const key2 = parseMapKey(jsonMapKey);
       if (seen.has(key2)) {
         throw new FieldError(field, `duplicate map key "${jsonMapKey}"`);
@@ -12646,18 +12646,18 @@ function compileEnumConverter(desc) {
   for (const value of desc.values) {
     numbers.set(value.name, value.number);
   }
-  return (json2, ignoreUnknownFields) => {
-    if (json2 === null) {
+  return (json3, ignoreUnknownFields) => {
+    if (json3 === null) {
       return zero;
     }
-    switch (typeof json2) {
+    switch (typeof json3) {
       case "number":
-        if (Number.isInteger(json2)) {
-          return json2;
+        if (Number.isInteger(json3)) {
+          return json3;
         }
         break;
       case "string": {
-        const number = numbers.get(json2);
+        const number = numbers.get(json3);
         if (number !== void 0) {
           return number;
         }
@@ -12667,7 +12667,7 @@ function compileEnumConverter(desc) {
         break;
       }
     }
-    throw new Error(`cannot decode ${desc} from JSON: ${formatVal(json2)}`);
+    throw new Error(`cannot decode ${desc} from JSON: ${formatVal(json3)}`);
   };
 }
 function compileEnumCheck(desc) {
@@ -12681,8 +12681,8 @@ function compileScalarConverter(field) {
   const parseScalar = compileScalarParse(field);
   const checkValue = checkScalarValue(field.scalar);
   const toLocal = compileScalarToLocal(field);
-  return (json2) => {
-    const value = parseScalar(json2);
+  return (json3) => {
+    const value = parseScalar(json3);
     const check = checkValue(value);
     if (check !== true) {
       throw new FieldError(field, reasonSingular(field, value, check));
@@ -12696,36 +12696,36 @@ function compileScalarParse(field) {
     // Either numbers or strings are accepted. Exponent notation is also accepted.
     case ScalarType.DOUBLE:
     case ScalarType.FLOAT:
-      return (json2) => {
-        if (json2 === "NaN")
+      return (json3) => {
+        if (json3 === "NaN")
           return NaN;
-        if (json2 === "Infinity")
+        if (json3 === "Infinity")
           return Number.POSITIVE_INFINITY;
-        if (json2 === "-Infinity")
+        if (json3 === "-Infinity")
           return Number.NEGATIVE_INFINITY;
-        if (typeof json2 == "number") {
-          if (Number.isNaN(json2)) {
+        if (typeof json3 == "number") {
+          if (Number.isNaN(json3)) {
             throw new FieldError(field, "unexpected NaN number");
           }
-          if (!Number.isFinite(json2)) {
+          if (!Number.isFinite(json3)) {
             throw new FieldError(field, "unexpected infinite number");
           }
-          return json2;
+          return json3;
         }
-        if (typeof json2 == "string") {
-          if (json2 === "") {
-            return json2;
+        if (typeof json3 == "string") {
+          if (json3 === "") {
+            return json3;
           }
-          if (json2.trim().length !== json2.length) {
-            return json2;
+          if (json3.trim().length !== json3.length) {
+            return json3;
           }
-          const float = Number(json2);
+          const float = Number(json3);
           if (!Number.isFinite(float)) {
-            return json2;
+            return json3;
           }
           return float;
         }
-        return json2;
+        return json3;
       };
     // int32, fixed32, uint32: JSON value will be a decimal number. Either numbers or strings are accepted.
     case ScalarType.INT32:
@@ -12737,24 +12737,24 @@ function compileScalarParse(field) {
     // bytes: JSON value will be the data encoded as a string using standard base64 encoding with paddings.
     // Either standard or URL-safe base64 encoding with/without paddings are accepted.
     case ScalarType.BYTES:
-      return (json2) => {
-        if (typeof json2 == "string") {
-          if (json2 === "") {
+      return (json3) => {
+        if (typeof json3 == "string") {
+          if (json3 === "") {
             return new Uint8Array(0);
           }
           try {
-            return base64Decode(json2);
+            return base64Decode(json3);
           } catch (e) {
             const message = e instanceof Error ? e.message : String(e);
             throw new FieldError(field, message);
           }
         }
-        return json2;
+        return json3;
       };
     // int64, sfixed64, sint64, fixed64, uint64: The validation step accepts
     // string and number. string, bool: no conversion.
     default:
-      return (json2) => json2;
+      return (json3) => json3;
   }
 }
 function compileScalarToLocal(field) {
@@ -12805,31 +12805,31 @@ function compileMapKeyParse(type) {
       return (jsonString) => jsonString;
   }
 }
-function int32FromJson(json2) {
-  if (typeof json2 == "string") {
-    if (json2 === "") {
-      return json2;
+function int32FromJson(json3) {
+  if (typeof json3 == "string") {
+    if (json3 === "") {
+      return json3;
     }
-    if (json2.trim().length !== json2.length) {
-      return json2;
+    if (json3.trim().length !== json3.length) {
+      return json3;
     }
-    const num = Number(json2);
+    const num = Number(json3);
     if (Number.isNaN(num)) {
-      return json2;
+      return json3;
     }
     return num;
   }
-  return json2;
+  return json3;
 }
-function anyFromJson(any, json2, ctx) {
+function anyFromJson(any, json3, ctx) {
   var _a2;
-  if (json2 === null || Array.isArray(json2) || typeof json2 != "object") {
-    throw new Error(`cannot decode message ${any.$typeName} from JSON: expected object but got ${formatVal(json2)}`);
+  if (json3 === null || Array.isArray(json3) || typeof json3 != "object") {
+    throw new Error(`cannot decode message ${any.$typeName} from JSON: expected object but got ${formatVal(json3)}`);
   }
-  if (Object.keys(json2).length == 0) {
+  if (Object.keys(json3).length == 0) {
     return;
   }
-  const typeUrl = json2["@type"];
+  const typeUrl = json3["@type"];
   if (typeof typeUrl != "string" || typeUrl == "") {
     throw new Error(`cannot decode message ${any.$typeName} from JSON: "@type" is empty`);
   }
@@ -12842,24 +12842,24 @@ function anyFromJson(any, json2, ctx) {
     throw new Error(`cannot decode message ${any.$typeName} from JSON: ${typeUrl} is not in the type registry`);
   }
   const message = create(desc);
-  if (hasCustomJsonRepresentation(desc) && Object.prototype.hasOwnProperty.call(json2, "value")) {
-    compiledReader2(desc)(message, json2.value, ctx);
+  if (hasCustomJsonRepresentation(desc) && Object.prototype.hasOwnProperty.call(json3, "value")) {
+    compiledReader2(desc)(message, json3.value, ctx);
   } else {
     const copy = {};
-    for (const key2 of Object.keys(json2)) {
+    for (const key2 of Object.keys(json3)) {
       if (key2 !== "@type") {
-        setOwn(copy, key2, json2[key2]);
+        setOwn(copy, key2, json3[key2]);
       }
     }
     compiledReader2(desc)(message, copy, ctx);
   }
   anyPack(desc, message, any);
 }
-function timestampFromJson(timestamp, json2) {
-  if (typeof json2 !== "string") {
-    throw new Error(`cannot decode message ${timestamp.$typeName} from JSON: ${formatVal(json2)}`);
+function timestampFromJson(timestamp, json3) {
+  if (typeof json3 !== "string") {
+    throw new Error(`cannot decode message ${timestamp.$typeName} from JSON: ${formatVal(json3)}`);
   }
-  const matches = json2.match(/^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\.([0-9]{1,9}))?(?:Z|([+-][0-9][0-9]:[0-9][0-9]))$/);
+  const matches = json3.match(/^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\.([0-9]{1,9}))?(?:Z|([+-][0-9][0-9]:[0-9][0-9]))$/);
   if (!matches) {
     throw new Error(`cannot decode message ${timestamp.$typeName} from JSON: invalid RFC 3339 string`);
   }
@@ -12879,17 +12879,17 @@ function timestampFromJson(timestamp, json2) {
     timestamp.nanos = parseInt("1" + matches[7] + "0".repeat(9 - matches[7].length)) - 1e9;
   }
 }
-function durationFromJson(duration, json2) {
-  if (typeof json2 !== "string") {
-    throw new Error(`cannot decode message ${duration.$typeName} from JSON: ${formatVal(json2)}`);
+function durationFromJson(duration, json3) {
+  if (typeof json3 !== "string") {
+    throw new Error(`cannot decode message ${duration.$typeName} from JSON: ${formatVal(json3)}`);
   }
-  const match = json2.match(/^(-?[0-9]+)(?:\.([0-9]+))?s/);
+  const match = json3.match(/^(-?[0-9]+)(?:\.([0-9]+))?s/);
   if (match === null) {
-    throw new Error(`cannot decode message ${duration.$typeName} from JSON: ${formatVal(json2)}`);
+    throw new Error(`cannot decode message ${duration.$typeName} from JSON: ${formatVal(json3)}`);
   }
   const longSeconds = Number(match[1]);
   if (longSeconds > durationSecondsMax || longSeconds < durationSecondsMin) {
-    throw new Error(`cannot decode message ${duration.$typeName} from JSON: ${formatVal(json2)}`);
+    throw new Error(`cannot decode message ${duration.$typeName} from JSON: ${formatVal(json3)}`);
   }
   duration.seconds = protoInt64.parse(longSeconds);
   if (typeof match[2] !== "string") {
@@ -12901,72 +12901,72 @@ function durationFromJson(duration, json2) {
     duration.nanos = -duration.nanos;
   }
 }
-function fieldMaskFromJson(fieldMask, json2) {
-  if (typeof json2 !== "string") {
-    throw new Error(`cannot decode message ${fieldMask.$typeName} from JSON: ${formatVal(json2)}`);
+function fieldMaskFromJson(fieldMask, json3) {
+  if (typeof json3 !== "string") {
+    throw new Error(`cannot decode message ${fieldMask.$typeName} from JSON: ${formatVal(json3)}`);
   }
-  if (json2 === "") {
+  if (json3 === "") {
     return;
   }
-  fieldMask.paths = json2.split(",").map((path2) => {
+  fieldMask.paths = json3.split(",").map((path2) => {
     if (path2.includes("_")) {
       throw new Error(`cannot decode message ${fieldMask.$typeName} from JSON: path names must be lowerCamelCase`);
     }
     return protoSnakeCase(path2);
   });
 }
-function structFromJson(struct, json2, ctx) {
-  if (typeof json2 != "object" || json2 == null || Array.isArray(json2)) {
-    throw new Error(`cannot decode message ${struct.$typeName} from JSON ${formatVal(json2)}`);
+function structFromJson(struct, json3, ctx) {
+  if (typeof json3 != "object" || json3 == null || Array.isArray(json3)) {
+    throw new Error(`cannot decode message ${struct.$typeName} from JSON ${formatVal(json3)}`);
   }
-  const keys = Object.keys(json2);
+  const keys = Object.keys(json3);
   for (let i2 = 0; i2 < keys.length; i2++) {
     const key2 = keys[i2];
     const parsedValue = create(ValueSchema);
-    valueFromJson(parsedValue, json2[key2], ctx);
+    valueFromJson(parsedValue, json3[key2], ctx);
     setOwn(struct.fields, key2, parsedValue);
   }
 }
-function valueFromJson(value, json2, ctx) {
+function valueFromJson(value, json3, ctx) {
   if (++ctx.depth > ctx.recursionLimit) {
     throw new Error(`cannot decode ${value.$typeName} from JSON: maximum recursion depth of ${ctx.recursionLimit} reached`);
   }
-  switch (typeof json2) {
+  switch (typeof json3) {
     case "number":
-      value.kind = { case: "numberValue", value: json2 };
+      value.kind = { case: "numberValue", value: json3 };
       break;
     case "string":
-      value.kind = { case: "stringValue", value: json2 };
+      value.kind = { case: "stringValue", value: json3 };
       break;
     case "boolean":
-      value.kind = { case: "boolValue", value: json2 };
+      value.kind = { case: "boolValue", value: json3 };
       break;
     case "object":
-      if (json2 === null) {
+      if (json3 === null) {
         value.kind = { case: "nullValue", value: NullValue.NULL_VALUE };
-      } else if (Array.isArray(json2)) {
+      } else if (Array.isArray(json3)) {
         const listValue = create(ListValueSchema);
-        listValueFromJson(listValue, json2, ctx);
+        listValueFromJson(listValue, json3, ctx);
         value.kind = { case: "listValue", value: listValue };
       } else {
         const struct = create(StructSchema);
-        structFromJson(struct, json2, ctx);
+        structFromJson(struct, json3, ctx);
         value.kind = { case: "structValue", value: struct };
       }
       break;
     default:
-      throw new Error(`cannot decode message ${value.$typeName} from JSON ${formatVal(json2)}`);
+      throw new Error(`cannot decode message ${value.$typeName} from JSON ${formatVal(json3)}`);
   }
   ctx.depth--;
   return value;
 }
-function listValueFromJson(listValue, json2, ctx) {
-  if (!Array.isArray(json2)) {
-    throw new Error(`cannot decode message ${listValue.$typeName} from JSON ${formatVal(json2)}`);
+function listValueFromJson(listValue, json3, ctx) {
+  if (!Array.isArray(json3)) {
+    throw new Error(`cannot decode message ${listValue.$typeName} from JSON ${formatVal(json3)}`);
   }
-  for (let i2 = 0; i2 < json2.length; i2++) {
+  for (let i2 = 0; i2 < json3.length; i2++) {
     const value = create(ValueSchema);
-    valueFromJson(value, json2[i2], ctx);
+    valueFromJson(value, json3[i2], ctx);
     listValue.values.push(value);
   }
 }
@@ -17743,8 +17743,9 @@ function parseLaunch(v2) {
   return { problem: 'host.json "launch" must be "auto", "rex", "tmux", "herdr", a command, or {"command": [...]}' };
 }
 var runTool = (cmd, args, env) => new Promise(
-  (resolve3, reject2) => execFile3(cmd, args, { env, timeout: TMUX_MS, encoding: "utf8" }, (err, out, stderr) => err ? reject2(new Error((stderr || err.message).trim().split("\n")[0])) : resolve3(out))
+  (resolve3, reject2) => execFile3(cmd, args, { env, timeout: TMUX_MS, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 }, (err, out, stderr) => err ? reject2(new Error((stderr || err.message).trim().split("\n")[0])) : resolve3(out))
 );
+var NOT_PASSED = /* @__PURE__ */ new Set(["PIRC_TOKEN", LAUNCH_ENV, "PI_CODING_AGENT", "PIRC_PIRCD_SERVICE"]);
 var Launching = class {
   constructor(o2 = {}) {
     this.o = o2;
@@ -17851,7 +17852,8 @@ var Launching = class {
     out.HOME = this.home;
     const lang = this.o.lang ?? process.env.LANG;
     if (lang) out.LANG = lang;
-    for (const [k2, v2] of Object.entries(r2.env)) if (/^(PI|PIRC)_/.test(k2) && k2 !== "PIRC_TOKEN" && k2 !== LAUNCH_ENV && k2 !== "PI_CODING_AGENT") out[k2] = v2;
+    for (const [k2, v2] of Object.entries(r2.env)) if (/^(PI|PIRC)_/.test(k2) && !NOT_PASSED.has(k2)) out[k2] = v2;
+    out.PIRC_CONFIG = this.o.config ?? configPath();
     if (r2.rexServer) out.REX_SERVER = r2.rexServer;
     out[LAUNCH_ENV] = launchId;
     return out;
@@ -17933,9 +17935,9 @@ var Launching = class {
     const tmux = this.find("tmux", e.PATH) ?? "tmux";
     const window2 = (await run2(tmux, [...server, "display-message", "-p", "-t", pane, "#{window_id}"], e)).trim();
     if (!window2) throw new Error("tmux did not say which window pi is in");
-    const opened = (await run2(tmux, [...server, "new-window", "-d", "-a", "-P", "-F", "#{pane_id}", "-t", window2, ...named(name), ...folder(cwd), ...vars(env), "--", ...command], e)).trim();
-    await this.started(tmux, server, opened, e);
-    return opened ? { kind: "tmux", tmux, server, pane: opened, env: e } : void 0;
+    const opened = tmuxOpened(await run2(tmux, [...server, "new-window", "-d", "-a", "-P", "-F", TMUX_OPENED, "-t", window2, ...named(name), ...folder(cwd), ...vars(env), "--", ...command], e));
+    await this.started(tmux, server, opened.pane, e);
+    return opened.pane ? { kind: "tmux", tmux, server, ...opened, env: e } : void 0;
   }
   // A window in the background session "pirc" on the person's default
   // tmux server, made if missing.
@@ -17949,13 +17951,15 @@ var Launching = class {
     } catch {
       exists = false;
     }
-    const opened = exists ? (await run2(tmux, ["new-window", "-d", "-P", "-F", "#{pane_id}", "-t", `${target}:`, ...named(name), ...folder(cwd), ...vars(env), "--", ...command], e)).trim() : (await run2(tmux, ["new-session", "-d", "-P", "-F", "#{pane_id}", "-s", BACKGROUND_SESSION, ...named(name), ...folder(cwd), ...vars(env), "--", ...command], e)).trim();
+    const opened = tmuxOpened(
+      exists ? await run2(tmux, ["new-window", "-d", "-P", "-F", TMUX_OPENED, "-t", `${target}:`, ...named(name), ...folder(cwd), ...vars(env), "--", ...command], e) : await run2(tmux, ["new-session", "-d", "-P", "-F", TMUX_OPENED, "-s", BACKGROUND_SESSION, ...named(name), ...folder(cwd), ...vars(env), "--", ...command], e)
+    );
     if (!this.toldBackground) {
       this.toldBackground = true;
       this.o.log?.(`new agents open in tmux session ${BACKGROUND_SESSION}: tmux attach -t ${BACKGROUND_SESSION} shows them`);
     }
-    await this.started(tmux, [], opened, e);
-    return opened ? { kind: "tmux", tmux, server: [], pane: opened, env: e } : void 0;
+    await this.started(tmux, [], opened.pane, e);
+    return opened.pane ? { kind: "tmux", tmux, server: [], ...opened, env: e } : void 0;
   }
   // A pi that does not start closes its window, or leaves it dead.
   async started(tmux, server, pane, e) {
@@ -18041,6 +18045,11 @@ var Launching = class {
     });
   }
 };
+var TMUX_OPENED = "#{pane_id} #{pane_pid} #{pid}";
+function tmuxOpened(out) {
+  const [pane = "", ...who] = out.trim().split(" ");
+  return who.length === 2 ? { pane, who: who.join(" ") } : { pane };
+}
 function herdrOpened(result) {
   const root = result.layout?.root;
   return root?.type === "pane" && root.pane_id ? root.pane_id : void 0;
@@ -18082,96 +18091,198 @@ var KEYS = { 1: "enter", 2: "escape", 3: "up", 4: "down", 5: "left", 6: "right",
 var SCREEN_LINES = 200;
 var SCREEN_CHARS = 16e3;
 var TEXT_MAX = 1e3;
+var REX_TAIL = 64 * 1024;
+var BLOB_READS = 64;
 var HERDR_MS = 5e3;
+var SHELLS = /* @__PURE__ */ new Set(["sh", "bash", "zsh", "dash", "fish", "ksh", "mksh", "tcsh", "csh", "nu", "elvish", "xonsh", "login"]);
+function isShell(name) {
+  if (!name) return false;
+  return SHELLS.has(name.replace(/^-/, "").split("/").pop());
+}
+var Refused = class extends Error {
+};
+var GONE3 = "the pane has gone";
+var AT_SHELL = "the agent is no longer running there: its terminal is back at a shell, where keys would run as commands";
 function typable(t2) {
-  return t2.length > 0 && t2.length <= TEXT_MAX && !/[\p{Cc}]/u.test(t2);
+  return t2.length > 0 && t2.length <= TEXT_MAX && !/[\p{Cc}\p{Cf}]/u.test(t2);
 }
 function screenText(raw) {
-  const lines = raw.replace(/\r\n?/g, "\n").replace(/[^\P{Cc}\n\t]/gu, "").split("\n").map((l2) => l2.trimEnd());
+  const lines = raw.replace(/\r\n?/g, "\n").replace(new RegExp("[^\\P{Cc}\\n\\t]|\\p{Cf}", "gu"), "").split("\n").map((l2) => l2.trimEnd());
   while (lines.length && !lines[lines.length - 1]) lines.pop();
   let out = lines.slice(-SCREEN_LINES).join("\n");
   if (out.length > SCREEN_CHARS) out = out.slice(out.length - SCREEN_CHARS);
   return out;
 }
+var NOT_THERE = /not.?found|no such|unknown pane|can't find|no server running|no current target|error connecting to/i;
 var BYTES = { enter: "\r", escape: "\x1B", up: "\x1B[A", down: "\x1B[B", left: "\x1B[D", right: "\x1B[C", tab: "	", backspace: "\x7F" };
 var TMUX = { enter: "Enter", escape: "Escape", up: "Up", down: "Down", left: "Left", right: "Right", tab: "Tab", backspace: "BSpace" };
 var HERDR = { enter: "enter", escape: "esc", up: "up", down: "down", left: "left", right: "right", tab: "tab", backspace: "backspace" };
+function hexBytes(t2) {
+  return [...Buffer.from(t2, "utf8")].map((b2) => b2.toString(16).padStart(2, "0"));
+}
+function json2(out) {
+  return JSON.parse(out);
+}
 function paneOf(o2, run2) {
   switch (o2.kind) {
-    case "rex": {
-      const at2 = [...rexServer(o2.server)];
-      const write = (data) => run2(o2.rex, [...at2, "block", "call", "-b", o2.block, "write", JSON.stringify({ data })], o2.env).then(() => {
-      });
-      return {
-        async read() {
-          let screen;
-          try {
-            screen = await run2(o2.rex, [...at2, "capture", "-s", o2.block, "-b", o2.block, "--trim"], o2.env);
-          } catch (e) {
-            if (/not found|no such/i.test(e.message)) return void 0;
-            throw e;
-          }
-          const child = await rexChild(run2, o2.rex, o2.env, o2.server, o2.block).catch(() => ({}));
-          return { screen: screenText(screen), ended: !child.pid };
-        },
-        key: (k2) => write(BYTES[k2]),
-        text: (t2, enter) => write(enter ? `${t2}\r` : t2)
-      };
-    }
-    case "tmux": {
-      const t2 = (args) => run2(o2.tmux, [...o2.server, ...args], o2.env);
-      return {
-        async read() {
-          let state;
-          try {
-            state = (await t2(["display-message", "-p", "-t", o2.pane, "#{pane_id} #{pane_dead}"])).trim().split(" ");
-          } catch {
-            return void 0;
-          }
-          if (state[0] !== o2.pane) return void 0;
-          const screen = await t2(["capture-pane", "-p", "-t", o2.pane]);
-          return { screen: screenText(screen), ended: state[1] === "1" };
-        },
-        key: (k2) => t2(["send-keys", "-t", o2.pane, TMUX[k2]]).then(() => {
-        }),
-        async text(x2, enter) {
-          await t2(["send-keys", "-t", o2.pane, "-l", "--", x2]);
-          if (enter) await t2(["send-keys", "-t", o2.pane, "Enter"]);
-        }
-      };
-    }
-    case "herdr": {
-      const ask = async (method, params) => {
-        const h2 = herdrSession(o2.socket);
-        const timer = setTimeout(() => h2.close(), HERDR_MS);
-        try {
-          return await h2.ask(method, params);
-        } finally {
-          clearTimeout(timer);
-          h2.close();
-        }
-      };
-      return {
-        async read() {
-          let r2;
-          try {
-            r2 = await ask("pane.read", { pane_id: o2.pane, source: "visible", format: "text", strip_ansi: true });
-          } catch (e) {
-            if (/not found|no such|unknown pane/i.test(e.message)) return void 0;
-            throw e;
-          }
-          const text = r2.read?.text ?? "";
-          return { screen: screenText(text), ended: false };
-        },
-        key: (k2) => ask("pane.send_keys", { pane_id: o2.pane, keys: [HERDR[k2]] }).then(() => {
-        }),
-        async text(x2, enter) {
-          await ask("pane.send_text", { pane_id: o2.pane, text: x2 });
-          if (enter) await ask("pane.send_keys", { pane_id: o2.pane, keys: [HERDR.enter] });
-        }
-      };
-    }
+    case "rex":
+      return rexPane(o2, run2);
+    case "tmux":
+      return tmuxPane(o2, run2);
+    case "herdr":
+      return herdrPane2(o2);
   }
+}
+function rexPane(o2, run2) {
+  const at2 = [...rexServer(o2.server)];
+  const call = async (method, args) => json2(await run2(o2.rex, [...at2, "block", "call", "-b", o2.block, method, ...args ? [JSON.stringify(args)] : []], o2.env));
+  const process2 = () => call("process");
+  const write = async (data) => {
+    let p2;
+    try {
+      p2 = await process2();
+    } catch (e) {
+      throw NOT_THERE.test(e.message) ? new Refused(GONE3) : e;
+    }
+    if (p2.last_exit) throw new Refused("the agent has ended");
+    if (isShell(p2.foreground?.argv0 ?? p2.foreground?.name)) throw new Refused(AT_SHELL);
+    await run2(o2.rex, [...at2, "block", "call", "-b", o2.block, "write", JSON.stringify({ data })], o2.env);
+  };
+  return {
+    async read() {
+      let text;
+      try {
+        const f2 = await call("format", { trim: true, max_bytes: REX_TAIL });
+        text = f2.content;
+        if (f2.id !== void 0 && f2.eof !== true && f2.total !== void 0 && f2.total > REX_TAIL) {
+          const parts = [];
+          let at3 = f2.total - REX_TAIL;
+          for (let n2 = 0; n2 < BLOB_READS && at3 < f2.total; n2++) {
+            const b2 = await call("blob_read", { id: f2.id, offset: at3, max_bytes: f2.total - at3 });
+            if (!b2.data) break;
+            parts.push(b2.data);
+            at3 += Buffer.byteLength(b2.data, "utf8");
+            if (b2.eof) break;
+          }
+          const tail = parts.join("");
+          text = tail.slice(tail.indexOf("\n") + 1);
+        }
+      } catch (e) {
+        if (NOT_THERE.test(e.message)) return void 0;
+        throw e;
+      }
+      const p2 = await process2();
+      return { screen: screenText(text), ended: !!p2.last_exit };
+    },
+    key: (k2) => write(BYTES[k2]),
+    text: (t2, enter) => write(enter ? `${t2}\r` : t2)
+  };
+}
+function tmuxPane(o2, run2) {
+  const t2 = (args) => run2(o2.tmux, [...o2.server, ...args], o2.env);
+  const FORMAT = "#{pane_id} #{pane_pid} #{pid} #{pane_dead} #{pane_current_command}";
+  const state = async () => {
+    let out;
+    try {
+      out = (await t2(["display-message", "-p", "-t", o2.pane, FORMAT])).trim();
+    } catch (e) {
+      if (NOT_THERE.test(e.message)) return void 0;
+      throw e;
+    }
+    const [id, panePid, serverPid, dead, ...command] = out.split(" ");
+    if (id !== o2.pane) return void 0;
+    return { id, who: `${panePid} ${serverPid}`, dead: dead === "1", command: command.join(" ") };
+  };
+  let was = o2.who;
+  const now = async () => {
+    const s2 = await state();
+    if (!s2) return void 0;
+    was ??= s2.who;
+    return s2.who === was ? s2 : void 0;
+  };
+  const ready = async () => {
+    const s2 = await now();
+    if (!s2) throw new Refused(GONE3);
+    if (s2.dead) throw new Refused("the agent has ended");
+    if (isShell(s2.command)) throw new Refused(AT_SHELL);
+  };
+  return {
+    async read() {
+      const s2 = await now();
+      if (!s2) return void 0;
+      const screen = await t2(["capture-pane", "-p", "-t", o2.pane]);
+      return { screen: screenText(screen), ended: s2.dead };
+    },
+    async key(k2) {
+      await ready();
+      await t2(["send-keys", "-t", o2.pane, TMUX[k2]]);
+    },
+    async text(x2, enter) {
+      await ready();
+      await t2(["send-keys", "-t", o2.pane, "-H", ...hexBytes(x2)]);
+      if (enter) await t2(["send-keys", "-t", o2.pane, "Enter"]);
+    }
+  };
+}
+function herdrPane2(o2) {
+  const ask = async (method, params) => {
+    const h2 = herdrSession(o2.socket);
+    const timer = setTimeout(() => h2.close(), HERDR_MS);
+    try {
+      return await h2.ask(method, params);
+    } finally {
+      clearTimeout(timer);
+      h2.close();
+    }
+  };
+  const terminal = async () => {
+    let r2;
+    try {
+      r2 = await ask("pane.get", { pane_id: o2.pane });
+    } catch (e) {
+      if (NOT_THERE.test(e.message)) return void 0;
+      throw e;
+    }
+    const pane = r2.pane ?? r2;
+    return pane.pane_id === void 0 || pane.pane_id === o2.pane ? pane.terminal_id ?? "" : void 0;
+  };
+  let was = o2.terminal;
+  const same2 = async () => {
+    const is = await terminal();
+    if (is === void 0) return false;
+    was ??= is;
+    return is === was;
+  };
+  const ready = async () => {
+    if (!await same2()) throw new Refused(GONE3);
+    const r2 = await ask("pane.process_info", { pane_id: o2.pane });
+    const info = r2.process_info ?? r2;
+    const front = info.foreground_processes ?? [];
+    if (front.length && front.every((p2) => isShell(p2.argv0 ?? p2.name))) throw new Refused(AT_SHELL);
+  };
+  return {
+    async read() {
+      if (!await same2()) return void 0;
+      let r2;
+      try {
+        r2 = await ask("pane.read", { pane_id: o2.pane, source: "visible", format: "text", strip_ansi: true });
+      } catch (e) {
+        if (NOT_THERE.test(e.message)) return void 0;
+        throw e;
+      }
+      const text = r2.read?.text ?? "";
+      return { screen: screenText(text), ended: false };
+    },
+    async key(k2) {
+      await ready();
+      await ask("pane.send_keys", { pane_id: o2.pane, keys: [HERDR[k2]] });
+    },
+    async text(x2, enter) {
+      await ready();
+      await ask("pane.send_text", { pane_id: o2.pane, text: x2 });
+      if (enter) await ask("pane.send_keys", { pane_id: o2.pane, keys: [HERDR.enter] });
+    }
+  };
 }
 
 // extension/src/pircd/pending.ts
@@ -18180,6 +18291,8 @@ var READ_MS = 3e3;
 var GIVE_UP_MS = 15 * 6e4;
 var KEEP_MS = 60 * 6e4;
 var MAX = 32;
+var ANNOUNCED_MAX = 1024;
+var AFTER_KEYS_MS = 500;
 var WAITING = 1;
 var ENDED = 2;
 var GAVE_UP = 3;
@@ -18195,17 +18308,44 @@ var PendingLaunches = class {
   now;
   setTimer;
   clearTimer;
+  // Launch IDs a session has announced: once announced, a launch is done
+  // with, even when the session later drops its ID (a new conversation).
+  announcedIds = /* @__PURE__ */ new Set();
+  closed = false;
+  // Clients told of a screen's change, when last; and the telling put off.
+  toldAt = 0;
+  toldTimer;
   /**
    * A launch opened `pane` (undefined where the launcher gives none: its
    * screen then cannot be read, `why`); watched until its session
    * announces itself.
    */
   opened(launchId, asked, pane, why = "") {
-    if (!launchId || this.launches.has(launchId)) return;
-    const e = { asked, pane, why: pane ? "" : why || "this launcher does not say which pane it opened", openedAt: this.now(), state: WAITING, screen: "", screenAt: 0, shown: false, reading: false };
+    if (!launchId || this.closed || this.launches.has(launchId) || this.isAnnounced(launchId)) return;
+    const e = { asked, pane, why: pane ? "" : why || "this launcher does not say which pane it opened", openedAt: this.now(), state: WAITING, screen: "", screenAt: 0, shown: false, reading: false, soon: false };
     this.launches.set(launchId, e);
     this.trim();
     e.timer = this.setTimer(() => void this.tick(launchId), WAIT_MS2);
+  }
+  /** A session announced the launch's ID: its card goes at once, for good. */
+  announcedId(launchId) {
+    if (!launchId) return;
+    this.remember(launchId);
+    const e = this.launches.get(launchId);
+    if (!e) return;
+    this.stop(e);
+    this.launches.delete(launchId);
+    if (e.shown) this.o.changed();
+  }
+  remember(launchId) {
+    this.announcedIds.add(launchId);
+    if (this.announcedIds.size > ANNOUNCED_MAX) this.announcedIds.delete(this.announcedIds.values().next().value);
+  }
+  isAnnounced(launchId) {
+    if (this.announcedIds.has(launchId)) return true;
+    if (!this.o.announced(launchId)) return false;
+    this.remember(launchId);
+    return true;
   }
   /** The launches shown to clients, oldest first. */
   list() {
@@ -18223,6 +18363,10 @@ var PendingLaunches = class {
   }
   /** Keys for a waiting launch's pane; why not, in words for the person. */
   async answer(launchId, a2) {
+    if (this.isAnnounced(launchId)) {
+      this.announcedId(launchId);
+      return "its session has started: answer it there";
+    }
     const e = this.launches.get(launchId);
     if (!e || !e.shown) return "no launch waits under that ID";
     if (e.state !== WAITING) return e.state === ENDED ? "the agent has ended" : "PiRC stopped waiting for this launch";
@@ -18236,7 +18380,8 @@ var PendingLaunches = class {
     } catch (err) {
       return `the keys were not sent: ${err.message}`;
     }
-    this.again(launchId, 500);
+    if (e.reading) e.soon = true;
+    else this.again(launchId, AFTER_KEYS_MS);
     return void 0;
   }
   /** A launch no longer shown. */
@@ -18247,9 +18392,12 @@ var PendingLaunches = class {
     this.launches.delete(launchId);
     if (e.shown) this.o.changed();
   }
-  /** Every timer stopped (pircd stopping). */
+  /** Every timer stopped, and none set again (pircd stopping). */
   close() {
+    this.closed = true;
     for (const e of this.launches.values()) this.stop(e);
+    if (this.toldTimer !== void 0) this.clearTimer(this.toldTimer);
+    this.toldTimer = void 0;
   }
   stop(e) {
     if (e.timer !== void 0) this.clearTimer(e.timer);
@@ -18257,21 +18405,38 @@ var PendingLaunches = class {
   }
   again(launchId, ms3) {
     const e = this.launches.get(launchId);
-    if (!e || e.state !== WAITING) return;
+    if (!e || e.state !== WAITING || this.closed) return;
     this.stop(e);
     e.timer = this.setTimer(() => void this.tick(launchId), ms3);
   }
-  async tick(launchId) {
-    const e = this.launches.get(launchId);
-    if (!e || e.state !== WAITING) return;
-    e.timer = void 0;
-    if (this.o.announced(launchId)) {
-      this.launches.delete(launchId);
-      if (e.shown) this.o.changed();
+  // Clients told that a screen changed: at most once per READ_MS, however
+  // many launches wait.
+  screenChanged() {
+    if (this.toldTimer !== void 0 || this.closed) return;
+    const wait = this.toldAt + READ_MS - this.now();
+    if (wait <= 0) {
+      this.toldAt = this.now();
+      this.o.changed();
       return;
     }
-    if (e.reading) return this.again(launchId, READ_MS);
+    this.toldTimer = this.setTimer(() => {
+      this.toldTimer = void 0;
+      if (this.closed) return;
+      this.toldAt = this.now();
+      this.o.changed();
+    }, wait);
+  }
+  async tick(launchId) {
+    const e = this.launches.get(launchId);
+    if (!e || e.state !== WAITING || this.closed) return;
+    e.timer = void 0;
+    if (this.isAnnounced(launchId)) return this.announcedId(launchId);
+    if (e.reading) {
+      e.soon = true;
+      return;
+    }
     let changed = !e.shown;
+    let screen = false;
     e.shown = true;
     if (e.pane) {
       e.reading = true;
@@ -18282,7 +18447,7 @@ var PendingLaunches = class {
         } else {
           if (seen.screen !== e.screen) {
             e.screen = seen.screen;
-            changed = true;
+            screen = true;
           }
           e.screenAt = this.now();
           if (seen.ended) e.state = ENDED;
@@ -18292,21 +18457,22 @@ var PendingLaunches = class {
       } finally {
         e.reading = false;
       }
-      if (this.launches.get(launchId) !== e) return;
-      if (this.o.announced(launchId)) {
-        this.launches.delete(launchId);
-        this.o.changed();
-        return;
-      }
+      if (this.launches.get(launchId) !== e || this.closed) return;
+      if (this.isAnnounced(launchId)) return this.announcedId(launchId);
       if (e.state === ENDED) changed = true;
     }
     if (e.state === WAITING && this.now() - e.openedAt >= GIVE_UP_MS) {
       e.state = GAVE_UP;
       changed = true;
     }
-    if (e.state === WAITING) this.again(launchId, READ_MS);
+    const soon = e.soon;
+    e.soon = false;
+    if (e.state === WAITING) this.again(launchId, soon ? AFTER_KEYS_MS : READ_MS);
     else if (e.state === GAVE_UP || e.state === ENDED) this.o.log?.(`launch ${launchId}: ${e.state === ENDED ? "its agent ended before its session announced itself" : "no session announced itself; stopped watching its pane"}`);
-    if (changed) this.o.changed();
+    if (changed) {
+      this.toldAt = this.now();
+      this.o.changed();
+    } else if (screen) this.screenChanged();
   }
   // The oldest launches no longer waiting go first, past the most kept.
   trim() {
@@ -18560,7 +18726,7 @@ ${b2.value.past}`);
         const key2 = KEYS[v2.key];
         if (v2.key && !key2) return Promise.resolve(reject(INVALID2, `no key ${v2.key}`));
         if (key2 && (v2.text || v2.enter)) return Promise.resolve(reject(INVALID2, "a key or text, not both"));
-        return pending.answer(v2.launchId, key2 ? { key: key2 } : { text: v2.text, enter: v2.enter }).then((why) => why ? reject(INVALID2, why) : create(ComputerReplySchema));
+        return this.once(client, r2.idempotencyKey, () => pending.answer(v2.launchId, key2 ? { key: key2 } : { text: v2.text, enter: v2.enter }).then((why) => why ? reject(INVALID2, why) : create(ComputerReplySchema)));
       }
       case "restart":
       case "move":
@@ -18592,12 +18758,11 @@ ${b2.value.past}`);
     const f2 = this.o.folder(folder2);
     if ("problem" in f2) return reject(INVALID2, f2.problem);
     const c2 = this.computer();
-    const by = launcher || c2.launcher;
-    if (!known.headless && !c2.launchers.some((l2) => l2.id === by)) return reject(INVALID2, `no launcher ${by} on this computer`);
+    if (!known.headless && launcher && !c2.launchers.some((l2) => l2.id === launcher)) return reject(INVALID2, `no launcher ${launcher} on this computer`);
     const launchId = as?.launchId || this.o.newLaunchId();
     const manifest = this.o.model.agents().find((m2) => m2.agent?.id === agent) ?? this.o.known?.().find((m2) => m2.agent?.id === agent);
     try {
-      await this.o.launch({ agent, folder: folder2, path: f2.path, launcher: known.headless ? "" : by, name, resume, launchId, manifest, beside: as?.beside });
+      await this.o.launch({ agent, folder: folder2, path: f2.path, launcher: known.headless ? "" : launcher, name, resume, launchId, manifest, beside: as?.beside });
     } catch (e) {
       return reject(INVALID2, e.message);
     }
@@ -19054,8 +19219,8 @@ var Derivation = class {
       place: info?.place ? { kind: info.place.kind, group: info.place.group, groupNumber: info.place.groupNumber, window: info.place.window, windowNumber: info.place.windowNumber, pane: info.place.pane, display: info.place.display } : void 0,
       firstPrompt: info?.firstPrompt ?? "",
       requests: this.requests(s2),
-      launcher: launcher?.id ?? "",
-      launcherLabel: launcher?.name ?? "",
+      launcher: c2.launcher,
+      launcherLabel: launcher?.name ?? c2.launcher,
       launchId: info?.launchId ?? "",
       questions: s2.requests.map(questionOf),
       notice: notice && NOTICE[notice.kind] ? { number: notice.number, kind: NOTICE[notice.kind], text: notice.text } : void 0,
@@ -19421,9 +19586,9 @@ var QUIT_MS = 5e3;
 var TERM_MS = 5e3;
 var POLL_MS = 100;
 var PROMPT_MS = 300;
-var SHELLS = /* @__PURE__ */ new Set(["sh", "bash", "zsh", "fish", "dash", "ksh", "mksh", "oksh", "yash"]);
-function isShell(name) {
-  return SHELLS.has(basename3(name.replace(/^-/, "")));
+var SHELLS2 = /* @__PURE__ */ new Set(["sh", "bash", "zsh", "fish", "dash", "ksh", "mksh", "oksh", "yash"]);
+function isShell2(name) {
+  return SHELLS2.has(basename3(name.replace(/^-/, "")));
 }
 var runTool2 = (cmd, args, env) => new Promise(
   (resolve3, reject2) => execFile4(cmd, args, { env, timeout: TOOL_MS, encoding: "utf8" }, (err, out, stderr) => err ? reject2(new Error((stderr || err.message).trim().split("\n")[0])) : resolve3(out))
@@ -19573,7 +19738,7 @@ var Relocator = class {
     const viaShell = async (root) => {
       if (!root(parent.ppid)) return void 0;
       const p2 = await this.processOf(parent.ppid);
-      if (!p2 || !isShell(p2.name)) return void 0;
+      if (!p2 || !isShell2(p2.name)) return void 0;
       return /(^|\s)-[a-z]*c[a-z]*(\s|$)/.test(p2.args?.replace(/^\S+/, "") ?? "") ? "script" : "typed";
     };
     const howOf = (via, root) => via === "typed" ? "typed" : via === "script" || root ? "replaced" : "beside";
@@ -19802,8 +19967,8 @@ var Relocator = class {
     }
     if (g2.kind === "tmux") {
       const tmux = this.tmux(r2);
-      const pane2 = (await this.run(tmux, ["-S", g2.server, "new-window", "-d", "-P", "-F", "#{pane_id}", "-t", `${g2.target}:`, ...name ? ["-n", name.replaceAll("#", "##")] : [], "-c", s2.folder.replaceAll("#", "##"), ...vars2(s2.env), "--", ...s2.command], e)).trim();
-      return pane2 ? { kind: "tmux", tmux, server: ["-S", g2.server], pane: pane2, env: e } : void 0;
+      const opened = tmuxOpened(await this.run(tmux, ["-S", g2.server, "new-window", "-d", "-P", "-F", TMUX_OPENED, "-t", `${g2.target}:`, ...name ? ["-n", name.replaceAll("#", "##")] : [], "-c", s2.folder.replaceAll("#", "##"), ...vars2(s2.env), "--", ...s2.command], e));
+      return opened.pane ? { kind: "tmux", tmux, server: ["-S", g2.server], ...opened, env: e } : void 0;
     }
     const pane = herdrOpened(await this.herdrAsk(g2.server, "layout.apply", { workspace_id: g2.target, ...name ? { tab_label: name } : {}, focus: false, root: { type: "pane", cwd: s2.folder, command: s2.command, env: s2.env } }));
     return pane ? { kind: "herdr", socket: g2.server, pane } : void 0;
@@ -20156,7 +20321,7 @@ var Carry = class {
       pircdVersion: version,
       model: this.model,
       launchers: () => o2.machine?.launchers(path2()) ?? [],
-      launcher: () => o2.machine?.defaultLauncher(path2()) ?? "",
+      launcher: () => o2.machine?.defaultLauncher(this.newestReport()) ?? "",
       folder: (g2) => checkFolder(g2),
       launch: (l2) => this.launchAgent(l2),
       newLaunchId: () => randomBytes6(8).toString("hex"),
@@ -20266,6 +20431,7 @@ var Carry = class {
   modelSession(e) {
     const key2 = `${e.instance}
 ${e.session}`;
+    if (e.kind !== "ended" && e.state.info?.launchId) this.launches?.announcedId(e.state.info.launchId);
     const carried = this.mode === 1 /* CARRIED */;
     if (e.kind === "new") {
       const d2 = new Derivation(e.instance, e.session, { computer: () => this.service.computer(), budget: () => this.hosted?.maxPayloadBytes ?? HOSTED_PAYLOAD_BYTES, v2: () => !(this.hosted instanceof SelfRelay) || this.hosted.v2On }, this.seqBase());
@@ -20532,6 +20698,7 @@ ${who}
         let pushed = k2.value.pushed;
         if (before && before.pushed > pushed) pushed = before.pushed;
         pi.sessions.set(k2.value.sessionId, { bytes: k2.value.announcement, announcement: a2, pushed });
+        if (a2.launchId) this.launches?.announcedId(a2.launchId);
         pi.at = ++this.seq;
         return this.announceOne(pi.instanceId, k2.value.sessionId);
       }
@@ -21048,10 +21215,9 @@ var Machine = class {
     ];
     return all.filter((l2) => onPath(l2.id, path2));
   }
-  defaultLauncher(path2) {
-    const s2 = this.o.setting();
-    if ("kind" in s2 && (s2.kind === "rex" || s2.kind === "tmux" || s2.kind === "herdr")) return s2.kind;
-    return this.launchers(path2)[0]?.id ?? "";
+  /** The launcher a launch naming none would use, beside the newest pi reporting: the setting's, as it would decide. */
+  defaultLauncher(newest) {
+    return this.o.launching.describe(this.o.setting(), newest ?? this.alone(void 0)).name;
   }
   // A launch the pircd before this one began and did not answer: it
   // counts if its pi is announced in time.
@@ -21569,7 +21735,7 @@ var EXIT_RESTART = 75;
 
 // extension/src/pircd-cli.ts
 var DAY_MS2 = 24 * 60 * 60 * 1e3;
-var VERSION = true ? "0.7.1-test.49" : "dev";
+var VERSION = true ? "0.7.1-test.50" : "dev";
 function main() {
   process.umask(63);
   const config = configPath();
