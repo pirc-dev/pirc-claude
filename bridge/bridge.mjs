@@ -16844,6 +16844,10 @@ var Subagents = class {
       if (this.bus === bus) this.bus = void 0;
     };
   }
+  /** The session shut down: its bus takes no more posts. */
+  shutdown() {
+    this.bus = void 0;
+  }
   /** Stops a subagent; a workflow run is stopped at the computer. */
   async stop(id) {
     const k2 = this.kids.get(id);
@@ -16881,18 +16885,29 @@ var Subagents = class {
     const bus = this.bus;
     if (!bus) return done(new Error("pi-subagents is not here"));
     const requestId = randomUUID();
+    let off;
+    try {
+      off = bus.on(`${channel}:reply:${requestId}`, (r2) => {
+        off();
+        clearTimeout(timer);
+        if (isRecord(r2) && r2.success === true) done(r2.data);
+        else done(new Error(isRecord(r2) && str(r2.error) || "pi-subagents refused it"));
+      });
+    } catch {
+      return done(new Error("pi is reloading: try again in a moment"));
+    }
     const timer = setTimeout(() => {
       off();
       done(new Error("pi-subagents did not answer"));
     }, wait);
     timer.unref?.();
-    const off = bus.on(`${channel}:reply:${requestId}`, (r2) => {
+    try {
+      bus.emit(channel, { requestId, ...body });
+    } catch {
       off();
       clearTimeout(timer);
-      if (isRecord(r2) && r2.success === true) done(r2.data);
-      else done(new Error(isRecord(r2) && str(r2.error) || "pi-subagents refused it"));
-    });
-    bus.emit(channel, { requestId, ...body });
+      done(new Error("pi is reloading: try again in a moment"));
+    }
   }
   // What runs now, asked afresh: pi-subagents answers when it is loaded,
   // and not at all when it is not. Its answer is as things stood when it
@@ -17593,6 +17608,9 @@ function answerValue(q2, a2) {
 // extension/src/pi/background.ts
 import { randomUUID as randomUUID2 } from "node:crypto";
 var STOP_WAIT_MS2 = 8e3;
+var RESYNC_MS = 3e3;
+var TASKS_MAX = 50;
+var PREFIX = "bg:";
 var TITLE_MAX = 200;
 var DETAIL_MAX = 300;
 var isRecord2 = (v2) => typeof v2 === "object" && v2 !== null && !Array.isArray(v2);
@@ -17607,12 +17625,19 @@ var Background = class {
     this.changed = changed;
   }
   changed;
+  // By the task's own id.
   kids = /* @__PURE__ */ new Map();
+  // The resync each task was last sent in.
+  seen = /* @__PURE__ */ new Map();
+  resyncs = 0;
+  resyncTimer;
   bus;
   /** The tasks running now, oldest first. */
   list() {
     return [...this.kids.values()];
   }
+  /** Listens on a copy of the extension's bus. What is listed stays: a
+   * /reload keeps it until the session starts (sessionStarted). */
   listen(bus) {
     this.bus = bus;
     const offs = [
@@ -17621,42 +17646,83 @@ var Background = class {
         if (isRecord2(d2)) this.remove(str2(d2.id));
       })
     ];
-    bus.emit("background:list", {});
     return () => {
       for (const off of offs) off();
       if (this.bus === bus) this.bus = void 0;
-      if (this.kids.size) {
-        this.kids.clear();
-        this.changed();
-      }
     };
   }
+  /** A session started (or restarted after /reload): every extension is
+   * asked for its tasks, and those none sends within RESYNC_MS are gone. */
+  sessionStarted() {
+    const bus = this.bus;
+    if (!bus) return;
+    const round = ++this.resyncs;
+    try {
+      bus.emit("background:list", {});
+    } catch {
+      return;
+    }
+    clearTimeout(this.resyncTimer);
+    this.resyncTimer = setTimeout(() => {
+      let dropped = false;
+      for (const id of [...this.kids.keys()]) {
+        if ((this.seen.get(id) ?? 0) >= round) continue;
+        this.kids.delete(id);
+        this.seen.delete(id);
+        dropped = true;
+      }
+      if (dropped) this.changed();
+    }, RESYNC_MS);
+    this.resyncTimer.unref?.();
+  }
+  /** The session shut down: its bus takes no more posts. A /reload's tasks
+   * stay listed for the next copy to confirm; any other ends them all. */
+  shutdown(reason) {
+    this.bus = void 0;
+    clearTimeout(this.resyncTimer);
+    if (reason === "reload" || !this.kids.size) return;
+    this.kids.clear();
+    this.seen.clear();
+    this.changed();
+  }
   /** Asks the task's owner to stop it. */
-  stop(id) {
+  stop(childId) {
+    const id = childId.startsWith(PREFIX) ? childId.slice(PREFIX.length) : "";
     const k2 = this.kids.get(id);
     if (!k2) return Promise.reject(new Gone("that task has ended"));
     if (!k2.canStop) return Promise.reject(new Error("this task is stopped at the computer"));
     const bus = this.bus;
-    if (!bus) return Promise.reject(new Gone("that task has ended"));
+    if (!bus) return Promise.reject(new Error("pi is reloading: try again in a moment"));
     return new Promise((resolve4, reject) => {
       const requestId = randomUUID2();
+      let off;
+      try {
+        off = bus.on(`background:stop:reply:${requestId}`, (r2) => {
+          off();
+          clearTimeout(timer);
+          if (isRecord2(r2) && r2.success === true) return resolve4();
+          const why = isRecord2(r2) && str2(r2.error) || "the extension running it refused";
+          if (!this.kids.has(id) || isRecord2(r2) && r2.ended === true) {
+            this.remove(id);
+            return reject(new Gone("that task has ended"));
+          }
+          reject(new Error(why));
+        });
+      } catch {
+        return reject(new Error("pi is reloading: try again in a moment"));
+      }
       const timer = setTimeout(() => {
         off();
         reject(new Error("the extension running it did not answer"));
       }, STOP_WAIT_MS2);
       timer.unref?.();
-      const off = bus.on(`background:stop:reply:${requestId}`, (r2) => {
+      try {
+        bus.emit("background:stop", { id, requestId });
+      } catch {
         off();
         clearTimeout(timer);
-        if (isRecord2(r2) && r2.success === true) return resolve4();
-        const why = isRecord2(r2) && str2(r2.error) || "the extension running it refused";
-        if (!this.kids.has(id) || isRecord2(r2) && r2.ended === true) {
-          this.remove(id);
-          return reject(new Gone("that task has ended"));
-        }
-        reject(new Error(why));
-      });
-      bus.emit("background:stop", { id, requestId });
+        reject(new Error("pi is reloading: try again in a moment"));
+      }
     });
   }
   message(_id, _text) {
@@ -17667,8 +17733,10 @@ var Background = class {
     const id = str2(d2.id);
     if (!id) return;
     const held = this.kids.get(id);
+    if (!held && this.kids.size >= TASKS_MAX) return;
+    this.seen.set(id, this.resyncs);
     this.kids.set(id, {
-      id,
+      id: `${PREFIX}${id}`,
       kind: 4,
       title: line(str2(d2.title), TITLE_MAX) || held?.title || "Background task",
       detail: typeof d2.detail === "string" ? line(d2.detail, DETAIL_MAX) : held?.detail ?? "",
@@ -17681,6 +17749,7 @@ var Background = class {
     this.changed();
   }
   remove(id) {
+    this.seen.delete(id);
     if (this.kids.delete(id)) this.changed();
   }
 };
@@ -24778,7 +24847,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.7.1-test.47" : "dev";
+var VERSION = true ? "0.7.1-test.48" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
