@@ -6221,7 +6221,7 @@ function createFileRegistry(...args) {
 function createBaseRegistry() {
   const types = /* @__PURE__ */ new Map();
   const extendees = /* @__PURE__ */ new Map();
-  const files = /* @__PURE__ */ new Map();
+  const files2 = /* @__PURE__ */ new Map();
   return {
     kind: "registry",
     types,
@@ -6230,10 +6230,10 @@ function createBaseRegistry() {
       return types.values();
     },
     get files() {
-      return files.values();
+      return files2.values();
     },
     addFile(file, skipTypes, withDeps) {
-      files.set(file.proto.name, file);
+      files2.set(file.proto.name, file);
       if (!skipTypes) {
         for (const type of nestedTypes(file)) {
           this.add(type);
@@ -6263,7 +6263,7 @@ function createBaseRegistry() {
       return types.get(typeName);
     },
     getFile(fileName) {
-      return files.get(fileName);
+      return files2.get(fileName);
     },
     getMessage(typeName) {
       const t2 = types.get(typeName);
@@ -8169,7 +8169,7 @@ function extensionsEquals(a2, b2, opts) {
 }
 
 // protocol/gen/pirc/v2alpha1/session_pb.ts
-var file_pirc_v2alpha1_session = /* @__PURE__ */ fileDesc("ChtwaXJjL3YyYWxwaGExL3Nlc3Npb24ucHJvdG8SDXBpcmMudjJhbHBoYTEi6AQKDFNlc3Npb25TdGF0ZRIoCgRpbmZvGAEgASgLMhoucGlyYy52MmFscGhhMS5TZXNzaW9uSW5mbxIlCgdlbnRyaWVzGA8gAygLMhQucGlyYy52MmFscGhhMS5FbnRyeRIMCgRsZWFmGBAgASgJEkIKDGNoaWxkX2xlYXZlcxgRIAMoCzIsLnBpcmMudjJhbHBoYTEuU2Vzc2lvblN0YXRlLkNoaWxkTGVhdmVzRW50cnkSIQoEbGl2ZRgSIAEoCzITLnBpcmMudjJhbHBoYTEuTGl2ZRIoCghyZXF1ZXN0cxgDIAMoCzIWLnBpcmMudjJhbHBoYTEuUmVxdWVzdBIpCghzZXR0aW5ncxgEIAEoCzIXLnBpcmMudjJhbHBoYTEuU2V0dGluZ3MSIwoFcXVldWUYBSABKAsyFC5waXJjLnYyYWxwaGExLlF1ZXVlEicKB2FjdGlvbnMYBiABKAsyFi5waXJjLnYyYWxwaGExLkFjdGlvbnMSJQoGcGFuZWxzGAcgASgLMhUucGlyYy52MmFscGhhMS5QYW5lbHMSJgoIY2hpbGRyZW4YCCADKAsyFC5waXJjLnYyYWxwaGExLkNoaWxkEikKCGNvbW1hbmRzGAkgASgLMhcucGlyYy52MmFscGhhMS5Db21tYW5kcxIjCgV1c2FnZRgKIAEoCzIULnBpcmMudjJhbHBoYTEuVXNhZ2UaMgoQQ2hpbGRMZWF2ZXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBSgQIAhADSgQICxAMSgQIDBANSgQIDRAOSgQIDhAPIscBCgRMaXZlEiUKB3JlcGxpZXMYASADKAsyFC5waXJjLnYyYWxwaGExLkVudHJ5Ei0KBXRvb2xzGAIgAygLMh4ucGlyYy52MmFscGhhMS5MaXZlLlRvb2xzRW50cnkSIgoFcGxhbnMYAyADKAsyEy5waXJjLnYyYWxwaGExLlBsYW4aRQoKVG9vbHNFbnRyeRILCgNrZXkYASABKAkSJgoFdmFsdWUYAiABKAsyFy5waXJjLnYyYWxwaGExLkxpdmVUb29sOgI4ASJ2CghMaXZlVG9vbBIOCgZzdGF0dXMYASABKA0SDgoGb3V0cHV0GAIgASgJEhIKCm91dHB1dF9jdXQYBiABKAgSEAoIY2hpbGRfaWQYAyABKAkSEwoLY2FuY2VsbGFibGUYBCABKAgSDwoHdHVybl9pZBgFIAEoCSLmBQoMU2Vzc2lvbkV2ZW50EioKBGluZm8YASABKAsyGi5waXJjLnYyYWxwaGExLlNlc3Npb25JbmZvSAASKwoIYXBwZW5kZWQYESABKAsyFy5waXJjLnYyYWxwaGExLkFwcGVuZGVkSAASJQoFbW92ZWQYEiABKAsyFC5waXJjLnYyYWxwaGExLk1vdmVkSAASIwoEbGl2ZRgTIAEoCzITLnBpcmMudjJhbHBoYTEuTGl2ZUgAEi4KCnJlcGx5X3RleHQYFCABKAsyGC5waXJjLnYyYWxwaGExLlJlcGx5VGV4dEgAEikKB3JlcXVlc3QYBiABKAsyFi5waXJjLnYyYWxwaGExLlJlcXVlc3RIABI2Cg5yZXF1ZXN0X2Nsb3NlZBgHIAEoCzIcLnBpcmMudjJhbHBoYTEuUmVxdWVzdENsb3NlZEgAEisKCHNldHRpbmdzGAggASgLMhcucGlyYy52MmFscGhhMS5TZXR0aW5nc0gAEiUKBXF1ZXVlGAkgASgLMhQucGlyYy52MmFscGhhMS5RdWV1ZUgAEikKB2FjdGlvbnMYCiABKAsyFi5waXJjLnYyYWxwaGExLkFjdGlvbnNIABInCgZwYW5lbHMYCyABKAsyFS5waXJjLnYyYWxwaGExLlBhbmVsc0gAEiUKBWNoaWxkGAwgASgLMhQucGlyYy52MmFscGhhMS5DaGlsZEgAEjQKDWNoaWxkX3JlbW92ZWQYDSABKAsyGy5waXJjLnYyYWxwaGExLkNoaWxkUmVtb3ZlZEgAEisKCGNvbW1hbmRzGA4gASgLMhcucGlyYy52MmFscGhhMS5Db21tYW5kc0gAEiUKBXVzYWdlGA8gASgLMhQucGlyYy52MmFscGhhMS5Vc2FnZUgAEiUKBWVuZGVkGBAgASgLMhQucGlyYy52MmFscGhhMS5FbmRlZEgAQgYKBGJvZHlKBAgCEANKBAgDEARKBAgEEAVKBAgFEAYidAoIQXBwZW5kZWQSJQoHZW50cmllcxgBIAMoCzIULnBpcmMudjJhbHBoYTEuRW50cnkSDAoEbGVhZhgCIAEoCRIQCghjaGlsZF9pZBgDIAEoCRIhCgRsaXZlGAQgASgLMhMucGlyYy52MmFscGhhMS5MaXZlIj4KBU1vdmVkEgwKBGxlYWYYASABKAkSEAoIY2hpbGRfaWQYAiABKAkSFQoNY29tcG9zZXJfdGV4dBgDIAEoCSJJCgRQYWdlEgwKBHVwdG8YASABKAkSJQoHZW50cmllcxgCIAMoCzIULnBpcmMudjJhbHBoYTEuRW50cnkSDAoEbW9yZRgDIAEoCCJICglSZXBseVRleHQSEAoIcmVwbHlfaWQYASABKAkSDQoFYmxvY2sYAiABKA0SDAoEa2luZBgDIAEoDRIMCgR0ZXh0GAQgASgJIlkKDVJlcXVlc3RDbG9zZWQSEgoKcmVxdWVzdF9pZBgBIAEoCRIPCgdvdXRjb21lGAIgASgNEhMKC2Fuc3dlcmVkX2J5GAMgASgJEg4KBnJlYXNvbhgEIAEoCSIgCgxDaGlsZFJlbW92ZWQSEAoIY2hpbGRfaWQYASABKAkiPQoFRW5kZWQSDgoGcmVhc29uGAEgASgNEhMKC3JlcGxhY2VkX2J5GAIgASgJEg8KB21lc3NhZ2UYAyABKAkilwUKC1Nlc3Npb25JbmZvEhIKCnNlc3Npb25faWQYASABKAkSEAoIcmVwbGFjZXMYAiABKAkSIwoFYWdlbnQYAyABKAsyFC5waXJjLnYyYWxwaGExLkFnZW50EgwKBG5hbWUYBCABKAkSDQoFdGl0bGUYBSABKAkSFAoMZmlyc3RfcHJvbXB0GAYgASgJEg4KBmZvbGRlchgHIAEoCRIPCgdydW5zX2F0GAggASgNEhIKCnN0YXJ0ZWRfYXQYCSABKAMSIwoFc3RhdGUYCiABKAsyFC5waXJjLnYyYWxwaGExLlN0YXRlEiUKBmxhdGVzdBgLIAEoCzIVLnBpcmMudjJhbHBoYTEuTGF0ZXN0EhUKDW9wZW5fcmVxdWVzdHMYFCABKA0SEQoEY29zdBgVIAEoAUgAiAEBEhAKCGN1cnJlbmN5GBYgASgJEhcKD2NvbnRleHRfcGVyY2VudBgXIAEoDRITCgttb2RlbF9sYWJlbBgMIAEoCRIUCgxlZmZvcnRfbGFiZWwYDSABKAkSJQoGbm90aWNlGA4gASgLMhUucGlyYy52MmFscGhhMS5Ob3RpY2USEgoKZGVsaXZlcmllcxgPIAMoDRIXCg9oaXN0b3J5X3BhcnRpYWwYECABKAgSEQoJbGF1bmNoX2lkGBEgASgJEiMKBXBsYWNlGBIgASgLMhQucGlyYy52MmFscGhhMS5QbGFjZRINCgVtdXRlZBgTIAEoCBIPCgdwYXN0X2lkGBggASgJEg4KBnBpbm5lZBgZIAEoARIOCgZoaWRkZW4YGiABKAgSDwoHcmVhZF9hdBgbIAEoAxIjCgVkb2luZxgcIAEoCzIULnBpcmMudjJhbHBoYTEuRG9pbmdCBwoFX2Nvc3QiJgoFRG9pbmcSDAoEa2luZBgBIAEoDRIPCgdzdW1tYXJ5GAIgASgJIjAKBkxhdGVzdBIMCgRmcm9tGAEgASgNEgwKBHRleHQYAiABKAkSCgoCYXQYAyABKAMirQEKBVBsYWNlEgwKBGtpbmQYASABKAkSDQoFZ3JvdXAYAiABKAkSGQoMZ3JvdXBfbnVtYmVyGAMgASgNSACIAQESDgoGd2luZG93GAQgASgJEhoKDXdpbmRvd19udW1iZXIYBSABKA1IAYgBARIMCgRwYW5lGAYgASgJEg8KB2Rpc3BsYXkYByABKAlCDwoNX2dyb3VwX251bWJlckIQCg5fd2luZG93X251bWJlciJLCgVBZ2VudBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEg8KB3ZlcnNpb24YAyABKAkSFwoPYWRhcHRlcl92ZXJzaW9uGAQgASgJInQKBVN0YXRlEg4KBnN0YXR1cxgBIAEoDRITCgt3YWl0aW5nX2ZvchgCIAEoDRIUCgx3YWl0aW5nX3RleHQYAyABKAkSEwoLc3RvcF9yZWFzb24YBCABKA0SDQoFZXJyb3IYBSABKAkSDAoEdHVybhgGIAEoCCI0CgZOb3RpY2USDgoGbnVtYmVyGAEgASgEEgwKBGtpbmQYAiABKA0SDAoEdGV4dBgDIAEoCSKBBAoFRW50cnkSCgoCaWQYASABKAkSDgoGcGFyZW50GAIgASgJEhAKCGNoaWxkX2lkGAMgASgJEgoKAmF0GAQgASgDEg8KB3R1cm5faWQYBSABKAkSDQoFdGl0bGUYBiABKAkSDAoEdGV4dBgHIAEoCRINCgVhc2lkZRgIIAEoCBILCgNjdXQYCSABKAgSKgoEdXNlchgKIAEoCzIaLnBpcmMudjJhbHBoYTEuVXNlck1lc3NhZ2VIABIsCgVhZ2VudBgLIAEoCzIbLnBpcmMudjJhbHBoYTEuQWdlbnRNZXNzYWdlSAASJwoEY2FsbBgMIAEoCzIXLnBpcmMudjJhbHBoYTEuVG9vbENhbGxIABIrCgZyZXN1bHQYDSABKAsyGS5waXJjLnYyYWxwaGExLlRvb2xSZXN1bHRIABItCgljb21wYWN0ZWQYDiABKAsyGC5waXJjLnYyYWxwaGExLkNvbXBhY3RlZEgAEjYKDmJyYW5jaF9zdW1tYXJ5GA8gASgLMhwucGlyYy52MmFscGhhMS5CcmFuY2hTdW1tYXJ5SAASLAoHY29tbWFuZBgQIAEoCzIZLnBpcmMudjJhbHBoYTEuQ29tbWFuZFJ1bkgAEicKBmN1c3RvbRgRIAEoCzIVLnBpcmMudjJhbHBoYTEuQ3VzdG9tSABCBgoEa2luZCKUAQoLVXNlck1lc3NhZ2USDAoEdGV4dBgBIAEoCRIuCgthdHRhY2htZW50cxgCIAMoCzIZLnBpcmMudjJhbHBoYTEuQXR0YWNobWVudBIMCgRmcm9tGAMgASgNEg4KBmNsaWVudBgEIAEoCRIQCghkZWxpdmVyeRgFIAEoDRIXCg9pZGVtcG90ZW5jeV9rZXkYBiABKAkiWQoKQXR0YWNobWVudBIMCgRuYW1lGAEgASgJEhIKCm1lZGlhX3R5cGUYAiABKAkSDAoEc2l6ZRgDIAEoBBILCgNyZWYYBCABKAkSDgoGaW5saW5lGAUgASgMIu4BCgxBZ2VudE1lc3NhZ2USMQoGYmxvY2tzGAEgAygLMiEucGlyYy52MmFscGhhMS5BZ2VudE1lc3NhZ2UuQmxvY2sSDQoFbW9kZWwYAiABKAkSEwoLc3RvcF9yZWFzb24YAyABKA0SDQoFZXJyb3IYBCABKAkSKAoFdXNhZ2UYBSABKAsyGS5waXJjLnYyYWxwaGExLlRva2VuVXNhZ2USKQoGaW1hZ2VzGAYgAygLMhkucGlyYy52MmFscGhhMS5BdHRhY2htZW50GiMKBUJsb2NrEgwKBGtpbmQYASABKA0SDAoEdGV4dBgCIAEoCSJwCgpUb2tlblVzYWdlEg0KBWlucHV0GAEgASgEEg4KBm91dHB1dBgCIAEoBBISCgpjYWNoZV9yZWFkGAMgASgEEhMKC2NhY2hlX3dyaXRlGAQgASgEEhEKBGNvc3QYBSABKAFIAIgBAUIHCgVfY29zdCKzAQoIVG9vbENhbGwSDAoEbmFtZRgBIAEoCRIMCgRraW5kGAIgASgNEg8KB3N1bW1hcnkYBCABKAkSDQoFaW5wdXQYBSABKAkSEQoJaW5wdXRfY3V0GAYgASgIEg0KBXBhdGhzGAogAygJEhMKC2Rlc2NyaXB0aW9uGBAgASgJSgQIAxAESgQIBxAISgQICBAJSgQICRAKSgQICxAMSgQIDBANSgQIDRAOSgQIDhAPSgQIDxAQIvUBCgpUb29sUmVzdWx0Eg8KB2NhbGxfaWQYASABKAkSDgoGc3RhdHVzGAIgASgNEg4KBm91dHB1dBgDIAEoCRISCgpvdXRwdXRfY3V0GAQgASgIEioKB2NoYW5nZXMYBSADKAsyGS5waXJjLnYyYWxwaGExLkZpbGVDaGFuZ2USEwoLZHVyYXRpb25fbXMYBiABKAMSFgoJZXhpdF9jb2RlGAcgASgFSACIAQESKQoGaW1hZ2VzGAggAygLMhkucGlyYy52MmFscGhhMS5BdHRhY2htZW50EhAKCGNoaWxkX2lkGAkgASgJQgwKCl9leGl0X2NvZGUifQoKRmlsZUNoYW5nZRIMCgRwYXRoGAEgASgJEgwKBGtpbmQYAiABKA0SEQoJbW92ZV9wYXRoGAMgASgJEg0KBWFkZGVkGAQgASgNEg8KB3JlbW92ZWQYBSABKA0SDQoFcGF0Y2gYBiABKAkSEQoJcGF0Y2hfY3V0GAcgASgIIoYBCgRQbGFuEg8KB3BsYW5faWQYASABKAkSJwoFc3RlcHMYAiADKAsyGC5waXJjLnYyYWxwaGExLlBsYW4uU3RlcBIQCghkb2N1bWVudBgDIAEoCRIMCgRwYXRoGAQgASgJGiQKBFN0ZXASDAoEdGV4dBgBIAEoCRIOCgZzdGF0dXMYAiABKA0ibgoJQ29tcGFjdGVkEg8KB3N1bW1hcnkYASABKAkSFQoNdG9rZW5zX2JlZm9yZRgCIAEoBBIUCgx0b2tlbnNfYWZ0ZXIYAyABKAQSDwoHdHJpZ2dlchgEIAEoDRISCgpmaXJzdF9rZXB0GAUgASgJIjEKDUJyYW5jaFN1bW1hcnkSDwoHc3VtbWFyeRgBIAEoCRIPCgdmcm9tX2lkGAIgASgJIkwKCkNvbW1hbmRSdW4SDAoEbmFtZRgBIAEoCRIMCgRhcmdzGAIgASgJEg4KBm91dHB1dBgDIAEoCRISCgpvdXRwdXRfY3V0GAQgASgIIlQKBkN1c3RvbRINCgVsYWJlbBgBIAEoCRIQCghtYXJrZG93bhgCIAEoCRIpCgZpbWFnZXMYAyADKAsyGS5waXJjLnYyYWxwaGExLkF0dGFjaG1lbnQigwMKB1JlcXVlc3QSCgoCaWQYASABKAkSEAoIZW50cnlfaWQYAiABKAkSEAoIY2hpbGRfaWQYAyABKAkSDQoFdGl0bGUYBCABKAkSDAoEdGV4dBgFIAEoCRISCgpleHBpcmVzX2F0GAYgASgDEhAKCGJsb2NraW5nGAcgASgIEhMKC2F0X2NvbXB1dGVyGAggASgIEhAKCHJldmlzaW9uGAkgASgNEi8KCnBlcm1pc3Npb24YCiABKAsyGS5waXJjLnYyYWxwaGExLlBlcm1pc3Npb25IABIjCgRmb3JtGAsgASgLMhMucGlyYy52MmFscGhhMS5Gb3JtSAASJwoGcGlja2VyGAwgASgLMhUucGlyYy52MmFscGhhMS5QaWNrZXJIABIlCgN1cmwYDSABKAsyFi5waXJjLnYyYWxwaGExLk9wZW5VcmxIABIwCgtwbGFuX3JldmlldxgOIAEoCzIZLnBpcmMudjJhbHBoYTEuUGxhblJldmlld0gAQgYKBGtpbmQilAEKBk9wdGlvbhIKCgJpZBgBIAEoCRINCgVsYWJlbBgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIMCgRraW5kGAQgASgNEgwKBHJ1bGUYBSABKAkSDgoGZWZmZWN0GAYgASgJEhMKC2F0X2NvbXB1dGVyGAggASgIEhMKC3Rha2VzX3JlcGx5GAkgASgISgQIBxAIIqEBCgpQZXJtaXNzaW9uEg8KB3N1YmplY3QYASABKA0SDgoGdGFyZ2V0GAIgASgJEg4KBmZvbGRlchgDIAEoCRIqCgdjaGFuZ2VzGAQgAygLMhkucGlyYy52MmFscGhhMS5GaWxlQ2hhbmdlEiYKB29wdGlvbnMYBSADKAsyFS5waXJjLnYyYWxwaGExLk9wdGlvbhIOCgZyZWFzb24YBiABKAki1QEKBEZvcm0SLwoJcXVlc3Rpb25zGAEgAygLMhwucGlyYy52MmFscGhhMS5Gb3JtLlF1ZXN0aW9uGpsBCghRdWVzdGlvbhIKCgJpZBgBIAEoCRIOCgZoZWFkZXIYAiABKAkSDAoEdGV4dBgDIAEoCRIMCgRraW5kGAQgASgNEiYKB29wdGlvbnMYBSADKAsyFS5waXJjLnYyYWxwaGExLk9wdGlvbhINCgVvdGhlchgGIAEoCBIOCgZzZWNyZXQYByABKAgSEAoIcmVxdWlyZWQYCCABKAgiPwoGUGlja2VyEiYKB2VudHJpZXMYASADKAsyFS5waXJjLnYyYWxwaGExLk9wdGlvbhINCgVvdGhlchgCIAEoCCIWCgdPcGVuVXJsEgsKA3VybBgBIAEoCSJlCgpQbGFuUmV2aWV3EgwKBHBsYW4YASABKAkSDAoEcGF0aBgCIAEoCRImCgdvcHRpb25zGAMgAygLMhUucGlyYy52MmFscGhhMS5PcHRpb24SEwoLdGFrZXNfcmVwbHkYBCABKAgiNAoIU2V0dGluZ3MSKAoIc2V0dGluZ3MYASADKAsyFi5waXJjLnYyYWxwaGExLlNldHRpbmcitAEKB1NldHRpbmcSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIQCghjYXRlZ29yeRgDIAEoDRINCgVzY29wZRgEIAEoDRIMCgRraW5kGAUgASgNEisKBnZhbHVlcxgGIAMoCzIbLnBpcmMudjJhbHBoYTEuU2V0dGluZ1ZhbHVlEg8KB2N1cnJlbnQYByABKAkSDQoFa25vd24YCCABKAgSEwoLYXRfY29tcHV0ZXIYCSABKAginAEKDFNldHRpbmdWYWx1ZRIKCgJpZBgBIAEoCRINCgVsYWJlbBgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRINCgVncm91cBgEIAEoCRIRCglyZWFzb25pbmcYBSABKAgSFgoOY29udGV4dF93aW5kb3cYBiABKAQSDgoGaW1hZ2VzGAcgASgIEhIKCmZvcl9tb2RlbHMYCCADKAkiRQoFUXVldWUSKgoHZW50cmllcxgBIAMoCzIZLnBpcmMudjJhbHBoYTEuUXVldWVFbnRyeRIQCghjb21wbGV0ZRgCIAEoCCJaCgpRdWV1ZUVudHJ5EgoKAmlkGAEgASgJEgwKBHRleHQYAiABKAkSEAoIZGVsaXZlcnkYAyABKA0SEAoIZWRpdGFibGUYBCABKAgSDgoGY2xpZW50GAUgASgJIjEKB0FjdGlvbnMSJgoHYWN0aW9ucxgBIAMoCzIVLnBpcmMudjJhbHBoYTEuQWN0aW9uInYKBkFjdGlvbhIKCgJpZBgBIAEoCRINCgVsYWJlbBgCIAEoCRIRCglhdmFpbGFibGUYAyABKAgSGgoSdW5hdmFpbGFibGVfcmVhc29uGAQgASgJEhMKC2F0X2NvbXB1dGVyGAUgASgIEg0KBXRha2VzGAYgAygNIoYBCgZQYW5lbHMSJgoHd2lkZ2V0cxgBIAMoCzIVLnBpcmMudjJhbHBoYTEuV2lkZ2V0EicKCHN0YXR1c2VzGAIgAygLMhUucGlyYy52MmFscGhhMS5TdGF0dXMSKwoHbm90aWNlcxgDIAMoCzIaLnBpcmMudjJhbHBoYTEuUGFuZWxOb3RpY2UiSAoLUGFuZWxOb3RpY2USCgoCaWQYASABKAkSEAoIc2V2ZXJpdHkYAiABKA0SDQoFdGl0bGUYAyABKAkSDAoEdGV4dBgEIAEoCSI3CgZXaWRnZXQSCwoDa2V5GAEgASgJEg0KBWxpbmVzGAIgAygJEhEKCXBsYWNlbWVudBgDIAEoDSIjCgZTdGF0dXMSCwoDa2V5GAEgASgJEgwKBHRleHQYAiABKAkinAIKBUNoaWxkEgoKAmlkGAEgASgJEhEKCXBhcmVudF9pZBgCIAEoCRIMCgRraW5kGAMgASgNEg0KBXRpdGxlGAQgASgJEg4KBmRldGFpbBgFIAEoCRIjCgVzdGF0ZRgGIAEoCzIULnBpcmMudjJhbHBoYTEuU3RhdGUSDQoFbW9kZWwYByABKAkSEAoIY2FuX3N0b3AYCCABKAgSEwoLY2FuX21lc3NhZ2UYCSABKAgSEwoLaGFzX2VudHJpZXMYCiABKAgSEgoKb3V0cHV0X3JlZhgLIAEoCRITCgtvdXRwdXRfc2l6ZRgNIAEoBBIRCgRjb3N0GAwgASgBSACIAQESEgoKc3RhcnRlZF9hdBgOIAEoA0IHCgVfY29zdCI0CghDb21tYW5kcxIoCghjb21tYW5kcxgBIAMoCzIWLnBpcmMudjJhbHBoYTEuQ29tbWFuZCKHAQoHQ29tbWFuZBIMCgRuYW1lGAEgASgJEhMKC2Rlc2NyaXB0aW9uGAIgASgJEgwKBGtpbmQYAyABKA0SFQoNYXJndW1lbnRfaGludBgEIAEoCRITCgthdF9jb21wdXRlchgFIAEoCBIOCgZhY3Rpb24YBiABKAkSDwoHc2V0dGluZxgHIAEoCSLqAgoFVXNhZ2USFgoOY29udGV4dF90b2tlbnMYASABKAQSFgoOY29udGV4dF93aW5kb3cYAiABKAQSEQoEY29zdBgDIAEoAUgAiAEBEhAKCGN1cnJlbmN5GAQgASgJEhUKDXdob2xlX3Nlc3Npb24YBSABKAgSJAoGbGltaXRzGAYgAygLMhQucGlyYy52MmFscGhhMS5MaW1pdBIZCgxpbnB1dF90b2tlbnMYByABKARIAYgBARIaCg1vdXRwdXRfdG9rZW5zGAggASgESAKIAQESHgoRY2FjaGVfcmVhZF90b2tlbnMYCSABKARIA4gBARIfChJjYWNoZV93cml0ZV90b2tlbnMYCiABKARIBIgBAUIHCgVfY29zdEIPCg1faW5wdXRfdG9rZW5zQhAKDl9vdXRwdXRfdG9rZW5zQhQKEl9jYWNoZV9yZWFkX3Rva2Vuc0IVChNfY2FjaGVfd3JpdGVfdG9rZW5zIlAKBUxpbWl0Eg4KBndpbmRvdxgBIAEoCRIUCgx1c2VkX3BlcmNlbnQYAiABKA0SEQoJcmVzZXRzX2F0GAMgASgDEg4KBnN0YXR1cxgEIAEoDSLwAwoOU2Vzc2lvbkNvbW1hbmQSFwoPaWRlbXBvdGVuY3lfa2V5GBQgASgJEicKBnByb21wdBgBIAEoCzIVLnBpcmMudjJhbHBoYTEuUHJvbXB0SAASJwoGYW5zd2VyGAIgASgLMhUucGlyYy52MmFscGhhMS5BbnN3ZXJIABIwCgtzZXRfc2V0dGluZxgDIAEoCzIZLnBpcmMudjJhbHBoYTEuU2V0U2V0dGluZ0gAEioKBmFjdGlvbhgEIAEoCzIYLnBpcmMudjJhbHBoYTEuUnVuQWN0aW9uSAASLgoKZWRpdF9xdWV1ZRgFIAEoCzIYLnBpcmMudjJhbHBoYTEuRWRpdFF1ZXVlSAASLAoFY2hpbGQYBiABKAsyGy5waXJjLnYyYWxwaGExLkNoaWxkQ29tbWFuZEgAEisKBmRldGFpbBgHIAEoCzIZLnBpcmMudjJhbHBoYTEuSXRlbURldGFpbEgAEjQKDWxpc3RfYnJhbmNoZXMYCCABKAsyGy5waXJjLnYyYWxwaGExLkxpc3RCcmFuY2hlc0gAEicKBnVwbG9hZBgJIAEoCzIVLnBpcmMudjJhbHBoYTEuVXBsb2FkSAASIwoEcmVhZBgKIAEoCzITLnBpcmMudjJhbHBoYTEuUmVhZEgAQgYKBGJvZHkiEgoEUmVhZBIKCgJhdBgBIAEoAyJxCgZVcGxvYWQSCwoDcmVmGAEgASgJEg4KBm9mZnNldBgCIAEoBBIMCgRkYXRhGAMgASgMEgwKBGxhc3QYBCABKAgSDAoEc2l6ZRgFIAEoBBIMCgRuYW1lGAYgASgJEhIKCm1lZGlhX3R5cGUYByABKAkibwoGUHJvbXB0EgwKBHRleHQYASABKAkSLgoLYXR0YWNobWVudHMYAiADKAsyGS5waXJjLnYyYWxwaGExLkF0dGFjaG1lbnQSEAoIZGVsaXZlcnkYAyABKA0SDwoHY29tbWFuZBgFIAEoCUoECAQQBSKhAQoGQW5zd2VyEhIKCnJlcXVlc3RfaWQYASABKAkSEQoJb3B0aW9uX2lkGAIgASgJEhAKCHJldmlzaW9uGAggASgNEg0KBXJlcGx5GAQgASgJEioKBmZpZWxkcxgFIAMoCzIaLnBpcmMudjJhbHBoYTEuRmllbGRBbnN3ZXISDwoHZGlzbWlzcxgGIAEoCBIMCgRub3RlGAcgASgJSgQIAxAEIlIKC0ZpZWxkQW5zd2VyEhMKC3F1ZXN0aW9uX2lkGAEgASgJEhIKCm9wdGlvbl9pZHMYAiADKAkSDAoEdGV4dBgDIAEoCRIMCgRub3RlGAQgASgJIicKClNldFNldHRpbmcSCgoCaWQYASABKAkSDQoFdmFsdWUYAiABKAkiZwoJUnVuQWN0aW9uEgoKAmlkGAEgASgJEhAKCGVudHJ5X2lkGAIgASgJEgwKBHRleHQYAyABKAkSCwoDcmVmGAQgASgJEhEKCXN1bW1hcml6ZRgFIAEoCBIOCgZwaW5uZWQYBiABKAEiXwoJRWRpdFF1ZXVlEhAKCGVudHJ5X2lkGAEgASgJEg4KBmNoYW5nZRgCIAEoDRIMCgR0ZXh0GAMgASgJEhAKCHBvc2l0aW9uGAQgASgNEhAKCGRlbGl2ZXJ5GAUgASgNIj4KDENoaWxkQ29tbWFuZBIQCghjaGlsZF9pZBgBIAEoCRIOCgZjaGFuZ2UYAiABKA0SDAoEdGV4dBgDIAEoCSJGCgpJdGVtRGV0YWlsEgsKA3JlZhgBIAEoCRIMCgRwYXJ0GAIgASgNEg4KBm9mZnNldBgDIAEoBBINCgVpbmRleBgEIAEoDSIOCgxMaXN0QnJhbmNoZXMiyAEKDFNlc3Npb25SZXBseRIrCghhY2NlcHRlZBgBIAEoCzIXLnBpcmMudjJhbHBoYTEuQWNjZXB0ZWRIABItCglyZWplY3Rpb24YAiABKAsyGC5waXJjLnYyYWxwaGExLlJlamVjdGlvbkgAEicKBmRldGFpbBgDIAEoCzIVLnBpcmMudjJhbHBoYTEuRGV0YWlsSAASKwoIYnJhbmNoZXMYBCABKAsyFy5waXJjLnYyYWxwaGExLkJyYW5jaGVzSABCBgoEYm9keSIcCghBY2NlcHRlZBIQCghlbnRyeV9pZBgBIAEoCSIqCglSZWplY3Rpb24SDAoEY29kZRgBIAEoDRIPCgdtZXNzYWdlGAIgASgJIjgKBkRldGFpbBIMCgRkYXRhGAEgASgMEhIKCm1lZGlhX3R5cGUYAiABKAkSDAoEbW9yZRgDIAEoCCLBAQoIQnJhbmNoZXMSMAoIYnJhbmNoZXMYASADKAsyHi5waXJjLnYyYWxwaGExLkJyYW5jaGVzLkJyYW5jaBIRCgl0cnVuY2F0ZWQYAiABKAgacAoGQnJhbmNoEg8KB2xlYWZfaWQYASABKAkSDwoHY3VycmVudBgCIAEoCBIOCgZwcm9tcHQYAyABKAkSDgoGbGF0ZXN0GAQgASgJEhMKC21vZGlmaWVkX2F0GAUgASgDEg8KB2VudHJpZXMYBiABKA1CrQEKEWNvbS5waXJjLnYyYWxwaGExQgxTZXNzaW9uUHJvdG9QAVo1cGlyYy5kZXYvcmVsYXkvaW50ZXJuYWwvcGIvcGlyYy92MmFscGhhMTtwaXJjdjJhbHBoYTGiAgNQWFiqAg1QaXJjLlYyYWxwaGExygINUGlyY1xWMmFscGhhMeICGVBpcmNcVjJhbHBoYTFcR1BCTWV0YWRhdGHqAg5QaXJjOjpWMmFscGhhMWIGcHJvdG8z");
+var file_pirc_v2alpha1_session = /* @__PURE__ */ fileDesc("ChtwaXJjL3YyYWxwaGExL3Nlc3Npb24ucHJvdG8SDXBpcmMudjJhbHBoYTEi6AQKDFNlc3Npb25TdGF0ZRIoCgRpbmZvGAEgASgLMhoucGlyYy52MmFscGhhMS5TZXNzaW9uSW5mbxIlCgdlbnRyaWVzGA8gAygLMhQucGlyYy52MmFscGhhMS5FbnRyeRIMCgRsZWFmGBAgASgJEkIKDGNoaWxkX2xlYXZlcxgRIAMoCzIsLnBpcmMudjJhbHBoYTEuU2Vzc2lvblN0YXRlLkNoaWxkTGVhdmVzRW50cnkSIQoEbGl2ZRgSIAEoCzITLnBpcmMudjJhbHBoYTEuTGl2ZRIoCghyZXF1ZXN0cxgDIAMoCzIWLnBpcmMudjJhbHBoYTEuUmVxdWVzdBIpCghzZXR0aW5ncxgEIAEoCzIXLnBpcmMudjJhbHBoYTEuU2V0dGluZ3MSIwoFcXVldWUYBSABKAsyFC5waXJjLnYyYWxwaGExLlF1ZXVlEicKB2FjdGlvbnMYBiABKAsyFi5waXJjLnYyYWxwaGExLkFjdGlvbnMSJQoGcGFuZWxzGAcgASgLMhUucGlyYy52MmFscGhhMS5QYW5lbHMSJgoIY2hpbGRyZW4YCCADKAsyFC5waXJjLnYyYWxwaGExLkNoaWxkEikKCGNvbW1hbmRzGAkgASgLMhcucGlyYy52MmFscGhhMS5Db21tYW5kcxIjCgV1c2FnZRgKIAEoCzIULnBpcmMudjJhbHBoYTEuVXNhZ2UaMgoQQ2hpbGRMZWF2ZXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBSgQIAhADSgQICxAMSgQIDBANSgQIDRAOSgQIDhAPIscBCgRMaXZlEiUKB3JlcGxpZXMYASADKAsyFC5waXJjLnYyYWxwaGExLkVudHJ5Ei0KBXRvb2xzGAIgAygLMh4ucGlyYy52MmFscGhhMS5MaXZlLlRvb2xzRW50cnkSIgoFcGxhbnMYAyADKAsyEy5waXJjLnYyYWxwaGExLlBsYW4aRQoKVG9vbHNFbnRyeRILCgNrZXkYASABKAkSJgoFdmFsdWUYAiABKAsyFy5waXJjLnYyYWxwaGExLkxpdmVUb29sOgI4ASJ2CghMaXZlVG9vbBIOCgZzdGF0dXMYASABKA0SDgoGb3V0cHV0GAIgASgJEhIKCm91dHB1dF9jdXQYBiABKAgSEAoIY2hpbGRfaWQYAyABKAkSEwoLY2FuY2VsbGFibGUYBCABKAgSDwoHdHVybl9pZBgFIAEoCSLmBQoMU2Vzc2lvbkV2ZW50EioKBGluZm8YASABKAsyGi5waXJjLnYyYWxwaGExLlNlc3Npb25JbmZvSAASKwoIYXBwZW5kZWQYESABKAsyFy5waXJjLnYyYWxwaGExLkFwcGVuZGVkSAASJQoFbW92ZWQYEiABKAsyFC5waXJjLnYyYWxwaGExLk1vdmVkSAASIwoEbGl2ZRgTIAEoCzITLnBpcmMudjJhbHBoYTEuTGl2ZUgAEi4KCnJlcGx5X3RleHQYFCABKAsyGC5waXJjLnYyYWxwaGExLlJlcGx5VGV4dEgAEikKB3JlcXVlc3QYBiABKAsyFi5waXJjLnYyYWxwaGExLlJlcXVlc3RIABI2Cg5yZXF1ZXN0X2Nsb3NlZBgHIAEoCzIcLnBpcmMudjJhbHBoYTEuUmVxdWVzdENsb3NlZEgAEisKCHNldHRpbmdzGAggASgLMhcucGlyYy52MmFscGhhMS5TZXR0aW5nc0gAEiUKBXF1ZXVlGAkgASgLMhQucGlyYy52MmFscGhhMS5RdWV1ZUgAEikKB2FjdGlvbnMYCiABKAsyFi5waXJjLnYyYWxwaGExLkFjdGlvbnNIABInCgZwYW5lbHMYCyABKAsyFS5waXJjLnYyYWxwaGExLlBhbmVsc0gAEiUKBWNoaWxkGAwgASgLMhQucGlyYy52MmFscGhhMS5DaGlsZEgAEjQKDWNoaWxkX3JlbW92ZWQYDSABKAsyGy5waXJjLnYyYWxwaGExLkNoaWxkUmVtb3ZlZEgAEisKCGNvbW1hbmRzGA4gASgLMhcucGlyYy52MmFscGhhMS5Db21tYW5kc0gAEiUKBXVzYWdlGA8gASgLMhQucGlyYy52MmFscGhhMS5Vc2FnZUgAEiUKBWVuZGVkGBAgASgLMhQucGlyYy52MmFscGhhMS5FbmRlZEgAQgYKBGJvZHlKBAgCEANKBAgDEARKBAgEEAVKBAgFEAYidAoIQXBwZW5kZWQSJQoHZW50cmllcxgBIAMoCzIULnBpcmMudjJhbHBoYTEuRW50cnkSDAoEbGVhZhgCIAEoCRIQCghjaGlsZF9pZBgDIAEoCRIhCgRsaXZlGAQgASgLMhMucGlyYy52MmFscGhhMS5MaXZlIj4KBU1vdmVkEgwKBGxlYWYYASABKAkSEAoIY2hpbGRfaWQYAiABKAkSFQoNY29tcG9zZXJfdGV4dBgDIAEoCSJJCgRQYWdlEgwKBHVwdG8YASABKAkSJQoHZW50cmllcxgCIAMoCzIULnBpcmMudjJhbHBoYTEuRW50cnkSDAoEbW9yZRgDIAEoCCJICglSZXBseVRleHQSEAoIcmVwbHlfaWQYASABKAkSDQoFYmxvY2sYAiABKA0SDAoEa2luZBgDIAEoDRIMCgR0ZXh0GAQgASgJIlkKDVJlcXVlc3RDbG9zZWQSEgoKcmVxdWVzdF9pZBgBIAEoCRIPCgdvdXRjb21lGAIgASgNEhMKC2Fuc3dlcmVkX2J5GAMgASgJEg4KBnJlYXNvbhgEIAEoCSIgCgxDaGlsZFJlbW92ZWQSEAoIY2hpbGRfaWQYASABKAkiPQoFRW5kZWQSDgoGcmVhc29uGAEgASgNEhMKC3JlcGxhY2VkX2J5GAIgASgJEg8KB21lc3NhZ2UYAyABKAkilwUKC1Nlc3Npb25JbmZvEhIKCnNlc3Npb25faWQYASABKAkSEAoIcmVwbGFjZXMYAiABKAkSIwoFYWdlbnQYAyABKAsyFC5waXJjLnYyYWxwaGExLkFnZW50EgwKBG5hbWUYBCABKAkSDQoFdGl0bGUYBSABKAkSFAoMZmlyc3RfcHJvbXB0GAYgASgJEg4KBmZvbGRlchgHIAEoCRIPCgdydW5zX2F0GAggASgNEhIKCnN0YXJ0ZWRfYXQYCSABKAMSIwoFc3RhdGUYCiABKAsyFC5waXJjLnYyYWxwaGExLlN0YXRlEiUKBmxhdGVzdBgLIAEoCzIVLnBpcmMudjJhbHBoYTEuTGF0ZXN0EhUKDW9wZW5fcmVxdWVzdHMYFCABKA0SEQoEY29zdBgVIAEoAUgAiAEBEhAKCGN1cnJlbmN5GBYgASgJEhcKD2NvbnRleHRfcGVyY2VudBgXIAEoDRITCgttb2RlbF9sYWJlbBgMIAEoCRIUCgxlZmZvcnRfbGFiZWwYDSABKAkSJQoGbm90aWNlGA4gASgLMhUucGlyYy52MmFscGhhMS5Ob3RpY2USEgoKZGVsaXZlcmllcxgPIAMoDRIXCg9oaXN0b3J5X3BhcnRpYWwYECABKAgSEQoJbGF1bmNoX2lkGBEgASgJEiMKBXBsYWNlGBIgASgLMhQucGlyYy52MmFscGhhMS5QbGFjZRINCgVtdXRlZBgTIAEoCBIPCgdwYXN0X2lkGBggASgJEg4KBnBpbm5lZBgZIAEoARIOCgZoaWRkZW4YGiABKAgSDwoHcmVhZF9hdBgbIAEoAxIjCgVkb2luZxgcIAEoCzIULnBpcmMudjJhbHBoYTEuRG9pbmdCBwoFX2Nvc3QiJgoFRG9pbmcSDAoEa2luZBgBIAEoDRIPCgdzdW1tYXJ5GAIgASgJIjAKBkxhdGVzdBIMCgRmcm9tGAEgASgNEgwKBHRleHQYAiABKAkSCgoCYXQYAyABKAMirQEKBVBsYWNlEgwKBGtpbmQYASABKAkSDQoFZ3JvdXAYAiABKAkSGQoMZ3JvdXBfbnVtYmVyGAMgASgNSACIAQESDgoGd2luZG93GAQgASgJEhoKDXdpbmRvd19udW1iZXIYBSABKA1IAYgBARIMCgRwYW5lGAYgASgJEg8KB2Rpc3BsYXkYByABKAlCDwoNX2dyb3VwX251bWJlckIQCg5fd2luZG93X251bWJlciJLCgVBZ2VudBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEg8KB3ZlcnNpb24YAyABKAkSFwoPYWRhcHRlcl92ZXJzaW9uGAQgASgJInQKBVN0YXRlEg4KBnN0YXR1cxgBIAEoDRITCgt3YWl0aW5nX2ZvchgCIAEoDRIUCgx3YWl0aW5nX3RleHQYAyABKAkSEwoLc3RvcF9yZWFzb24YBCABKA0SDQoFZXJyb3IYBSABKAkSDAoEdHVybhgGIAEoCCI0CgZOb3RpY2USDgoGbnVtYmVyGAEgASgEEgwKBGtpbmQYAiABKA0SDAoEdGV4dBgDIAEoCSKBBAoFRW50cnkSCgoCaWQYASABKAkSDgoGcGFyZW50GAIgASgJEhAKCGNoaWxkX2lkGAMgASgJEgoKAmF0GAQgASgDEg8KB3R1cm5faWQYBSABKAkSDQoFdGl0bGUYBiABKAkSDAoEdGV4dBgHIAEoCRINCgVhc2lkZRgIIAEoCBILCgNjdXQYCSABKAgSKgoEdXNlchgKIAEoCzIaLnBpcmMudjJhbHBoYTEuVXNlck1lc3NhZ2VIABIsCgVhZ2VudBgLIAEoCzIbLnBpcmMudjJhbHBoYTEuQWdlbnRNZXNzYWdlSAASJwoEY2FsbBgMIAEoCzIXLnBpcmMudjJhbHBoYTEuVG9vbENhbGxIABIrCgZyZXN1bHQYDSABKAsyGS5waXJjLnYyYWxwaGExLlRvb2xSZXN1bHRIABItCgljb21wYWN0ZWQYDiABKAsyGC5waXJjLnYyYWxwaGExLkNvbXBhY3RlZEgAEjYKDmJyYW5jaF9zdW1tYXJ5GA8gASgLMhwucGlyYy52MmFscGhhMS5CcmFuY2hTdW1tYXJ5SAASLAoHY29tbWFuZBgQIAEoCzIZLnBpcmMudjJhbHBoYTEuQ29tbWFuZFJ1bkgAEicKBmN1c3RvbRgRIAEoCzIVLnBpcmMudjJhbHBoYTEuQ3VzdG9tSABCBgoEa2luZCKUAQoLVXNlck1lc3NhZ2USDAoEdGV4dBgBIAEoCRIuCgthdHRhY2htZW50cxgCIAMoCzIZLnBpcmMudjJhbHBoYTEuQXR0YWNobWVudBIMCgRmcm9tGAMgASgNEg4KBmNsaWVudBgEIAEoCRIQCghkZWxpdmVyeRgFIAEoDRIXCg9pZGVtcG90ZW5jeV9rZXkYBiABKAkiZwoKQXR0YWNobWVudBIMCgRuYW1lGAEgASgJEhIKCm1lZGlhX3R5cGUYAiABKAkSDAoEc2l6ZRgDIAEoBBILCgNyZWYYBCABKAkSDgoGaW5saW5lGAUgASgMEgwKBHBhdGgYBiABKAki7gEKDEFnZW50TWVzc2FnZRIxCgZibG9ja3MYASADKAsyIS5waXJjLnYyYWxwaGExLkFnZW50TWVzc2FnZS5CbG9jaxINCgVtb2RlbBgCIAEoCRITCgtzdG9wX3JlYXNvbhgDIAEoDRINCgVlcnJvchgEIAEoCRIoCgV1c2FnZRgFIAEoCzIZLnBpcmMudjJhbHBoYTEuVG9rZW5Vc2FnZRIpCgZpbWFnZXMYBiADKAsyGS5waXJjLnYyYWxwaGExLkF0dGFjaG1lbnQaIwoFQmxvY2sSDAoEa2luZBgBIAEoDRIMCgR0ZXh0GAIgASgJInAKClRva2VuVXNhZ2USDQoFaW5wdXQYASABKAQSDgoGb3V0cHV0GAIgASgEEhIKCmNhY2hlX3JlYWQYAyABKAQSEwoLY2FjaGVfd3JpdGUYBCABKAQSEQoEY29zdBgFIAEoAUgAiAEBQgcKBV9jb3N0IrMBCghUb29sQ2FsbBIMCgRuYW1lGAEgASgJEgwKBGtpbmQYAiABKA0SDwoHc3VtbWFyeRgEIAEoCRINCgVpbnB1dBgFIAEoCRIRCglpbnB1dF9jdXQYBiABKAgSDQoFcGF0aHMYCiADKAkSEwoLZGVzY3JpcHRpb24YECABKAlKBAgDEARKBAgHEAhKBAgIEAlKBAgJEApKBAgLEAxKBAgMEA1KBAgNEA5KBAgOEA9KBAgPEBAi9QEKClRvb2xSZXN1bHQSDwoHY2FsbF9pZBgBIAEoCRIOCgZzdGF0dXMYAiABKA0SDgoGb3V0cHV0GAMgASgJEhIKCm91dHB1dF9jdXQYBCABKAgSKgoHY2hhbmdlcxgFIAMoCzIZLnBpcmMudjJhbHBoYTEuRmlsZUNoYW5nZRITCgtkdXJhdGlvbl9tcxgGIAEoAxIWCglleGl0X2NvZGUYByABKAVIAIgBARIpCgZpbWFnZXMYCCADKAsyGS5waXJjLnYyYWxwaGExLkF0dGFjaG1lbnQSEAoIY2hpbGRfaWQYCSABKAlCDAoKX2V4aXRfY29kZSJ9CgpGaWxlQ2hhbmdlEgwKBHBhdGgYASABKAkSDAoEa2luZBgCIAEoDRIRCgltb3ZlX3BhdGgYAyABKAkSDQoFYWRkZWQYBCABKA0SDwoHcmVtb3ZlZBgFIAEoDRINCgVwYXRjaBgGIAEoCRIRCglwYXRjaF9jdXQYByABKAgihgEKBFBsYW4SDwoHcGxhbl9pZBgBIAEoCRInCgVzdGVwcxgCIAMoCzIYLnBpcmMudjJhbHBoYTEuUGxhbi5TdGVwEhAKCGRvY3VtZW50GAMgASgJEgwKBHBhdGgYBCABKAkaJAoEU3RlcBIMCgR0ZXh0GAEgASgJEg4KBnN0YXR1cxgCIAEoDSJuCglDb21wYWN0ZWQSDwoHc3VtbWFyeRgBIAEoCRIVCg10b2tlbnNfYmVmb3JlGAIgASgEEhQKDHRva2Vuc19hZnRlchgDIAEoBBIPCgd0cmlnZ2VyGAQgASgNEhIKCmZpcnN0X2tlcHQYBSABKAkiMQoNQnJhbmNoU3VtbWFyeRIPCgdzdW1tYXJ5GAEgASgJEg8KB2Zyb21faWQYAiABKAkiTAoKQ29tbWFuZFJ1bhIMCgRuYW1lGAEgASgJEgwKBGFyZ3MYAiABKAkSDgoGb3V0cHV0GAMgASgJEhIKCm91dHB1dF9jdXQYBCABKAgiVAoGQ3VzdG9tEg0KBWxhYmVsGAEgASgJEhAKCG1hcmtkb3duGAIgASgJEikKBmltYWdlcxgDIAMoCzIZLnBpcmMudjJhbHBoYTEuQXR0YWNobWVudCKDAwoHUmVxdWVzdBIKCgJpZBgBIAEoCRIQCghlbnRyeV9pZBgCIAEoCRIQCghjaGlsZF9pZBgDIAEoCRINCgV0aXRsZRgEIAEoCRIMCgR0ZXh0GAUgASgJEhIKCmV4cGlyZXNfYXQYBiABKAMSEAoIYmxvY2tpbmcYByABKAgSEwoLYXRfY29tcHV0ZXIYCCABKAgSEAoIcmV2aXNpb24YCSABKA0SLwoKcGVybWlzc2lvbhgKIAEoCzIZLnBpcmMudjJhbHBoYTEuUGVybWlzc2lvbkgAEiMKBGZvcm0YCyABKAsyEy5waXJjLnYyYWxwaGExLkZvcm1IABInCgZwaWNrZXIYDCABKAsyFS5waXJjLnYyYWxwaGExLlBpY2tlckgAEiUKA3VybBgNIAEoCzIWLnBpcmMudjJhbHBoYTEuT3BlblVybEgAEjAKC3BsYW5fcmV2aWV3GA4gASgLMhkucGlyYy52MmFscGhhMS5QbGFuUmV2aWV3SABCBgoEa2luZCKUAQoGT3B0aW9uEgoKAmlkGAEgASgJEg0KBWxhYmVsGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEgwKBGtpbmQYBCABKA0SDAoEcnVsZRgFIAEoCRIOCgZlZmZlY3QYBiABKAkSEwoLYXRfY29tcHV0ZXIYCCABKAgSEwoLdGFrZXNfcmVwbHkYCSABKAhKBAgHEAgioQEKClBlcm1pc3Npb24SDwoHc3ViamVjdBgBIAEoDRIOCgZ0YXJnZXQYAiABKAkSDgoGZm9sZGVyGAMgASgJEioKB2NoYW5nZXMYBCADKAsyGS5waXJjLnYyYWxwaGExLkZpbGVDaGFuZ2USJgoHb3B0aW9ucxgFIAMoCzIVLnBpcmMudjJhbHBoYTEuT3B0aW9uEg4KBnJlYXNvbhgGIAEoCSLVAQoERm9ybRIvCglxdWVzdGlvbnMYASADKAsyHC5waXJjLnYyYWxwaGExLkZvcm0uUXVlc3Rpb24amwEKCFF1ZXN0aW9uEgoKAmlkGAEgASgJEg4KBmhlYWRlchgCIAEoCRIMCgR0ZXh0GAMgASgJEgwKBGtpbmQYBCABKA0SJgoHb3B0aW9ucxgFIAMoCzIVLnBpcmMudjJhbHBoYTEuT3B0aW9uEg0KBW90aGVyGAYgASgIEg4KBnNlY3JldBgHIAEoCBIQCghyZXF1aXJlZBgIIAEoCCI/CgZQaWNrZXISJgoHZW50cmllcxgBIAMoCzIVLnBpcmMudjJhbHBoYTEuT3B0aW9uEg0KBW90aGVyGAIgASgIIhYKB09wZW5VcmwSCwoDdXJsGAEgASgJImUKClBsYW5SZXZpZXcSDAoEcGxhbhgBIAEoCRIMCgRwYXRoGAIgASgJEiYKB29wdGlvbnMYAyADKAsyFS5waXJjLnYyYWxwaGExLk9wdGlvbhITCgt0YWtlc19yZXBseRgEIAEoCCI0CghTZXR0aW5ncxIoCghzZXR0aW5ncxgBIAMoCzIWLnBpcmMudjJhbHBoYTEuU2V0dGluZyK0AQoHU2V0dGluZxIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhAKCGNhdGVnb3J5GAMgASgNEg0KBXNjb3BlGAQgASgNEgwKBGtpbmQYBSABKA0SKwoGdmFsdWVzGAYgAygLMhsucGlyYy52MmFscGhhMS5TZXR0aW5nVmFsdWUSDwoHY3VycmVudBgHIAEoCRINCgVrbm93bhgIIAEoCBITCgthdF9jb21wdXRlchgJIAEoCCKcAQoMU2V0dGluZ1ZhbHVlEgoKAmlkGAEgASgJEg0KBWxhYmVsGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEg0KBWdyb3VwGAQgASgJEhEKCXJlYXNvbmluZxgFIAEoCBIWCg5jb250ZXh0X3dpbmRvdxgGIAEoBBIOCgZpbWFnZXMYByABKAgSEgoKZm9yX21vZGVscxgIIAMoCSJFCgVRdWV1ZRIqCgdlbnRyaWVzGAEgAygLMhkucGlyYy52MmFscGhhMS5RdWV1ZUVudHJ5EhAKCGNvbXBsZXRlGAIgASgIIloKClF1ZXVlRW50cnkSCgoCaWQYASABKAkSDAoEdGV4dBgCIAEoCRIQCghkZWxpdmVyeRgDIAEoDRIQCghlZGl0YWJsZRgEIAEoCBIOCgZjbGllbnQYBSABKAkiMQoHQWN0aW9ucxImCgdhY3Rpb25zGAEgAygLMhUucGlyYy52MmFscGhhMS5BY3Rpb24idgoGQWN0aW9uEgoKAmlkGAEgASgJEg0KBWxhYmVsGAIgASgJEhEKCWF2YWlsYWJsZRgDIAEoCBIaChJ1bmF2YWlsYWJsZV9yZWFzb24YBCABKAkSEwoLYXRfY29tcHV0ZXIYBSABKAgSDQoFdGFrZXMYBiADKA0ihgEKBlBhbmVscxImCgd3aWRnZXRzGAEgAygLMhUucGlyYy52MmFscGhhMS5XaWRnZXQSJwoIc3RhdHVzZXMYAiADKAsyFS5waXJjLnYyYWxwaGExLlN0YXR1cxIrCgdub3RpY2VzGAMgAygLMhoucGlyYy52MmFscGhhMS5QYW5lbE5vdGljZSJICgtQYW5lbE5vdGljZRIKCgJpZBgBIAEoCRIQCghzZXZlcml0eRgCIAEoDRINCgV0aXRsZRgDIAEoCRIMCgR0ZXh0GAQgASgJIjcKBldpZGdldBILCgNrZXkYASABKAkSDQoFbGluZXMYAiADKAkSEQoJcGxhY2VtZW50GAMgASgNIiMKBlN0YXR1cxILCgNrZXkYASABKAkSDAoEdGV4dBgCIAEoCSKcAgoFQ2hpbGQSCgoCaWQYASABKAkSEQoJcGFyZW50X2lkGAIgASgJEgwKBGtpbmQYAyABKA0SDQoFdGl0bGUYBCABKAkSDgoGZGV0YWlsGAUgASgJEiMKBXN0YXRlGAYgASgLMhQucGlyYy52MmFscGhhMS5TdGF0ZRINCgVtb2RlbBgHIAEoCRIQCghjYW5fc3RvcBgIIAEoCBITCgtjYW5fbWVzc2FnZRgJIAEoCBITCgtoYXNfZW50cmllcxgKIAEoCBISCgpvdXRwdXRfcmVmGAsgASgJEhMKC291dHB1dF9zaXplGA0gASgEEhEKBGNvc3QYDCABKAFIAIgBARISCgpzdGFydGVkX2F0GA4gASgDQgcKBV9jb3N0IjQKCENvbW1hbmRzEigKCGNvbW1hbmRzGAEgAygLMhYucGlyYy52MmFscGhhMS5Db21tYW5kIocBCgdDb21tYW5kEgwKBG5hbWUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkSDAoEa2luZBgDIAEoDRIVCg1hcmd1bWVudF9oaW50GAQgASgJEhMKC2F0X2NvbXB1dGVyGAUgASgIEg4KBmFjdGlvbhgGIAEoCRIPCgdzZXR0aW5nGAcgASgJIuoCCgVVc2FnZRIWCg5jb250ZXh0X3Rva2VucxgBIAEoBBIWCg5jb250ZXh0X3dpbmRvdxgCIAEoBBIRCgRjb3N0GAMgASgBSACIAQESEAoIY3VycmVuY3kYBCABKAkSFQoNd2hvbGVfc2Vzc2lvbhgFIAEoCBIkCgZsaW1pdHMYBiADKAsyFC5waXJjLnYyYWxwaGExLkxpbWl0EhkKDGlucHV0X3Rva2VucxgHIAEoBEgBiAEBEhoKDW91dHB1dF90b2tlbnMYCCABKARIAogBARIeChFjYWNoZV9yZWFkX3Rva2VucxgJIAEoBEgDiAEBEh8KEmNhY2hlX3dyaXRlX3Rva2VucxgKIAEoBEgEiAEBQgcKBV9jb3N0Qg8KDV9pbnB1dF90b2tlbnNCEAoOX291dHB1dF90b2tlbnNCFAoSX2NhY2hlX3JlYWRfdG9rZW5zQhUKE19jYWNoZV93cml0ZV90b2tlbnMiUAoFTGltaXQSDgoGd2luZG93GAEgASgJEhQKDHVzZWRfcGVyY2VudBgCIAEoDRIRCglyZXNldHNfYXQYAyABKAMSDgoGc3RhdHVzGAQgASgNIvADCg5TZXNzaW9uQ29tbWFuZBIXCg9pZGVtcG90ZW5jeV9rZXkYFCABKAkSJwoGcHJvbXB0GAEgASgLMhUucGlyYy52MmFscGhhMS5Qcm9tcHRIABInCgZhbnN3ZXIYAiABKAsyFS5waXJjLnYyYWxwaGExLkFuc3dlckgAEjAKC3NldF9zZXR0aW5nGAMgASgLMhkucGlyYy52MmFscGhhMS5TZXRTZXR0aW5nSAASKgoGYWN0aW9uGAQgASgLMhgucGlyYy52MmFscGhhMS5SdW5BY3Rpb25IABIuCgplZGl0X3F1ZXVlGAUgASgLMhgucGlyYy52MmFscGhhMS5FZGl0UXVldWVIABIsCgVjaGlsZBgGIAEoCzIbLnBpcmMudjJhbHBoYTEuQ2hpbGRDb21tYW5kSAASKwoGZGV0YWlsGAcgASgLMhkucGlyYy52MmFscGhhMS5JdGVtRGV0YWlsSAASNAoNbGlzdF9icmFuY2hlcxgIIAEoCzIbLnBpcmMudjJhbHBoYTEuTGlzdEJyYW5jaGVzSAASJwoGdXBsb2FkGAkgASgLMhUucGlyYy52MmFscGhhMS5VcGxvYWRIABIjCgRyZWFkGAogASgLMhMucGlyYy52MmFscGhhMS5SZWFkSABCBgoEYm9keSISCgRSZWFkEgoKAmF0GAEgASgDInEKBlVwbG9hZBILCgNyZWYYASABKAkSDgoGb2Zmc2V0GAIgASgEEgwKBGRhdGEYAyABKAwSDAoEbGFzdBgEIAEoCBIMCgRzaXplGAUgASgEEgwKBG5hbWUYBiABKAkSEgoKbWVkaWFfdHlwZRgHIAEoCSJvCgZQcm9tcHQSDAoEdGV4dBgBIAEoCRIuCgthdHRhY2htZW50cxgCIAMoCzIZLnBpcmMudjJhbHBoYTEuQXR0YWNobWVudBIQCghkZWxpdmVyeRgDIAEoDRIPCgdjb21tYW5kGAUgASgJSgQIBBAFIqEBCgZBbnN3ZXISEgoKcmVxdWVzdF9pZBgBIAEoCRIRCglvcHRpb25faWQYAiABKAkSEAoIcmV2aXNpb24YCCABKA0SDQoFcmVwbHkYBCABKAkSKgoGZmllbGRzGAUgAygLMhoucGlyYy52MmFscGhhMS5GaWVsZEFuc3dlchIPCgdkaXNtaXNzGAYgASgIEgwKBG5vdGUYByABKAlKBAgDEAQiUgoLRmllbGRBbnN3ZXISEwoLcXVlc3Rpb25faWQYASABKAkSEgoKb3B0aW9uX2lkcxgCIAMoCRIMCgR0ZXh0GAMgASgJEgwKBG5vdGUYBCABKAkiJwoKU2V0U2V0dGluZxIKCgJpZBgBIAEoCRINCgV2YWx1ZRgCIAEoCSJnCglSdW5BY3Rpb24SCgoCaWQYASABKAkSEAoIZW50cnlfaWQYAiABKAkSDAoEdGV4dBgDIAEoCRILCgNyZWYYBCABKAkSEQoJc3VtbWFyaXplGAUgASgIEg4KBnBpbm5lZBgGIAEoASJfCglFZGl0UXVldWUSEAoIZW50cnlfaWQYASABKAkSDgoGY2hhbmdlGAIgASgNEgwKBHRleHQYAyABKAkSEAoIcG9zaXRpb24YBCABKA0SEAoIZGVsaXZlcnkYBSABKA0iPgoMQ2hpbGRDb21tYW5kEhAKCGNoaWxkX2lkGAEgASgJEg4KBmNoYW5nZRgCIAEoDRIMCgR0ZXh0GAMgASgJIkYKCkl0ZW1EZXRhaWwSCwoDcmVmGAEgASgJEgwKBHBhcnQYAiABKA0SDgoGb2Zmc2V0GAMgASgEEg0KBWluZGV4GAQgASgNIg4KDExpc3RCcmFuY2hlcyLIAQoMU2Vzc2lvblJlcGx5EisKCGFjY2VwdGVkGAEgASgLMhcucGlyYy52MmFscGhhMS5BY2NlcHRlZEgAEi0KCXJlamVjdGlvbhgCIAEoCzIYLnBpcmMudjJhbHBoYTEuUmVqZWN0aW9uSAASJwoGZGV0YWlsGAMgASgLMhUucGlyYy52MmFscGhhMS5EZXRhaWxIABIrCghicmFuY2hlcxgEIAEoCzIXLnBpcmMudjJhbHBoYTEuQnJhbmNoZXNIAEIGCgRib2R5IhwKCEFjY2VwdGVkEhAKCGVudHJ5X2lkGAEgASgJIioKCVJlamVjdGlvbhIMCgRjb2RlGAEgASgNEg8KB21lc3NhZ2UYAiABKAkiOAoGRGV0YWlsEgwKBGRhdGEYASABKAwSEgoKbWVkaWFfdHlwZRgCIAEoCRIMCgRtb3JlGAMgASgIIsEBCghCcmFuY2hlcxIwCghicmFuY2hlcxgBIAMoCzIeLnBpcmMudjJhbHBoYTEuQnJhbmNoZXMuQnJhbmNoEhEKCXRydW5jYXRlZBgCIAEoCBpwCgZCcmFuY2gSDwoHbGVhZl9pZBgBIAEoCRIPCgdjdXJyZW50GAIgASgIEg4KBnByb21wdBgDIAEoCRIOCgZsYXRlc3QYBCABKAkSEwoLbW9kaWZpZWRfYXQYBSABKAMSDwoHZW50cmllcxgGIAEoDUKtAQoRY29tLnBpcmMudjJhbHBoYTFCDFNlc3Npb25Qcm90b1ABWjVwaXJjLmRldi9yZWxheS9pbnRlcm5hbC9wYi9waXJjL3YyYWxwaGExO3BpcmN2MmFscGhhMaICA1BYWKoCDVBpcmMuVjJhbHBoYTHKAg1QaXJjXFYyYWxwaGEx4gIZUGlyY1xWMmFscGhhMVxHUEJNZXRhZGF0YeoCDlBpcmM6OlYyYWxwaGExYgZwcm90bzM");
 var SessionStateSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 0);
 var LiveSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 1);
 var LiveToolSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 2);
@@ -8177,6 +8177,7 @@ var SessionEventSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session,
 var PageSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 6);
 var SessionInfoSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 11);
 var EntrySchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 18);
+var AttachmentSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 20);
 var PlanSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 26);
 var RequestSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 31);
 var OptionSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 32);
@@ -8187,6 +8188,7 @@ var PanelsSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 45);
 var ChildSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 49);
 var CommandsSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 50);
 var UsageSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 52);
+var SessionCommandSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 54);
 var PromptSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 57);
 var RunActionSchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 61);
 var SessionReplySchema = /* @__PURE__ */ messageDesc(file_pirc_v2alpha1_session, 66);
@@ -13361,7 +13363,7 @@ var ModelSession = class {
           } else if (typed3 && h2.isCommandText?.(p2.text)) {
             throw new Refused(NOT_OFFERED, `/${typed3.name} runs only in the terminal`);
           }
-          if (p2.attachments.some((a2) => a2.ref && !a2.inline.length)) throw new Refused(INVALID, "an attachment did not arrive whole: send it again");
+          if (p2.attachments.some((a2) => a2.ref && !a2.inline.length && !a2.path)) throw new Refused(INVALID, "an attachment did not arrive whole: send it again");
           const id = await h2.prompt(p2, client, c2.idempotencyKey);
           return accepted2(id || "");
         }
@@ -13506,6 +13508,9 @@ var ModelAdapter = class {
   // The sessions whose Snapshot went on this connection.
   shown = /* @__PURE__ */ new Set();
   connected = false;
+  // The local version connected at: below 5, a prompt's file never comes
+  // by its path (Attachment.path), and a path in one is a client's own.
+  version = 4;
   // Counts connections, so a reply knows the one its request came on.
   connection = 0;
   // The newest notice pircd pushed, by session.
@@ -13526,8 +13531,9 @@ var ModelAdapter = class {
     this.sessions.delete(sessionId);
     this.shown.delete(sessionId);
   }
-  /** The link connected at version 4 (again). */
-  onConnected() {
+  /** The link connected at version 4 or later (again). */
+  onConnected(version = 4) {
+    this.version = version;
     this.connection++;
     this.connected = true;
     this.shown.clear();
@@ -13571,7 +13577,7 @@ var ModelAdapter = class {
         const reply = (r2) => this.replyOn(on, { case: "commandReply", value: create(CommandReplySchema, { id: c2.id, reply: r2 }) });
         if (!s3) reply(rejection(GONE, "that session has ended"));
         else if (!c2.command) reply(rejection(NOT_OFFERED, "no command"));
-        else void s3.command(c2.command, c2.client).then(reply, (e) => {
+        else void s3.command(this.version >= 5 ? c2.command : withoutPaths(c2.command), c2.client).then(reply, (e) => {
           this.log(`command: ${e}`);
           reply(rejection(FAILED, String(e)));
         });
@@ -13640,6 +13646,12 @@ function split(state) {
   }
   return parts2.map((p2, i2) => i2 === 0 ? { ...state, entries: p2 } : create(SessionStateSchema, { entries: p2 }));
 }
+function withoutPaths(c2) {
+  if (c2.body.case !== "prompt" || !c2.body.value.attachments.some((a2) => a2.path)) return c2;
+  const copy = clone(SessionCommandSchema, c2);
+  if (copy.body.case === "prompt") for (const a2 of copy.body.value.attachments) a2.path = "";
+  return copy;
+}
 
 // extension/src/pi/commands.ts
 var BUILTINS = [
@@ -13676,7 +13688,7 @@ import { existsSync as existsSync3 } from "node:fs";
 import { hostname as hostname2 } from "node:os";
 
 // extension/src/attachments.ts
-import { closeSync as closeSync2, existsSync, lstatSync as lstatSync2, mkdirSync as mkdirSync4, openSync as openSync2, readdirSync as readdirSync2, renameSync as renameSync4, rmSync as rmSync2, writeFileSync as writeFileSync3, writeSync as writeSync2 } from "node:fs";
+import { closeSync as closeSync2, constants, copyFileSync, existsSync, linkSync as linkSync3, lstatSync as lstatSync2, mkdirSync as mkdirSync4, openSync as openSync2, readdirSync as readdirSync2, renameSync as renameSync4, rmSync as rmSync2, statSync, writeFileSync as writeFileSync3, writeSync as writeSync2 } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join as join4 } from "node:path";
 var ATTACHMENTS_MAX = 10 * 1024 * 1024;
@@ -13686,7 +13698,10 @@ var NAME_MAX = 200;
 var TAKEN_MAX = 200;
 var MARK = "[pirc attachment]";
 var LINE = /^\[pirc attachment\] (.+) \(([^\s(),]+), (\d+) bytes\)$/;
-function attachmentsBase(root = tmpdir()) {
+function tempRoot() {
+  return process.platform === "linux" && !process.env.TMPDIR && existsSync("/var/tmp") ? "/var/tmp" : tmpdir();
+}
+function attachmentsBase(root = tempRoot()) {
   const uid = process.getuid?.() ?? 0;
   const base = join4(root, `pirc-attachments-${uid}`);
   mkdirSync4(base, { recursive: true, mode: 448 });
@@ -13712,9 +13727,9 @@ function safeMime(mime) {
 function attachmentLine(f2) {
   return `${MARK} ${f2.path} (${f2.mimeType}, ${f2.size} bytes)`;
 }
-function withAttachments(text, files) {
-  if (files.length === 0) return text;
-  const lines = files.map(attachmentLine).join("\n");
+function withAttachments(text, files2) {
+  if (files2.length === 0) return text;
+  const lines = files2.map(attachmentLine).join("\n");
   return text ? `${text}
 
 ${lines}` : lines;
@@ -13751,7 +13766,7 @@ var Uploads = class {
   }
   // Whether the directory is there, without making it.
   exists() {
-    return this.base !== void 0 || existsSync(join4(this.root ?? tmpdir(), `pirc-attachments-${process.getuid?.() ?? 0}`));
+    return this.base !== void 0 || existsSync(join4(this.root ?? tempRoot(), `pirc-attachments-${process.getuid?.() ?? 0}`));
   }
   sessionDir(sessionId) {
     return join4(this.baseDir(), safeName(sessionId));
@@ -13801,12 +13816,12 @@ var Uploads = class {
       let total = 0n;
       for (const a2 of attachments) total += a2.size;
       if (total > BigInt(ATTACHMENTS_MAX)) return { error: `its files are over ${ATTACHMENTS_MAX / (1024 * 1024)} MiB` };
-      const files = [];
+      const files2 = [];
       for (const [i2, a2] of attachments.entries()) {
         const u2 = this.uploads.get(keys[i2]);
         const kept = this.taken.get(keys[i2]);
         if (a2.id && !u2 && kept && BigInt(kept.size) === a2.size && existsSync(kept.path)) {
-          files.push(kept);
+          files2.push(kept);
           continue;
         }
         if (!a2.id || !u2) return { error: `no file came for ${safeName(a2.name)}` };
@@ -13816,15 +13831,15 @@ var Uploads = class {
         u2.fd = void 0;
         const path2 = join4(u2.dir, safeName(a2.name));
         renameSync4(join4(u2.dir, ".part"), path2);
-        files.push({ path: path2, name: safeName(a2.name), mimeType: safeMime(a2.mimeType), size: u2.received });
+        files2.push({ path: path2, name: safeName(a2.name), mimeType: safeMime(a2.mimeType), size: u2.received });
       }
       for (const [i2, k2] of keys.entries()) {
         this.forget(k2);
         this.taken.delete(k2);
-        this.taken.set(k2, files[i2]);
+        this.taken.set(k2, files2[i2]);
       }
       while (this.taken.size > TAKEN_MAX) this.taken.delete(this.taken.keys().next().value);
-      return { files };
+      return { files: files2 };
     } finally {
       for (const k2 of keys) if (this.uploads.has(k2)) this.drop(k2);
     }
@@ -13833,11 +13848,26 @@ var Uploads = class {
   // as one taken from its pieces is, within the same cap.
   saveWhole(sessionId, client, name, mimeType, data) {
     if (data.length > ATTACHMENTS_MAX) throw new Error(`its files are over ${ATTACHMENTS_MAX / (1024 * 1024)} MiB`);
-    const dir = join4(this.sessionDir(sessionId), `${safeName(client).slice(0, 16)}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`);
-    mkdirSync4(dir, { recursive: true, mode: 448 });
-    const path2 = join4(dir, safeName(name || "file"));
+    const path2 = join4(this.newDir(sessionId, client), safeName(name || "file"));
     writeFileSync3(path2, data, { mode: 384, flag: "wx" });
     return { path: path2, name: safeName(name || "file"), mimeType: safeMime(mimeType), size: data.length };
+  }
+  // A file pircd saved (the session model's Attachment.path), kept as one
+  // taken from its pieces is: linked, or copied where it cannot be. pircd
+  // removes its own once the prompt is done with.
+  takeFile(sessionId, client, name, mimeType, from) {
+    const path2 = join4(this.newDir(sessionId, client), safeName(name || "file"));
+    try {
+      linkSync3(from, path2);
+    } catch {
+      copyFileSync(from, path2, constants.COPYFILE_EXCL);
+    }
+    return { path: path2, name: safeName(name || "file"), mimeType: safeMime(mimeType), size: statSync(path2).size };
+  }
+  newDir(sessionId, client) {
+    const dir = join4(this.sessionDir(sessionId), `${safeName(client).slice(0, 16)}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`);
+    mkdirSync4(dir, { recursive: true, mode: 448 });
+    return dir;
   }
   // The session's files and uploads, gone: it has ended.
   endSession(sessionId) {
@@ -14287,8 +14317,8 @@ function latestMessage(m2, at3) {
     const split2 = splitAttachments(textOf(m2.content));
     const words = promptText(split2.text);
     const images2 = typeof m2.content === "string" ? 0 : m2.content.filter((c2) => c2.type === "image").length;
-    const files = split2.attachments;
-    text = words.trim() ? words : images2 ? images2 > 1 ? `${images2} images` : "An image" : files.length ? files.length > 1 ? `${files.length} files` : files[0].name : words;
+    const files2 = split2.attachments;
+    text = words.trim() ? words : images2 ? images2 > 1 ? `${images2} images` : "An image" : files2.length ? files2.length > 1 ? `${files2.length} files` : files2[0].name : words;
   } else if (m2.role === "assistant") {
     const texts = m2.content.filter((b2) => b2.type === "text" && b2.text.trim());
     text = texts.length ? texts[texts.length - 1].text : m2.stopReason === "error" ? `\u26A0 ${m2.errorMessage || "the model failed"}` : m2.stopReason === "aborted" ? "Stopped." : void 0;
@@ -14387,7 +14417,7 @@ function questionNotice(q2, number) {
 
 // extension/src/launch.ts
 import { execFile as execFile2 } from "node:child_process";
-import { accessSync as accessSync2, constants as constants2, existsSync as existsSync2, statSync as statSync2 } from "node:fs";
+import { accessSync as accessSync2, constants as constants3, existsSync as existsSync2, statSync as statSync3 } from "node:fs";
 import { homedir as homedir2 } from "node:os";
 import { basename as basename2, join as join6 } from "node:path";
 
@@ -14408,7 +14438,7 @@ var wrapper_default = import_websocket.default;
 
 // relay-client/keys.ts
 import { createPrivateKey as createPrivateKey2, createPublicKey as createPublicKey2, generateKeyPairSync, randomBytes as randomBytes2, sign as sign2 } from "node:crypto";
-import { linkSync as linkSync3, mkdirSync as mkdirSync5, readFileSync as readFileSync4, unlinkSync as unlinkSync3, writeFileSync as writeFileSync4 } from "node:fs";
+import { linkSync as linkSync4, mkdirSync as mkdirSync5, readFileSync as readFileSync4, unlinkSync as unlinkSync3, writeFileSync as writeFileSync4 } from "node:fs";
 import { dirname as dirname4 } from "node:path";
 function fromPem(pem) {
   const privateKey = createPrivateKey2(pem);
@@ -14430,7 +14460,7 @@ function loadOrCreateKey(path2) {
   const tmp = `${path2}.${process.pid}.${randomBytes2(4).toString("hex")}`;
   writeFileSync4(tmp, pem, { flag: "wx", mode: 384 });
   try {
-    linkSync3(tmp, path2);
+    linkSync4(tmp, path2);
   } catch (e) {
     if (e.code !== "EEXIST") throw e;
     return fromPem(readFileSync4(path2, "utf8"));
@@ -14669,15 +14699,15 @@ var RelayConnection = class {
 };
 
 // extension/src/rex.ts
-import { accessSync, constants, statSync } from "node:fs";
+import { accessSync, constants as constants2, statSync as statSync2 } from "node:fs";
 import { join as join5 } from "node:path";
 var REX_BACKGROUND = "pirc";
 function rexBin(env, find = onPath) {
   if (env.REX_BIN_DIR?.startsWith("/")) {
     const own2 = join5(env.REX_BIN_DIR, "rex");
     try {
-      accessSync(own2, constants.X_OK);
-      if (statSync(own2).isFile()) return own2;
+      accessSync(own2, constants2.X_OK);
+      if (statSync2(own2).isFile()) return own2;
     } catch {
     }
   }
@@ -15156,8 +15186,8 @@ function onPath(name, path2 = "") {
     if (!dir.startsWith("/")) continue;
     const file = join6(dir, name);
     try {
-      accessSync2(file, constants2.X_OK);
-      if (statSync2(file).isFile()) return file;
+      accessSync2(file, constants3.X_OK);
+      if (statSync3(file).isFile()) return file;
     } catch {
     }
   }
@@ -15200,7 +15230,7 @@ function launchFolder(cwd, home = homedir2()) {
   const path2 = given === "~" ? home : given.startsWith("~/") ? join6(home, given.slice(2)) : given;
   if (!path2.startsWith("/")) return { problem: `not a full path: ${given}` };
   try {
-    if (!statSync2(path2).isDirectory()) return { problem: `not a folder: ${path2}` };
+    if (!statSync3(path2).isDirectory()) return { problem: `not a folder: ${path2}` };
   } catch {
     return { problem: `no such folder: ${path2}` };
   }
@@ -16107,7 +16137,7 @@ var Live = class {
     }
   }
   // Handles one request, answering it through respond, now or later.
-  onRequest(m2, respond, files = []) {
+  onRequest(m2, respond, files2 = []) {
     const body = m2.body;
     if (this.sink.startsAgents && body.case && !LAUNCHER_REQUESTS.includes(body.case)) {
       return respond(errorReply(messageRequestId(m2), 4 /* INVALID */, "this pi only starts agents"));
@@ -16115,12 +16145,12 @@ var Live = class {
     switch (body.case) {
       case "prompt": {
         const { requestId, images: images2, delivery } = body.value;
-        const text = withAttachments(body.value.text, files);
+        const text = withAttachments(body.value.text, files2);
         if (!text && images2.length === 0) return respond(errorReply(requestId, 4 /* INVALID */, "empty prompt"));
         const name = commandName(text);
         const refused = name === void 0 ? void 0 : refusedCommand(name);
         if (refused) return respond(errorReply(requestId, 4 /* INVALID */, refused));
-        const command2 = images2.length === 0 && files.length === 0 && this.isCommand(text);
+        const command2 = images2.length === 0 && files2.length === 0 && this.isCommand(text);
         if (!command2 && !this.ctx.model) return respond(errorReply(requestId, 13 /* PI_FAILED */, "no model is selected in pi"));
         const content = images2.length === 0 ? text : [
           ...text ? [{ type: "text", text }] : [],
@@ -16454,7 +16484,7 @@ function images(imgs, ref) {
   for (const [n2, i2] of imgs.entries()) {
     const fits = i2.data.length <= room;
     if (fits) room -= i2.data.length;
-    out2.push({ $typeName: "pirc.v2alpha1.Attachment", name: "", mediaType: i2.mimeType, size: BigInt(i2.data.length), ref: ref?.(n2) ?? "", inline: fits ? i2.data : new Uint8Array() });
+    out2.push({ $typeName: "pirc.v2alpha1.Attachment", name: "", mediaType: i2.mimeType, size: BigInt(i2.data.length), ref: ref?.(n2) ?? "", inline: fits ? i2.data : new Uint8Array(), path: "" });
   }
   return out2;
 }
@@ -16503,8 +16533,8 @@ function modelEntries(conv, parent = "", kept = () => "") {
     switch (b2.case) {
       case "userMessage": {
         const [text, cut2] = cutText(b2.value.text);
-        const files = b2.value.attachments.map((f2) => ({ $typeName: "pirc.v2alpha1.Attachment", name: f2.name, mediaType: f2.mimeType, size: f2.size, ref: "", inline: new Uint8Array() }));
-        push({ ...base, id: c2.entryId, cut: cut2, kind: { case: "user", value: { text, attachments: [...images(b2.value.images, (i2) => imageRef(c2.entryId, i2)), ...files], from: 0 } } }, c2.entryId);
+        const files2 = b2.value.attachments.map((f2) => ({ $typeName: "pirc.v2alpha1.Attachment", name: f2.name, mediaType: f2.mimeType, size: f2.size, ref: "", inline: new Uint8Array(), path: "" }));
+        push({ ...base, id: c2.entryId, cut: cut2, kind: { case: "user", value: { text, attachments: [...images(b2.value.images, (i2) => imageRef(c2.entryId, i2)), ...files2], from: 0 } } }, c2.entryId);
         break;
       }
       case "assistantMessage": {
@@ -16907,12 +16937,12 @@ var PiModel = class {
     return `m${this.nextId++}`;
   }
   /** Live's request, answered: its reply. */
-  ask(body, files = []) {
-    return new Promise((resolve3) => this.live.onRequest(create(SessionMessageSchema, { body }), resolve3, files));
+  ask(body, files2 = []) {
+    return new Promise((resolve3) => this.live.onRequest(create(SessionMessageSchema, { body }), resolve3, files2));
   }
   /** Live's request, carried out, or Refused with its reason. */
-  async must(body, files = []) {
-    const r2 = await this.ask(body, files);
+  async must(body, files2 = []) {
+    const r2 = await this.ask(body, files2);
     if (r2.body.case === "error") throw new Refused(CODE[r2.body.value.code] ?? FAILED, r2.body.value.message);
     return r2;
   }
@@ -17181,13 +17211,17 @@ var PiModel = class {
         const text = p2.command ? `/${p2.command}${p2.text ? ` ${p2.text}` : ""}` : p2.text;
         const delivery = p2.delivery === 2 ? 1 /* STEER */ : p2.delivery === 3 ? 2 /* FOLLOW_UP */ : 0 /* UNSPECIFIED */;
         if (p2.delivery > 3) throw new Refused(NOT_OFFERED, "pi takes a prompt now, steering, or queued after the turn");
-        const photos = p2.attachments.filter((a2) => a2.mediaType.startsWith("image/"));
-        const others = p2.attachments.filter((a2) => !a2.mediaType.startsWith("image/"));
+        const photos = p2.attachments.filter((a2) => a2.mediaType.startsWith("image/") && !a2.path);
+        const others = p2.attachments.filter((a2) => !a2.mediaType.startsWith("image/") || a2.path);
         if (others.length && !this.o.saveFile) throw new Refused(NOT_OFFERED, "pi takes photos only here");
         const images2 = photos.map((a2) => ({ $typeName: "pirc.v1alpha1.Image", mimeType: a2.mediaType, data: a2.inline }));
-        let files;
+        let files2;
         try {
-          files = others.map((a2) => this.o.saveFile(client, a2.name, a2.mediaType, a2.inline));
+          files2 = others.map((a2) => {
+            if (!a2.path) return this.o.saveFile(client, a2.name, a2.mediaType, a2.inline);
+            if (!this.o.takeFile) throw new Error("pi takes files inline only here");
+            return this.o.takeFile(client, a2.name, a2.mediaType, a2.path);
+          });
         } catch (e) {
           throw new Refused(INVALID, e instanceof Error ? e.message : String(e));
         }
@@ -17198,7 +17232,7 @@ var PiModel = class {
         this.prompts.set(requestId, { client, idempotencyKey, expands });
         try {
           try {
-            await this.must({ case: "prompt", value: { requestId, text, images: images2, delivery } }, files);
+            await this.must({ case: "prompt", value: { requestId, text, images: images2, delivery } }, files2);
           } catch (e) {
             const kept = this.prompts.get(requestId);
             if (e instanceof Refused && e.code === TIMED_OUT) {
@@ -19794,7 +19828,10 @@ var WINDOW_BYTES3 = 4 << 20;
 var WINDOW_EVENTS_MAX = 64 * 1024;
 var WINDOW_BYTES_MAX = 16 << 20;
 var DEDUPE_MS = 10 * 6e4;
-var UPLOAD_MAX = 20 << 20;
+var UPLOAD_MAX = 512 << 20;
+var INLINE_MAX = 20 << 20;
+var UPLOAD_IDLE_MS2 = 15 * 6e4;
+var DISK_SPARE = 256 << 20;
 var FRAME_ROOM = (1 << 20) - 64 * 1024;
 var UPLOAD_PART_MAX = FRAME_ROOM - 64 * 1024;
 var FRAME_SPARE = 64 * 1024;
@@ -21945,6 +21982,7 @@ var Host = class _Host {
         sessionId: live.sessionId,
         emit: (b2) => entry.adapter.emitter(live.sessionId)(b2),
         saveFile: (client, name, mimeType, data) => this.uploads.saveWhole(live.sessionId, client, name, mimeType, data),
+        takeFile: (client, name, mimeType, path2) => this.uploads.takeFile(live.sessionId, client, name, mimeType, path2),
         subagents: this.subagents,
         builtins: this.builtins
       }),
@@ -22157,7 +22195,7 @@ var Host = class _Host {
       deliver(reply);
     };
     void this.places.refresh();
-    let files = [];
+    let files2 = [];
     if (m2.body.case === "prompt" && m2.body.value.attachments.length > 0) {
       let taken;
       try {
@@ -22167,10 +22205,10 @@ var Host = class _Host {
         taken = { error: `its files could not be saved: ${errorText(e)}` };
       }
       if ("error" in taken) return respond(errorReply(m2.body.value.requestId, 4 /* INVALID */, taken.error));
-      files = taken.files;
+      files2 = taken.files;
     }
     try {
-      live.onRequest(m2, respond, files);
+      live.onRequest(m2, respond, files2);
     } catch (e) {
       this.fail("request", e);
       respond(errorReply(messageRequestId(m2), 13 /* PI_FAILED */, errorText(e)));
@@ -22213,7 +22251,7 @@ import { join as join9 } from "node:path";
 import { performance } from "node:perf_hooks";
 
 // extension/src/pircd/builds.ts
-import { appendFileSync as appendFileSync2, copyFileSync, existsSync as existsSync4, mkdirSync as mkdirSync6, readdirSync as readdirSync3, readFileSync as readFileSync5, realpathSync as realpathSync2, renameSync as renameSync5, rmSync as rmSync3, statSync as statSync3 } from "node:fs";
+import { appendFileSync as appendFileSync2, copyFileSync as copyFileSync2, existsSync as existsSync4, mkdirSync as mkdirSync6, readdirSync as readdirSync3, readFileSync as readFileSync5, realpathSync as realpathSync2, renameSync as renameSync5, rmSync as rmSync3, statSync as statSync4 } from "node:fs";
 import { dirname as dirname5, join as join8 } from "node:path";
 var BUILD_FILE = "pircd.js";
 var SOURCES_FILE = "sources";
@@ -22232,13 +22270,13 @@ function publishBuild(dir, version, file) {
   const target = join8(dir, version, BUILD_FILE);
   mkdirSync6(join8(dir, version), { recursive: true, mode: 448 });
   if (realpathSync2(file).startsWith(`${realpathSync2(dir)}/`)) return;
-  const st2 = statSync3(file);
+  const st2 = statSync4(file);
   const line = `${realpathSync2(file)}	${st2.size}	${Math.trunc(st2.mtimeMs)}`;
   if (!sourcesOf(dir, version).includes(line)) appendFileSync2(join8(dir, version, SOURCES_FILE), `${line}
 `, { mode: 384 });
   if (existsSync4(target)) return;
   const temp = `${target}.${process.pid}.${Date.now()}`;
-  copyFileSync(file, temp);
+  copyFileSync2(file, temp);
   try {
     renameSync5(temp, target);
   } catch (e) {
@@ -23027,7 +23065,7 @@ function standIn(agent, first) {
       // The bridge's pircd joins the computer's builds, so that the newest
       // installed runs (pircd/builds.ts); agent.version is the PiRC release.
       ...agent.pircd ? { build: { version: agent.version, file: agent.pircd } } : {},
-      ...agent.model && pircdSettings(config).model ? { maxVersion: 4 } : {},
+      ...agent.model && pircdSettings(config).model ? { maxVersion: 5 } : {},
       // The model's settings reach the pircd it starts only with the model on.
       env: cleanEnv(process.env, !!agent.model && pircdSettings(config).model),
       systemd: process.platform === "linux" && existsSync6(`/run/user/${userInfo3().uid}/systemd/private`),
@@ -23043,7 +23081,7 @@ function standIn(agent, first) {
             void report();
             if (st2.welcome.version >= 4 && agent.model) {
               agent.status("shared on PiRC");
-              agent.model.connected((f2) => l2.sendFrame(f2));
+              agent.model.connected((f2) => l2.sendFrame(f2), st2.welcome.version);
               return host.usePircd({ kind: "waiting" });
             }
             agent.model?.lost();
@@ -23456,9 +23494,10 @@ var ClaudeSession = class {
     const summaries = rows.length && this.o.summaries ? this.o.summaries(this.transcript) : /* @__PURE__ */ new Map();
     const user = (raw, startsTurn) => {
       const told = noPerson(raw);
-      const { text, paths } = photoPaths(told ?? typed(raw));
+      const { text: said2, paths } = photoPaths(told ?? typed(raw));
+      const { text, attachments: files2 } = splitAttachments(said2);
       const found = paths.map((p2) => this.o.readPhoto?.(p2));
-      const attachments = images(paths.map((p2, i2) => ({ mimeType: photoType(p2), data: found[i2] ?? new Uint8Array() })), (i2) => found[i2] ? this.photoRef(paths[i2]) : "");
+      const attachments = [...images(paths.map((p2, i2) => ({ mimeType: photoType(p2), data: found[i2] ?? new Uint8Array() })), (i2) => found[i2] ? this.photoRef(paths[i2]) : ""), ...files2.map((f2) => fileShown({ name: f2.name, mimeType: f2.mimeType, size: Number(f2.size) }))];
       if (!text && !attachments.length) return;
       if (startsTurn || !turnId) turnId = `h${++turns}`;
       out2.push({ id: this.id(`h${n2++}`), turnId, at: at3, ...this.cut(text, (t2) => ({ kind: { case: "user", value: { text: t2, attachments, from: told !== void 0 ? 3 : 0 } } })) });
@@ -23555,11 +23594,11 @@ var ClaudeSession = class {
     } catch {
       return void 0;
     }
-    const files = Array.isArray(v2.files) ? v2.files.filter((f2) => typeof f2 === "string" && f2 !== "") : [];
-    if (!files.length) return void 0;
-    const kept = files.map((f2) => IMAGE.test(f2) ? this.o.keepSent?.(this.model.sessionId, f2) : void 0);
-    const shown = files.flatMap((_f, i2) => kept[i2] ? [kept[i2]] : []);
-    const rest = files.filter((_f, i2) => !kept[i2]);
+    const files2 = Array.isArray(v2.files) ? v2.files.filter((f2) => typeof f2 === "string" && f2 !== "") : [];
+    if (!files2.length) return void 0;
+    const kept = files2.map((f2) => IMAGE.test(f2) ? this.o.keepSent?.(this.model.sessionId, f2) : void 0);
+    const shown = files2.flatMap((_f, i2) => kept[i2] ? [kept[i2]] : []);
+    const rest = files2.filter((_f, i2) => !kept[i2]);
     const caption = typeof v2.caption === "string" ? v2.caption.trim() : "";
     const markdown = [caption, ...rest.map((f2) => `- \`${f2.slice(f2.lastIndexOf("/") + 1)}\``)].filter(Boolean).join("\n");
     const attachments = images(shown.map((p2) => ({ mimeType: photoType(p2), data: this.o.readPhoto?.(p2) ?? new Uint8Array() })), (i2) => this.photoRef(shown[i2]));
@@ -23576,7 +23615,7 @@ var ClaudeSession = class {
     if (!text && !attachments.length) return "";
     const id = this.id(`u${this.userN++}`);
     this.model.write([{ id, turnId: this.working ? this.turnId() : `t${this.turn + 1}`, at: BigInt(this.now()), ...this.cut(text, (t2) => ({ kind: { case: "user", value: { text: t2, attachments, from, client, idempotencyKey } } })) }]);
-    this.model.infoChange({ latest: { from: from || 1, text: previewText(text, attachments.length), at: BigInt(this.now()) } });
+    this.model.infoChange({ latest: { from: from || 1, text: previewText(text, attachments), at: BigInt(this.now()) } });
     return id;
   }
   // The step's reply item is made with its first text, so that a step
@@ -23946,20 +23985,28 @@ var ClaudeSession = class {
         return bytesReply(path2 ? this.o.readPhoto?.(path2) : void 0, path2 ? photoType(path2) : "", offset);
       },
       prompt: async (p2, client, key4) => {
-        if (p2.attachments.some((at3) => !at3.mediaType.startsWith("image/"))) throw new Refused(NOT_OFFERED, "Claude Code takes photos only");
+        const photos = p2.attachments.filter((at3) => at3.mediaType.startsWith("image/") && !at3.path);
+        const others = p2.attachments.filter((at3) => !at3.mediaType.startsWith("image/") || at3.path);
+        if (others.length && !this.o.saveFile) throw new Refused(NOT_OFFERED, "Claude Code takes photos only here");
         if (!p2.command && !p2.text.trim() && !p2.attachments.length) throw new Refused(INVALID, "an empty prompt");
         if (p2.delivery > 2) throw new Refused(NOT_OFFERED, "Claude Code takes a prompt now or into the turn under way");
         const steer = p2.delivery === 2;
         if (this.working && !steer) throw new Refused(BUSY, "Claude is working: steer, or wait for the turn to end");
         if (p2.command) {
-          if (p2.attachments.length) throw new Refused(INVALID, "a command takes no photos");
+          if (p2.attachments.length) throw new Refused(INVALID, "a command takes no files");
           await must({ c: "run", command: p2.command, args: p2.text });
           return this.user(`/${p2.command}${p2.text ? ` ${p2.text}` : ""}`, 2, client, key4);
         }
-        const paths = p2.attachments.map((at3) => this.o.savePhoto(this.model.sessionId, at3.inline, at3.mediaType));
-        const text = [p2.text, ...paths.map(photoLine)].join("\n\n").trim();
+        let files2;
+        try {
+          files2 = others.map((at3) => this.o.saveFile(this.model.sessionId, client, at3));
+        } catch (e) {
+          throw new Refused(INVALID, e instanceof Error ? e.message : String(e));
+        }
+        const paths = photos.map((at3) => this.o.savePhoto(this.model.sessionId, at3.inline, at3.mediaType));
+        const text = withAttachments([p2.text, ...paths.map(photoLine)].join("\n\n").trim(), files2);
         await must({ c: "prompt", text, wait: steer ? false : void 0 });
-        return this.user(p2.text.trim(), 2, client, key4, images(p2.attachments.map((a2) => ({ mimeType: a2.mediaType, data: a2.inline })), (i2) => this.photoRef(paths[i2])));
+        return this.user(p2.text.trim(), 2, client, key4, [...images(photos.map((a2) => ({ mimeType: a2.mediaType, data: a2.inline })), (i2) => this.photoRef(paths[i2])), ...files2.map(fileShown)]);
       },
       answer: async (a2, r2, client) => {
         const decision = this.decide(r2, a2);
@@ -24182,12 +24229,19 @@ function photoPaths(text) {
   });
   return { text: paths.length ? rest.trim() : text, paths };
 }
+function fileShown(f2) {
+  return create(AttachmentSchema, { name: f2.name, mediaType: f2.mimeType, size: BigInt(f2.size) });
+}
 function photoType(path2) {
   const ext = /\.([a-z0-9]+)$/.exec(path2)?.[1] ?? "png";
   return `image/${ext === "jpg" ? "jpeg" : ext}`;
 }
-function previewText(text, photos) {
-  return text ? text.slice(0, 300) : photos > 1 ? `${photos} images` : photos ? "An image" : "";
+function previewText(text, attachments) {
+  if (text) return text.slice(0, 300);
+  const photos = attachments.filter((a2) => a2.mediaType.startsWith("image/")).length;
+  const files2 = attachments.length - photos;
+  if (files2) return files2 > 1 ? `${files2} files` : `A file: ${attachments.find((a2) => !a2.mediaType.startsWith("image/")).name}`;
+  return photos > 1 ? `${photos} images` : photos ? "An image" : "";
 }
 function typed(text) {
   const command2 = /<command-name>([^<]*)<\/command-name>/.exec(text);
@@ -24255,7 +24309,7 @@ var HistoryParts = class {
 };
 
 // extension/src/claude/past.ts
-import { closeSync as closeSync4, fstatSync, openSync as openSync4, readdirSync as readdirSync4, readSync, statSync as statSync4 } from "node:fs";
+import { closeSync as closeSync4, fstatSync, openSync as openSync4, readdirSync as readdirSync4, readSync, statSync as statSync5 } from "node:fs";
 import { homedir as homedir3 } from "node:os";
 import { join as join10 } from "node:path";
 var PROJECTS = join10(homedir3(), ".claude", "projects");
@@ -24417,7 +24471,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
     dirs = [];
   }
   if (list.folder) dirs = dirs.filter((d2) => d2 === projectDir(list.folder));
-  const files = [];
+  const files2 = [];
   for (const d2 of dirs) {
     let names;
     try {
@@ -24431,12 +24485,12 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
       if (skip(id)) continue;
       const path2 = join10(root, d2, n2);
       try {
-        files.push({ path: path2, id, mtime: statSync4(path2).mtimeMs });
+        files2.push({ path: path2, id, mtime: statSync5(path2).mtimeMs });
       } catch {
       }
     }
   }
-  const mine = list.folder ? files.filter((f2) => [list.folder, ""].includes(head(f2.path).cwd)) : files;
+  const mine = list.folder ? files2.filter((f2) => [list.folder, ""].includes(head(f2.path).cwd)) : files2;
   const { sessions, next } = page(mine.map((f2) => ({ ...f2, modifiedAt: BigInt(Math.floor(f2.mtime)) })), list);
   return {
     agent: "claude-code",
@@ -24456,7 +24510,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.7.1-test.34" : "dev";
+var VERSION = true ? "0.7.1-test.39" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
@@ -24477,6 +24531,11 @@ function command(c2) {
 }
 var PIRCD = join11(dirname6(fileURLToPath(import.meta.url)), "pircd.mjs");
 var PHOTOS = join11(tmpdir2(), "pirc-claude");
+var files = new Uploads();
+try {
+  files.sweep();
+} catch {
+}
 function promptText2(parts2) {
   let text = parts2.filter((p2) => p2.type === "text").map((p2) => p2.text).join("\n");
   const images2 = parts2.filter((p2) => p2.type === "image");
@@ -24583,9 +24642,9 @@ var s2 = standIn(
     pircd: PIRCD,
     offline: (joined) => joined ? 'PiRC: pircd is off ("pircd": false in host.json, or PIRC_PIRCD=0)' : "PiRC: not joined (/pirc join)",
     model: {
-      connected: (send) => {
+      connected: (send, version) => {
         toPircd = send;
-        adapter.onConnected();
+        adapter.onConnected(version);
       },
       lost: () => {
         toPircd = void 0;
@@ -24837,6 +24896,7 @@ function modelLine(e) {
         emit: (b2) => adapter.emitter(c2.model.sessionId)(b2),
         savePhoto,
         readPhoto,
+        saveFile: (sessionId, client, a2) => a2.path ? files.takeFile(sessionId || "session", client, a2.name, a2.mediaType, a2.path) : files.saveWhole(sessionId || "session", client, a2.name, a2.mediaType, a2.inline),
         keepSent,
         title: titleOf,
         stamps: stampsOf,
