@@ -13948,6 +13948,14 @@ var Uploads = class {
   }
 };
 
+// extension/src/piupdated.ts
+var MISSING_CHUNK = /^Cannot find module '([^']*\/chunks\/)[^'/]+\.js' imported from '?([^']*\/chunks\/)[^'/]+\.js'?$/;
+var PI_UPDATED = "pi was updated while this session ran; restart it to continue: Restart pi, in this session's menu";
+function explainError(text) {
+  const m2 = MISSING_CHUNK.exec(text.trim());
+  return m2 && m2[1] === m2[2] ? PI_UPDATED : text;
+}
+
 // extension/src/pi.ts
 function piRangeNote(version) {
   const m2 = /^(\d+)\.\d+\.\d+/.exec(version);
@@ -14176,7 +14184,7 @@ function messageItems(m2, c2, extra = {}) {
             },
             stopReason: stopReason(m2.stopReason),
             model: { provider: m2.provider, id: m2.model },
-            errorMessage: m2.stopReason === "error" ? clip2(m2.errorMessage ?? "", 4096) : ""
+            errorMessage: m2.stopReason === "error" ? clip2(explainError(m2.errorMessage ?? ""), 4096) : ""
           }
         }
       });
@@ -14196,12 +14204,39 @@ function messageItems(m2, c2, extra = {}) {
   }
 }
 function extensionItem(m2, base) {
+  const said2 = m2.customType === SUBAGENT_NOTICE ? subagentNotice(m2.details) : void 0;
   return create(ConversationItemSchema, {
     entryId: base.entryId,
     turnId: base.turnId,
     at: base.at,
-    body: { case: "extensionMessage", value: { type: clip2(String(m2.customType ?? ""), 200), text: clip2(textOf(m2.content ?? "")), images: imagesOf(m2.content) } }
+    body: { case: "extensionMessage", value: { type: clip2(String(m2.customType ?? ""), 200), text: clip2(said2 ?? textOf(m2.content ?? "")), images: imagesOf(m2.content) } }
   });
+}
+var SUBAGENT_NOTICE = "subagent-notification";
+function subagentNotice(details2) {
+  const rec = (v2) => typeof v2 === "object" && v2 !== null && !Array.isArray(v2) ? v2 : void 0;
+  const d2 = rec(details2);
+  if (!d2) return void 0;
+  const all = [d2, ...Array.isArray(d2.others) ? d2.others.map(rec).filter((x2) => x2 !== void 0) : []];
+  const name = (a2) => typeof a2.description === "string" && a2.description.trim() ? a2.description.trim().replace(/\s+/g, " ") : "An agent";
+  const line2 = (a2) => {
+    const status = String(a2.status ?? "");
+    if (status === "error") return `\u2717 ${name(a2)} failed`;
+    if (status === "stopped" || status === "aborted") return `\u2717 ${name(a2)} stopped`;
+    return `\u2713 ${name(a2)} finished`;
+  };
+  const result = (a2) => {
+    const r2 = typeof a2.resultPreview === "string" ? a2.resultPreview.trim() : "";
+    const e = typeof a2.error === "string" ? a2.error.trim() : "";
+    return r2 || e;
+  };
+  const lines = all.map(line2).join("\n");
+  const results = all.filter((a2) => result(a2)).map((a2) => all.length > 1 ? `**${name(a2)}**
+
+${result(a2)}` : result(a2));
+  return results.length ? `${lines}
+
+${results.join("\n\n")}` : lines;
 }
 function resultFacts(m2, text) {
   const out2 = {};
@@ -14330,7 +14365,7 @@ function latestMessage(m2, at3) {
     text = words.trim() ? words : images2 ? images2 > 1 ? `${images2} images` : "An image" : files2.length ? files2.length > 1 ? `${files2.length} files` : files2[0].name : words;
   } else if (m2.role === "assistant") {
     const texts = m2.content.filter((b2) => b2.type === "text" && b2.text.trim());
-    text = texts.length ? texts[texts.length - 1].text : m2.stopReason === "error" ? `\u26A0 ${m2.errorMessage || "the model failed"}` : m2.stopReason === "aborted" ? "Stopped." : void 0;
+    text = texts.length ? texts[texts.length - 1].text : m2.stopReason === "error" ? `\u26A0 ${explainError(m2.errorMessage ?? "") || "the model failed"}` : m2.stopReason === "aborted" ? "Stopped." : void 0;
   }
   if (text === void 0) return void 0;
   const line2 = (text.split("\n").find((l2) => l2.trim()) ?? "").replace(LINE_MARK, "").replace(INLINE_MARK, "").trim();
@@ -14416,7 +14451,7 @@ function nextNumber(last, now = Date.now()) {
 function turnNotice(reply, number) {
   const r2 = reply?.role === "assistant" ? reply : void 0;
   if (r2?.stopReason === "aborted") return void 0;
-  if (r2?.stopReason === "error") return create(NoticeSchema, { number, kind: 2 /* FAILED */, text: noticeText(r2.errorMessage ?? "") });
+  if (r2?.stopReason === "error") return create(NoticeSchema, { number, kind: 2 /* FAILED */, text: noticeText(explainError(r2.errorMessage ?? "")) });
   const text = (r2?.content ?? []).flatMap((c2) => c2.type === "text" ? [c2.text] : []).join("\n");
   return create(NoticeSchema, { number, kind: 1 /* FINISHED */, text: noticeText(plainText(text)) });
 }
@@ -20990,6 +21025,11 @@ var STATUS_MAX = 200;
 var SEND_MS = 500;
 var LOOK_MS = 1e3;
 var own = (key4) => key4 === "pirc" || key4.startsWith("pirc-") || key4.startsWith("pirc:");
+var SUBAGENTS_WIDGETS = ["agents", "fleet"];
+var SUBAGENTS_STATUS = "subagents";
+var SUBAGENTS = /* @__PURE__ */ Symbol.for("pi-subagents:manager");
+var loaded2 = () => globalThis[SUBAGENTS] !== void 0;
+var subagents = (key4) => SUBAGENTS_WIDGETS.includes(key4) && loaded2();
 var ORIGINALS = /* @__PURE__ */ Symbol.for("pirc.widgets.originals");
 var ESCAPES = /\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\)|_[^\x1b]*\x1b\\|P[^\x1b]*\x1b\\|[@-Z\\-_])/g;
 function plain(s3, max) {
@@ -21049,12 +21089,20 @@ var Widgets = class {
   }
   widget(key4, shown, tell = true) {
     if (own(key4)) return;
+    if (subagents(key4)) {
+      if (this.widgets.delete(key4) && tell) this.changed();
+      return;
+    }
     if (shown) this.widgets.set(key4, shown);
     else this.widgets.delete(key4);
     if (tell) this.changed();
   }
   status(key4, text) {
     if (own(key4)) return;
+    if (key4 === SUBAGENTS_STATUS && loaded2()) {
+      if (this.statuses.delete(key4)) this.changed();
+      return;
+    }
     if (text === void 0 || text === "") this.statuses.delete(key4);
     else this.statuses.set(key4, String(text));
     this.changed();
@@ -24871,7 +24919,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.7.1-test.51" : "dev";
+var VERSION = true ? "0.7.1-test.56" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
