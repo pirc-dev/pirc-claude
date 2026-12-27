@@ -23598,6 +23598,8 @@ var ClaudeSession = class {
   model;
   o;
   transcript = "";
+  // The folder Claude Code runs in, from its hello.
+  folder = "";
   current;
   effort = "";
   working = false;
@@ -23797,6 +23799,7 @@ var ClaudeSession = class {
     this.current = this.modelNamed(id) ?? this.current;
     if (EFFORTS.includes(String(h2.effort ?? ""))) this.effort = String(h2.effort);
     this.transcript = String(h2.transcript ?? "");
+    this.folder = String(h2.cwd ?? "");
     this.model = new ModelSession({ sessionId: String(h2.sessionId), emit: this.o.emit, handler: this.handler(), now: this.o.now });
     this.name = this.o.title(this.transcript) ?? "";
     let marks2 = this.o.marks?.read(String(h2.sessionId));
@@ -23809,7 +23812,7 @@ var ClaudeSession = class {
       name: this.name,
       replaces: this.o.replaces ?? "",
       launchId: this.o.launchId ?? "",
-      folder: String(h2.cwd ?? ""),
+      folder: this.folder,
       // Claude Code resumes a session by its ID (--resume).
       pastId: String(h2.sessionId),
       runsAt: 1,
@@ -24202,11 +24205,11 @@ var ClaudeSession = class {
     this.pending.set(id, { tool, decisions });
     const target = describe(input);
     this.model.request({
+      // The target is the permission's own: no text beside it, as Codex's.
       id,
       title: `Allow ${tool}?`,
-      text: target,
       blocking: true,
-      kind: { case: "permission", value: { subject: subjectOf(tool), target, reason: said(JSON.stringify(input)), options } }
+      kind: { case: "permission", value: { subject: subjectOf(tool), target, folder: this.folder, reason: said(JSON.stringify(input)), options } }
     });
     this.notify(4, `Allow ${tool}? ${target}`);
     this.state();
@@ -24868,7 +24871,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.7.1-test.50" : "dev";
+var VERSION = true ? "0.7.1-test.51" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
