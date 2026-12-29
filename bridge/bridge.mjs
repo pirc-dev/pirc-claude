@@ -12645,7 +12645,10 @@ function configDir() {
   return join3(process.env.XDG_CONFIG_HOME || join3(homedir(), ".config"), "pirc");
 }
 function configPath() {
-  return process.env.PIRC_CONFIG || join3(configDir(), "host.json");
+  return process.env.PIRC_CONFIG || defaultConfigPath();
+}
+function defaultConfigPath() {
+  return join3(configDir(), "host.json");
 }
 var PIRCD_IDLE_MS = 6e4;
 function pircdSettings(path2 = configPath(), env = process.env) {
@@ -24604,7 +24607,6 @@ var ClaudeSession = class {
   }
   setWorking(on) {
     this.working = on;
-    if (!on) this.waitingOn = "";
     this.state();
     this.actions();
   }
@@ -25373,7 +25375,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.7.1-test.74" : "dev";
+var VERSION = true ? "0.7.1-test.82" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
