@@ -14836,15 +14836,17 @@ async function ancestry(run2, env, pid = process.pid) {
   return out2;
 }
 var verified = /* @__PURE__ */ new Map();
-async function rexHere(env, run2, find, pid = process.pid) {
+var NOT_HERE_MS = 6e4;
+async function rexHere(env, run2, find, pid = process.pid, now = Date.now) {
   const block = env.REX_BLOCK;
   if (!block?.startsWith("block:")) return void 0;
   const rex = rexBin(env, find);
   if (!rex) return void 0;
   const given = env.REX_SERVER || void 0;
   const key4 = `${given ?? ""}\0${block}\0${pid}`;
-  let server = verified.get(key4);
-  if (server === null) return void 0;
+  const had = verified.get(key4);
+  if (typeof had === "number" && now() - had < NOT_HERE_MS) return void 0;
+  let server = typeof had === "string" ? had : void 0;
   if (server === void 0) {
     let endpoint;
     try {
@@ -14857,18 +14859,18 @@ async function rexHere(env, run2, find, pid = process.pid) {
       child = await rexChild(run2, rex, env, endpoint, block);
     } catch (e) {
       if (!/not found/i.test(e.message)) throw e;
-      verified.set(key4, null);
+      verified.set(key4, now());
       return void 0;
     }
     if (!child.pid || !(await ancestry(run2, env, pid)).has(child.pid)) {
-      verified.set(key4, null);
+      verified.set(key4, now());
       return void 0;
     }
     verified.set(key4, endpoint);
     server = endpoint;
   }
   const at3 = await rexWhere(run2, rex, env, server, block);
-  if (!at3) verified.set(key4, null);
+  if (!at3) verified.set(key4, now());
   return at3 && { server, ...at3 };
 }
 function envArgs(env) {
@@ -25371,7 +25373,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.7.1-test.63" : "dev";
+var VERSION = true ? "0.7.1-test.74" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
