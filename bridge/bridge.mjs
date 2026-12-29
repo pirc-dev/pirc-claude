@@ -8211,7 +8211,7 @@ var PastSessionsReplySchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alph
 // extension/src/agent/standin.ts
 import { randomBytes as randomBytes7 } from "node:crypto";
 import { existsSync as existsSync6 } from "node:fs";
-import { userInfo as userInfo3 } from "node:os";
+import { homedir as homedir6 } from "node:os";
 
 // protocol/gen/pirc/v1alpha1/common_pb.ts
 var file_pirc_v1alpha1_common = /* @__PURE__ */ fileDesc("ChpwaXJjL3YxYWxwaGExL2NvbW1vbi5wcm90bxINcGlyYy52MWFscGhhMSJHCgpTZXNzaW9uUmVmEhAKCGhvc3Rfa2V5GAEgASgMEhIKCnNlc3Npb25faWQYAiABKAkSEwoLaW5zdGFuY2VfaWQYAyABKAkiVAoFRXJyb3ISJgoEY29kZRgBIAEoDjIYLnBpcmMudjFhbHBoYTEuRXJyb3JDb2RlEg8KB21lc3NhZ2UYAiABKAkSEgoKcmVxdWVzdF9pZBgDIAEoCSrTAwoJRXJyb3JDb2RlEhoKFkVSUk9SX0NPREVfVU5TUEVDSUZJRUQQABIeChpFUlJPUl9DT0RFX1VOQVVUSEVOVElDQVRFRBABEiAKHEVSUk9SX0NPREVfUEVSTUlTU0lPTl9ERU5JRUQQAhIiCh5FUlJPUl9DT0RFX1ZFUlNJT05fVU5TVVBQT1JURUQQAxIWChJFUlJPUl9DT0RFX0lOVkFMSUQQBBIYChRFUlJPUl9DT0RFX1RPT19MQVJHRRAFEiAKHEVSUk9SX0NPREVfU0VTU0lPTl9OT1RfRk9VTkQQBhIbChdFUlJPUl9DT0RFX1NFU1NJT05fR09ORRAHEhMKD0VSUk9SX0NPREVfQlVTWRAIEhYKEkVSUk9SX0NPREVfVElNRU9VVBAJEhwKGEVSUk9SX0NPREVfVE9LRU5fSU5WQUxJRBAKEhsKF0VSUk9SX0NPREVfUkFURV9MSU1JVEVEEAsSFwoTRVJST1JfQ09ERV9JTlRFUk5BTBAMEhgKFEVSUk9SX0NPREVfUElfRkFJTEVEEA0SHwobRVJST1JfQ09ERV9BUFBST1ZBTF9QRU5ESU5HEA4SFwoTRVJST1JfQ09ERV9DT05GTElDVBAPQqwBChFjb20ucGlyYy52MWFscGhhMUILQ29tbW9uUHJvdG9QAVo1cGlyYy5kZXYvcmVsYXkvaW50ZXJuYWwvcGIvcGlyYy92MWFscGhhMTtwaXJjdjFhbHBoYTGiAgNQWFiqAg1QaXJjLlYxYWxwaGExygINUGlyY1xWMWFscGhhMeICGVBpcmNcVjFhbHBoYTFcR1BCTWV0YWRhdGHqAg5QaXJjOjpWMWFscGhhMWIGcHJvdG8z");
@@ -12442,25 +12442,24 @@ function clientByChannelKey(list, channelKey) {
 
 // extension/src/config.ts
 import { mkdirSync as mkdirSync3, readFileSync as readFileSync3, renameSync as renameSync3, writeFileSync as writeFileSync2 } from "node:fs";
-import { homedir, hostname } from "node:os";
+import { homedir as homedir2, hostname } from "node:os";
 import { dirname as dirname3, join as join3 } from "node:path";
 
 // extension/src/pircd/files.ts
 import { execFileSync } from "node:child_process";
 import { createHash as createHash2 } from "node:crypto";
 import { linkSync as linkSync2, lstatSync, mkdirSync as mkdirSync2, readFileSync as readFileSync2, realpathSync, renameSync as renameSync2, unlinkSync as unlinkSync2, writeFileSync } from "node:fs";
-import { userInfo } from "node:os";
+import { homedir } from "node:os";
 import { dirname as dirname2, join as join2, resolve } from "node:path";
 var SOCKET_NAME = "pircd.sock";
 var PID_FILE = "pircd.pid";
 var LOCK_FILE = "start.lock";
 var LOG_FILE = "pircd.log";
 function thisPlatform() {
-  const u2 = userInfo();
   return {
     platform: process.platform,
-    uid: u2.uid,
-    home: u2.homedir,
+    uid: process.getuid?.() ?? -1,
+    home: homedir(),
     darwinTemp: () => execFileSync("/usr/bin/getconf", ["DARWIN_USER_TEMP_DIR"], { encoding: "utf8" }).trim(),
     ownsDir: (path2, uid) => {
       try {
@@ -12642,7 +12641,7 @@ async function takeLock(path2, me2, o2 = {}) {
 
 // extension/src/config.ts
 function configDir() {
-  return join3(process.env.XDG_CONFIG_HOME || join3(homedir(), ".config"), "pirc");
+  return join3(process.env.XDG_CONFIG_HOME || join3(homedir2(), ".config"), "pirc");
 }
 function configPath() {
   return process.env.PIRC_CONFIG || defaultConfigPath();
@@ -14492,7 +14491,7 @@ function questionNotice(q2, number) {
 // extension/src/launch.ts
 import { execFile as execFile2 } from "node:child_process";
 import { accessSync as accessSync2, constants as constants3, existsSync as existsSync2, statSync as statSync3 } from "node:fs";
-import { homedir as homedir2 } from "node:os";
+import { homedir as homedir3 } from "node:os";
 import { basename as basename2, join as join6 } from "node:path";
 
 // extension/src/place.ts
@@ -15303,7 +15302,7 @@ function launchEnv(env, launchId) {
   out2[LAUNCH_ENV] = launchId;
   return out2;
 }
-function launchFolder(cwd, home = homedir2()) {
+function launchFolder(cwd, home = homedir3()) {
   const given = cwd.trim();
   if (!given) return { problem: "no folder given" };
   const path2 = given === "~" ? home : given.startsWith("~/") ? join6(home, given.slice(2)) : given;
@@ -15419,7 +15418,7 @@ var LauncherChoice = class {
 import { execFile as execFile3 } from "node:child_process";
 import { mkdirSync as mkdirSync6, mkdtempSync, rmSync as rmSync3, writeFileSync as writeFileSync5 } from "node:fs";
 import { basename as basename3, dirname as dirname5, isAbsolute, join as join7, resolve as resolve2 } from "node:path";
-import { homedir as homedir3, tmpdir as tmpdir2 } from "node:os";
+import { homedir as homedir4, tmpdir as tmpdir2 } from "node:os";
 function sessionInfo(sm, context) {
   const m2 = { total: 0, user: 0, assistant: 0, toolCalls: 0, toolResults: 0 };
   const t2 = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
@@ -15491,7 +15490,7 @@ function runPi(command2, ms4 = EXPORT_MS) {
 async function exportSession(sm, path2, run2) {
   const cwd = sm.getCwd();
   const want = unquote(path2.trim());
-  const out2 = want ? want.startsWith("~/") ? join7(homedir3(), want.slice(2)) : isAbsolute(want) ? want : resolve2(cwd, want) : void 0;
+  const out2 = want ? want.startsWith("~/") ? join7(homedir4(), want.slice(2)) : isAbsolute(want) ? want : resolve2(cwd, want) : void 0;
   if (out2?.endsWith(".jsonl")) {
     mkdirSync6(dirname5(out2), { recursive: true });
     writeFileSync5(out2, branchJsonl(sm));
@@ -20988,7 +20987,7 @@ function details(a2) {
 
 // extension/src/launching.ts
 import { execFile as execFile4, spawn as spawnChild } from "node:child_process";
-import { userInfo as userInfo2 } from "node:os";
+import { homedir as homedir5 } from "node:os";
 var BACKGROUND_SESSION = "pirc";
 var COMMAND_TIMEOUT_MS = 5e3;
 var TMUX_MS = 5e3;
@@ -21017,7 +21016,7 @@ var NOT_PASSED = /* @__PURE__ */ new Set(["PIRC_TOKEN", LAUNCH_ENV, "PI_CODING_A
 var Launching = class {
   constructor(o2 = {}) {
     this.o = o2;
-    this.home = o2.home ?? userInfo2().homedir;
+    this.home = o2.home ?? homedir5();
   }
   o;
   queue = Promise.resolve();
@@ -23918,7 +23917,7 @@ function standIn(agent, first) {
     let mode = 0 /* UNSPECIFIED */;
     const l2 = new PircdLink({
       paths: pircdPaths(config, pircdSettings(config)),
-      uid: userInfo3().uid,
+      uid: process.getuid?.() ?? -1,
       instanceId: host.instanceId,
       version: agent.version,
       expected: () => {
@@ -23936,8 +23935,8 @@ function standIn(agent, first) {
       ...agent.model && pircdSettings(config).model ? { maxVersion: 5 } : {},
       // The model's settings reach the pircd it starts only with the model on.
       env: cleanEnv(process.env, !!agent.model && pircdSettings(config).model),
-      systemd: process.platform === "linux" && existsSync6(`/run/user/${userInfo3().uid}/systemd/private`),
-      cwd: userInfo3().homedir,
+      systemd: process.platform === "linux" && existsSync6(`/run/user/${process.getuid?.() ?? -1}/systemd/private`),
+      cwd: homedir6(),
       log: (line2) => host.log(line2),
       say: (text) => process.stderr.write(`pirc: ${text}
 `),
@@ -25177,9 +25176,9 @@ var HistoryParts = class {
 
 // extension/src/claude/past.ts
 import { closeSync as closeSync4, fstatSync, openSync as openSync4, readdirSync as readdirSync4, readSync, statSync as statSync5 } from "node:fs";
-import { homedir as homedir4 } from "node:os";
+import { homedir as homedir7 } from "node:os";
 import { join as join11 } from "node:path";
-var PROJECTS = join11(homedir4(), ".claude", "projects");
+var PROJECTS = join11(homedir7(), ".claude", "projects");
 var HEAD = 256 * 1024;
 var TAIL = 1 << 20;
 function projectDir(folder2) {
@@ -25377,7 +25376,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.7.1-test.85" : "dev";
+var VERSION = true ? "0.7.1-test.86" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
