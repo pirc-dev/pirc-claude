@@ -24863,6 +24863,13 @@ var ClaudeSession = class {
           await must({ c: "run", command: p2.command, args: p2.text });
           return this.user(`/${p2.command}${p2.text ? ` ${p2.text}` : ""}`, 2, client, key4);
         }
+        const typed3 = /^\/([a-z][\w:-]*)(?:\s+([\s\S]*))?$/i.exec(p2.text.trim());
+        if (typed3) {
+          if (p2.attachments.length) throw new Refused(INVALID, "a command takes no files");
+          const r2 = await plugin({ c: "run", command: typed3[1], args: (typed3[2] ?? "").trim() });
+          if (!r2.ok) throw new Refused(NOT_OFFERED, r2.text?.startsWith("blocked: ") ? r2.text.slice(9) : `Claude Code has no /${typed3[1]} command`);
+          return this.user(p2.text.trim(), 2, client, key4);
+        }
         let files2;
         try {
           files2 = others.map((at3) => this.o.saveFile(this.model.sessionId, client, at3));
@@ -25376,7 +25383,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.7.1-test.86" : "dev";
+var VERSION = true ? "0.7.1-test.87" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
