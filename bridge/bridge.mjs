@@ -17270,7 +17270,7 @@ var Subagents = class {
     }
     const held = this.kids.get(id);
     const status = str(d2.status);
-    if (status && status !== "running" && status !== "queued") return this.remove(id, tell);
+    if (status && status !== "running" && status !== "queued") return held?.kind === 1 && tell ? this.agentEnded(d2) : this.remove(id, tell);
     const k2 = {
       id,
       kind: 1,
@@ -17298,18 +17298,20 @@ var Subagents = class {
     const id = str(d2.id);
     if (this.owner.delete(id)) return;
     for (const [nested, task] of this.owner) if (task === id) this.owner.delete(nested);
-    const k2 = this.kids.get(id);
-    if (k2?.kind === 1) {
+    const held = this.kids.get(id);
+    const was = this.gone.get(id);
+    const k2 = held?.kind === 1 ? held : was;
+    if (k2) {
       this.gone.delete(id);
       this.gone.set(id, {
         id,
         title: str(d2.description) || k2.title,
         detail: str(d2.type) || k2.detail,
         outcome: outcomeOf(str(d2.status)),
-        error: str(d2.error),
-        result: str(d2.result),
+        error: str(d2.error) || was?.error || "",
+        result: str(d2.result) || was?.result || "",
         startedAt: ms(d2.startedAt) || k2.startedAt,
-        endedAt: ms(d2.completedAt) || Date.now(),
+        endedAt: ms(d2.completedAt) || was?.endedAt || Date.now(),
         model: k2.model,
         cost: costOf(d2.usage) ?? k2.cost,
         toolUses: typeof d2.toolUses === "number" ? d2.toolUses : k2.toolUses,
@@ -25375,7 +25377,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.7.1-test.82" : "dev";
+var VERSION = true ? "0.7.1-test.85" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
