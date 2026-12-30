@@ -17709,7 +17709,10 @@ var PiModel = class {
         handle: str5(r2.alias) || str5(r2.handle) || a2?.handle || ""
       });
     }
-    for (const a2 of seen.values()) if (!out2.has(a2.id) && !running.has(a2.id) && !latest.has(a2.id)) out2.set(a2.id, a2);
+    for (const a2 of seen.values()) {
+      if (out2.has(a2.id) || running.has(a2.id)) continue;
+      out2.set(a2.id, a2.sessionFile ? a2 : { ...a2, sessionFile: str5(latest.get(a2.id)?.sessionFile) });
+    }
     return [...out2.values()].sort((x2, y2) => (x2.endedAt || x2.startedAt) - (y2.endedAt || y2.startedAt)).slice(-ENDED_SHOWN);
   }
   // A subagent's log, opened at first ask.
@@ -25410,7 +25413,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.7.1-test.91" : "dev";
+var VERSION = true ? "0.7.1-test.95" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
