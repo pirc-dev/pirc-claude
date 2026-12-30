@@ -24110,6 +24110,10 @@ var ClaudeSession = class {
   current;
   effort = "";
   working = false;
+  // Prompts to send once the turn under way ends, as the terminal's queue.
+  later = [];
+  laterN = 0;
+  promptNow;
   aborted = false;
   // A stop asked for and taken, until the turn ends: asks given up on
   // meanwhile are withdrawn.
@@ -24239,7 +24243,7 @@ var ClaudeSession = class {
         this.turnLeft(this.failed);
         if (e.aborted !== true) {
           if (e.reason === "error" || e.reason === "refusal") this.notify(2, this.lastReply || (e.reason === "refusal" ? "Claude declined" : "The turn failed"));
-          else if (this.lastReply) this.notify(1, this.lastReply);
+          else if (this.lastReply && !this.later.length) this.notify(1, this.lastReply);
         }
         this.lastReply = "";
         this.rename();
@@ -24327,7 +24331,7 @@ var ClaudeSession = class {
       state: { status: 1 },
       modelLabel: this.current.name,
       effortLabel: this.effort,
-      deliveries: [1, 2],
+      deliveries: [1, 2, 3],
       currency: "USD",
       // The plugin left the oldest rows out, or all of them.
       historyPartial: h2.historyPartial === true,
@@ -24609,6 +24613,7 @@ var ClaudeSession = class {
   }
   setWorking(on) {
     this.working = on;
+    if (!on) void this.sendLater();
     this.state();
     this.actions();
   }
@@ -24830,6 +24835,21 @@ var ClaudeSession = class {
     return d2;
   }
   // --- clients' commands ----------------------------------------------------
+  showLater() {
+    this.model.queue({ entries: this.later.map((x2) => ({ id: x2.id, text: x2.p.text.trim(), delivery: 3, editable: false, client: x2.client })), complete: false });
+  }
+  // The first prompt queued, once the turn has ended; the next after its turn.
+  async sendLater() {
+    await Promise.resolve();
+    if (this.working || !this.later.length || !this.promptNow) return;
+    const x2 = this.later.shift();
+    this.showLater();
+    try {
+      await this.promptNow(create(PromptSchema, { ...x2.p, delivery: 1 }), x2.client, x2.key);
+    } catch (e) {
+      this.notify(2, `A prompt queued for after the turn was not sent: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
   handler() {
     const plugin = (c2) => this.o.command(c2);
     const must = async (c2) => {
@@ -24838,7 +24858,7 @@ var ClaudeSession = class {
       if (!r2.ok) throw new Error(r2.text || "Claude Code refused it");
       return r2;
     };
-    return {
+    const h2 = {
       other: async (c2) => {
         if (c2.body.case === "child") {
           const { childId, change } = c2.body.value;
@@ -24856,9 +24876,13 @@ var ClaudeSession = class {
         const others = p2.attachments.filter((at3) => !at3.mediaType.startsWith("image/") || at3.path);
         if (others.length && !this.o.saveFile) throw new Refused(NOT_OFFERED, "Claude Code takes photos only here");
         if (!p2.command && !p2.text.trim() && !p2.attachments.length) throw new Refused(INVALID, "an empty prompt");
-        if (p2.delivery > 2) throw new Refused(NOT_OFFERED, "Claude Code takes a prompt now or into the turn under way");
+        if (p2.delivery > 3) throw new Refused(NOT_OFFERED, "Claude Code takes a prompt now, into the turn under way, or after it");
+        if (p2.delivery === 3 && this.working) {
+          this.later.push({ p: p2, client, key: key4, id: `later${++this.laterN}` });
+          return this.showLater();
+        }
         const steer = p2.delivery === 2;
-        if (this.working && !steer) throw new Refused(BUSY, "Claude is working: steer, or wait for the turn to end");
+        if (this.working && !steer) throw new Refused(BUSY, "Claude is working: steer, queue it for after the turn, or wait for the turn to end");
         if (p2.command) {
           if (p2.attachments.length) throw new Refused(INVALID, "a command takes no files");
           await must({ c: "run", command: p2.command, args: p2.text });
@@ -24987,6 +25011,8 @@ var ClaudeSession = class {
         return !!name && (!this.commandNames || this.commandNames.has(name));
       }
     };
+    this.promptNow = h2.prompt;
+    return h2;
   }
 };
 var BUILTIN_ACTION = { compact: "compact", rename: "rename", "reload-plugins": "claude-code/reload", clear: "clear", exit: "quit", quit: "quit" };
@@ -25384,7 +25410,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.7.1-test.90" : "dev";
+var VERSION = true ? "0.7.1-test.91" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
