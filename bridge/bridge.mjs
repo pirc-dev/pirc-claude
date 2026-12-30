@@ -8208,6 +8208,68 @@ var CommandReplySchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_lo
 var HistoryPageSchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_local, 31);
 var PastSessionsReplySchema = /* @__PURE__ */ messageDesc(file_pirc_local_v1alpha1_local, 33);
 
+// protocol/agents.json
+var agents_default = [
+  {
+    id: "pi",
+    name: "pi",
+    bridged: false,
+    mark: {
+      w: 4,
+      h: 4,
+      d: "M0 0h3v1H0zM0 1h1v3H0zM2 1h1v1H2zM1 2h1v1H1zM3 2h1v2H3z",
+      crisp: true
+    },
+    reload: "pi/reload"
+  },
+  {
+    id: "claude-code",
+    name: "Claude Code",
+    bridged: true,
+    mark: {
+      w: 100,
+      h: 100,
+      d: "m19.6 66.5 19.7-11 .3-1-.3-.5h-1l-3.3-.2-11.2-.3L14 53l-9.5-.5-2.4-.5L0 49l.2-1.5 2-1.3 2.9.2 6.3.5 9.5.6 6.9.4L38 49.1h1.6l.2-.7-.5-.4-.4-.4L29 41l-10.6-7-5.6-4.1-3-2-1.5-2-.6-4.2 2.7-3 3.7.3.9.2 3.7 2.9 8 6.1L37 36l1.5 1.2.6-.4.1-.3-.7-1.1L33 25l-6-10.4-2.7-4.3-.7-2.6c-.3-1-.4-2-.4-3l3-4.2L28 0l4.2.6L33.8 2l2.6 6 4.1 9.3L47 29.9l2 3.8 1 3.4.3 1h.7v-.5l.5-7.2 1-8.7 1-11.2.3-3.2 1.6-3.8 3-2L61 2.6l2 2.9-.3 1.8-1.1 7.7L59 27.1l-1.5 8.2h.9l1-1.1 4.1-5.4 6.9-8.6 3-3.5L77 13l2.3-1.8h4.3l3.1 4.7-1.4 4.9-4.4 5.6-3.7 4.7-5.3 7.1-3.2 5.7.3.4h.7l12-2.6 6.4-1.1 7.6-1.3 3.5 1.6.4 1.6-1.4 3.4-8.2 2-9.6 2-14.3 3.3-.2.1.2.3 6.4.6 2.8.2h6.8l12.6 1 3.3 2 1.9 2.7-.3 2-5.1 2.6-6.8-1.6-16-3.8-5.4-1.3h-.8v.4l4.6 4.5 8.3 7.5L89 80.1l.5 2.4-1.3 2-1.4-.2-9.2-7-3.6-3-8-6.8h-.5v.7l1.8 2.7 9.8 14.7.5 4.5-.7 1.4-2.6 1-2.7-.6-5.8-8-6-9-4.7-8.2-.5.4-2.9 30.2-1.3 1.5-3 1.2-2.5-2-1.4-3 1.4-6.2 1.6-8 1.3-6.4 1.2-7.9.7-2.6v-.2H49L43 72l-9 12.3-7.2 7.6-1.7.7-3-1.5.3-2.8L24 86l10-12.8 6-7.9 4-4.6-.1-.5h-.3L17.2 77.4l-4.7.6-2-2 .2-3 1-1 8-5.5Z",
+      crisp: false
+    },
+    colour: "#d97757",
+    reload: "claude-code/reload"
+  },
+  {
+    id: "codex",
+    name: "Codex",
+    bridged: true,
+    mark: {
+      w: 48,
+      h: 48,
+      d: "M18.41,17.316 L18.41,12.796 C18.41,12.416 18.554,12.13 18.886,11.94 L27.972,6.708 C29.21,5.994 30.684,5.662 32.206,5.662 C37.914,5.662 41.53,10.086 41.53,14.794 C41.53,15.128 41.53,15.508 41.482,15.888 L32.062,10.37 C31.5397542,10.0375415 30.8722458,10.0375415 30.35,10.37 L18.41,17.316 L18.41,17.316 Z M39.628,34.916 L39.628,24.12 C39.628,23.454 39.342,22.98 38.77,22.646 L26.83,15.7 L30.73,13.464 C31.0188733,13.2739334 31.3931267,13.2739334 31.682,13.464 L40.768,18.698 C43.386,20.218 45.146,23.454 45.146,26.594 C45.146,30.21 43.006,33.54 39.626,34.92 L39.628,34.916 Z M15.604,25.406 L11.704,23.122 C11.37,22.932 11.226,22.646 11.226,22.266 L11.226,11.798 C11.226,6.708 15.126,2.854 20.408,2.854 C22.408,2.854 24.262,3.52 25.832,4.71 L16.46,10.134 C15.89,10.466 15.604,10.942 15.604,11.608 L15.604,25.404 L15.604,25.406 Z M24,30.256 L18.41,27.116 L18.41,20.456 L24,17.316 L29.59,20.456 L29.59,27.116 L24,30.256 Z M27.592,44.716 C25.592,44.716 23.738,44.052 22.168,42.862 L31.54,37.438 C32.11,37.106 32.396,36.63 32.396,35.964 L32.396,22.168 L36.344,24.452 C36.678,24.642 36.82,24.928 36.82,25.308 L36.82,35.774 C36.82,40.864 32.872,44.718 27.592,44.718 L27.592,44.716 Z M16.318,34.11 L7.23,28.876 C4.614,27.354 2.85394606,24.12 2.85394606,20.98 C2.84138414,17.3303634 5.04271676,14.0374609 8.42,12.654 L8.42,23.5 C8.42,24.166 8.706,24.642 9.276,24.976 L21.17,31.874 L17.27,34.11 C16.9812848,34.3005936 16.6067152,34.3005936 16.318,34.11 Z M15.794,41.91 C10.418,41.91 6.47,37.868 6.47,32.872 C6.47,32.492 6.518,32.112 6.564,31.732 L15.936,37.152 C16.508,37.486 17.078,37.486 17.648,37.152 L29.588,30.256 L29.588,34.776 C29.588,35.156 29.448,35.442 29.114,35.632 L20.028,40.864 C18.79,41.578 17.316,41.91 15.794,41.91 L15.794,41.91 Z M27.592,47.57 C33.2430671,47.5704567 38.1142662,43.5945819 39.246,38.058 C44.574,36.678 48,31.68 48,26.592 C48,23.262 46.574,20.028 44.004,17.696 C44.242,16.696 44.384,15.698 44.384,14.7 C44.384,7.898 38.866,2.806 32.492,2.806 C31.208,2.806 29.972,2.996 28.732,3.426 C26.5119959,1.24081719 23.5250149,0.0111371972 20.41,0 C14.7583195,0 9.8869063,3.97662306 8.756,9.514 C3.426,10.894 0,15.89 0,20.98 C0,24.312 1.426,27.546 3.996,29.876 C3.758,30.876 3.616,31.876 3.616,32.874 C3.616,39.676 9.134,44.766 15.508,44.766 C16.792,44.766 18.028,44.576 19.268,44.148 C21.4882591,46.3340282 24.476207,47.5638107 27.592,47.574 L27.592,47.57 Z",
+      crisp: false
+    }
+  },
+  {
+    id: "agy",
+    name: "Antigravity",
+    bridged: true,
+    mark: {
+      w: 24,
+      h: 24,
+      d: "M21.751 22.607c1.34 1.005 3.35.335 1.508-1.508C17.73 15.74 18.904 1 12.037 1 5.17 1 6.342 15.74.815 21.1c-2.01 2.009.167 2.511 1.507 1.506 5.192-3.517 4.857-9.714 9.715-9.714 4.857 0 4.522 6.197 9.714 9.715z",
+      crisp: false
+    }
+  }
+];
+
+// protocol/agents.ts
+var AGENTS = agents_default;
+var BY_ID = new Map(AGENTS.map((a2) => [a2.id, a2]));
+function agent(id) {
+  const a2 = BY_ID.get(id);
+  if (!a2) throw new Error(`no agent ${id} in protocol/agents.json`);
+  return a2;
+}
+var BRIDGED = new Map(AGENTS.filter((a2) => a2.bridged).map((a2) => [a2.name, a2.id]));
+var RELOADS = AGENTS.flatMap((a2) => a2.reload ? [a2.reload] : []);
+
 // extension/src/agent/standin.ts
 import { randomBytes as randomBytes7 } from "node:crypto";
 import { existsSync as existsSync6 } from "node:fs";
@@ -17372,6 +17434,7 @@ var Subagents = class {
 };
 
 // extension/src/pi/model.ts
+var PI = agent("pi");
 var CODE = {
   [4 /* INVALID */]: INVALID,
   [5 /* TOO_LARGE */]: INVALID,
@@ -17773,7 +17836,7 @@ var PiModel = class {
     const before2 = this.announced;
     this.announced = a2;
     this.model.infoChange({
-      agent: { id: "pi", name: "pi", version: a2.piVersion, adapterVersion: a2.extensionVersion },
+      agent: { id: PI.id, name: PI.name, version: a2.piVersion, adapterVersion: a2.extensionVersion },
       name: a2.name,
       firstPrompt: a2.firstPrompt,
       folder: a2.cwd,
@@ -23597,11 +23660,11 @@ function cleanEnv(env, model = false) {
 }
 
 // extension/src/agent/standin.ts
-function standIn(agent, first) {
-  const SUPPORTED = new Set(agent.requests.map(requestName));
-  const host = Host.succeeding(void 0, randomBytes7(8).toString("hex"), { pi: agent.name, extension: `${agent.version} (${agent.name} bridge)` });
-  host.builtins = agent.builtins ?? [];
-  const log = (s3) => host.log(`${agent.name}: ${s3}`);
+function standIn(agent2, first) {
+  const SUPPORTED = new Set(agent2.requests.map(requestName));
+  const host = Host.succeeding(void 0, randomBytes7(8).toString("hex"), { pi: agent2.name, extension: `${agent2.version} (${agent2.name} bridge)` });
+  host.builtins = agent2.builtins ?? [];
+  const log = (s3) => host.log(`${agent2.name}: ${s3}`);
   const entries = [];
   let leaf = null;
   const state = {
@@ -23659,7 +23722,7 @@ function standIn(agent, first) {
     },
     theme: {}
   };
-  const notSupported = (what) => () => Promise.reject(new Error(`${what} is not available for a ${agent.name} session`));
+  const notSupported = (what) => () => Promise.reject(new Error(`${what} is not available for a ${agent2.name} session`));
   let pendingCompact;
   const ctx = {
     mode: "tui",
@@ -23671,24 +23734,24 @@ function standIn(agent, first) {
       return state.model;
     },
     modelRegistry: {
-      getAvailable: () => agent.models(),
-      find: (provider, id) => agent.models().find((m2) => m2.provider === provider && m2.id === id)
+      getAvailable: () => agent2.models(),
+      find: (provider, id) => agent2.models().find((m2) => m2.provider === provider && m2.id === id)
     },
     sessionManager,
     ui,
     isIdle: () => !state.working,
-    abort: () => agent.abort(),
+    abort: () => agent2.abort(),
     compact: (o2) => {
       pendingCompact = o2;
       live()?.onCompactStart();
-      void agent.compact(o2.customInstructions).then((r2) => {
+      void agent2.compact(o2.customInstructions).then((r2) => {
         const p2 = pendingCompact;
         pendingCompact = void 0;
         if (!r2.ok) {
           live()?.onCompactEnd();
           return p2?.onError?.(new Error(r2.text || "compaction failed"));
         }
-        const summary2 = `Conversation compacted by ${agent.name}.`;
+        const summary2 = `Conversation compacted by ${agent2.name}.`;
         const id = append({ type: "compaction", summary: summary2, tokensBefore: state.context ?? 0, firstKeptEntryId: leaf });
         live()?.onCompact({ id, timestamp: (/* @__PURE__ */ new Date()).toISOString(), summary: summary2, tokensBefore: state.context ?? 0 });
         p2?.onComplete?.();
@@ -23727,17 +23790,17 @@ function standIn(agent, first) {
     getSessionName: () => state.name,
     setSessionName: (name) => {
       state.name = name;
-      agent.rename(name);
+      agent2.rename(name);
     },
     getThinkingLevel: () => state.thinking,
     setThinkingLevel: (level) => {
       state.thinking = level;
-      agent.setThinking(level);
+      agent2.setThinking(level);
       live()?.onAnnouncementChanged();
     },
     setModel: async (m2) => {
       state.model = m2;
-      await agent.setModel(m2);
+      await agent2.setModel(m2);
       live()?.onAnnouncementChanged();
       return true;
     },
@@ -23756,7 +23819,7 @@ function standIn(agent, first) {
   async function sendPrompt(content, deliverAs) {
     const parts2 = typeof content === "string" ? [{ type: "text", text: content }] : content;
     live()?.onInput();
-    const r2 = await agent.prompt(parts2, deliverAs === "steer" && state.working);
+    const r2 = await agent2.prompt(parts2, deliverAs === "steer" && state.working);
     if (!r2.ok) return log(`prompt failed: ${r2.text}`);
     if (echo) endMessage(userMessage(typeof content === "string" ? content : parts2));
   }
@@ -23766,7 +23829,7 @@ function standIn(agent, first) {
     const message = {
       role: "assistant",
       content: [],
-      api: agent.api,
+      api: agent2.api,
       provider: state.model.provider,
       model,
       usage: emptyUsage(),
@@ -23860,7 +23923,7 @@ function standIn(agent, first) {
       if (thinking) content.push({ type: "thinking", thinking });
       if (text) content.push({ type: "text", text });
       for (const u2 of toolUses) content.push({ type: "toolCall", id: u2.id, name: u2.name, arguments: u2.input ?? {} });
-      append({ type: "message", message: { role: "assistant", content, api: agent.api, provider: state.model.provider, model: state.model.id, usage: emptyUsage(), stopReason: toolUses.length ? "toolUse" : "stop", timestamp: Date.now() } });
+      append({ type: "message", message: { role: "assistant", content, api: agent2.api, provider: state.model.provider, model: state.model.id, usage: emptyUsage(), stopReason: toolUses.length ? "toolUse" : "stop", timestamp: Date.now() } });
     },
     toolResult: (id, name, text, isError) => append({ type: "message", message: { role: "toolResult", toolCallId: id, toolName: name, content: [{ type: "text", text }], isError, timestamp: Date.now() } })
   };
@@ -23910,7 +23973,7 @@ function standIn(agent, first) {
     const to = reportsTo;
     if (!to) return;
     const r2 = await ownReport(process.env, [], () => tmuxAt(process.env), () => herdrAt(process.env), () => rexHere(process.env, run)).catch(() => void 0);
-    if (r2 && agent.pid) r2.agentPid = agent.pid;
+    if (r2 && agent2.pid) r2.agentPid = agent2.pid;
     if (r2 && to === reportsTo) to.sendFrame(reportFrame(r2));
   }
   host.places.listen(() => void report());
@@ -23923,7 +23986,7 @@ function standIn(agent, first) {
       paths: pircdPaths(config, pircdSettings(config)),
       uid: process.getuid?.() ?? -1,
       instanceId: host.instanceId,
-      version: agent.version,
+      version: agent2.version,
       expected: () => {
         try {
           return { accountId: readInfo(dir).accountId, signingKey: signingKeyOf(readSecrets(dir).signing) };
@@ -23932,13 +23995,13 @@ function standIn(agent, first) {
         }
       },
       enabled: () => pircdSettings(config).enabled && hasAccount(dir),
-      command: () => agent.pircd && existsSync6(agent.pircd) ? [process.execPath, agent.pircd] : ["/usr/bin/false"],
+      command: () => agent2.pircd && existsSync6(agent2.pircd) ? [process.execPath, agent2.pircd] : ["/usr/bin/false"],
       // The bridge's pircd joins the computer's builds, so that the newest
       // installed runs (pircd/builds.ts); agent.version is the PiRC release.
-      ...agent.pircd ? { build: { version: agent.version, file: agent.pircd } } : {},
-      ...agent.model && pircdSettings(config).model ? { maxVersion: 5 } : {},
+      ...agent2.pircd ? { build: { version: agent2.version, file: agent2.pircd } } : {},
+      ...agent2.model && pircdSettings(config).model ? { maxVersion: 5 } : {},
       // The model's settings reach the pircd it starts only with the model on.
-      env: cleanEnv(process.env, !!agent.model && pircdSettings(config).model),
+      env: cleanEnv(process.env, !!agent2.model && pircdSettings(config).model),
       systemd: process.platform === "linux" && existsSync6(`/run/user/${process.getuid?.() ?? -1}/systemd/private`),
       cwd: homedir6(),
       log: (line2) => host.log(line2),
@@ -23950,46 +24013,46 @@ function standIn(agent, first) {
             mode = 0 /* UNSPECIFIED */;
             reportsTo = st2.welcome.version >= 3 ? l2 : void 0;
             void report();
-            if (st2.welcome.version >= 4 && agent.model) {
-              agent.status("shared on PiRC");
-              agent.model.connected((f2) => l2.sendFrame(f2), st2.welcome.version);
+            if (st2.welcome.version >= 4 && agent2.model) {
+              agent2.status("shared on PiRC");
+              agent2.model.connected((f2) => l2.sendFrame(f2), st2.welcome.version);
               return host.usePircd({ kind: "waiting" });
             }
-            agent.model?.lost();
+            agent2.model?.lost();
             if (st2.welcome.version >= 2) {
-              agent.status("shared on PiRC");
+              agent2.status("shared on PiRC");
               return host.usePircd(carried(st2.welcome));
             }
-            agent.status("PiRC: this computer's pircd is too old");
+            agent2.status("PiRC: this computer's pircd is too old");
             return;
           case "connecting":
             reportsTo = void 0;
-            agent.model?.lost();
-            agent.status("PiRC: connecting");
+            agent2.model?.lost();
+            agent2.status("PiRC: connecting");
             return host.usePircd({ kind: "waiting" });
           case "direct":
             reportsTo = void 0;
-            agent.model?.lost();
-            agent.status(st2.why === "pircd is turned off" ? agent.offline(hasAccount(dir)) : `PiRC: ${st2.why}`);
+            agent2.model?.lost();
+            agent2.status(st2.why === "pircd is turned off" ? agent2.offline(hasAccount(dir)) : `PiRC: ${st2.why}`);
             return host.usePircd({ kind: "waiting" });
           case "stopped":
             reportsTo = void 0;
-            agent.model?.lost();
-            agent.status(`PiRC: ${st2.why}`);
+            agent2.model?.lost();
+            agent2.status(`PiRC: ${st2.why}`);
             return host.usePircd({ kind: "stopped", why: st2.why });
         }
       },
       onFrame: (f2) => {
-        if (agent.model?.frame(f2)) return;
+        if (agent2.model?.frame(f2)) return;
         const k2 = f2.kind;
         switch (k2.case) {
           case "relay":
             host.pircdRelayState(k2.value);
             if (k2.value.mode === mode || l2.state.kind !== "connected") return;
             mode = k2.value.mode;
-            if (mode === 2 /* DIRECT */) agent.status("PiRC: not shared on this relay");
+            if (mode === 2 /* DIRECT */) agent2.status("PiRC: not shared on this relay");
             else {
-              agent.status("shared on PiRC");
+              agent2.status("shared on PiRC");
               host.usePircd(carried(l2.state.welcome));
             }
             return;
@@ -24079,6 +24142,7 @@ function standIn(agent, first) {
 }
 
 // extension/src/claude/model.ts
+var SELF = agent("claude-code");
 var ANSWER_WAIT_MS2 = 3e4;
 var LATE_GIVE_UP_MS = 12e4;
 var EFFORTS = ["low", "medium", "high", "xhigh", "max"];
@@ -24322,7 +24386,7 @@ var ClaudeSession = class {
       if (marks2) this.o.marks?.write(String(h2.sessionId), marks2);
     }
     this.model.info({
-      agent: { id: "claude-code", name: "Claude Code", adapterVersion: this.o.version },
+      agent: { id: SELF.id, name: SELF.name, adapterVersion: this.o.version },
       name: this.name,
       replaces: this.o.replaces ?? "",
       launchId: this.o.launchId ?? "",
@@ -25413,7 +25477,8 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 }
 
 // extension/src/claude/bridge.ts
-var VERSION = true ? "0.7.1-test.95" : "dev";
+var SELF2 = agent("claude-code");
+var VERSION = true ? "0.7.1-test.97" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
@@ -25461,7 +25526,7 @@ var CLAUDE = onPath("claude", process.env.PATH);
 var adapter = new ModelAdapter(
   { sendFrame: (f2) => toPircd?.(f2) ?? false },
   () => create(ManifestSchema, {
-    agent: { id: "claude-code", name: "Claude Code", adapterVersion: VERSION },
+    agent: { id: SELF2.id, name: SELF2.name, adapterVersion: VERSION },
     launchCommand: CLAUDE ? [CLAUDE] : [],
     nameArgs: ["-n", "{}"],
     resumeArgs: ["--resume", "{}"],
@@ -25528,7 +25593,7 @@ function readPhoto(path2) {
 }
 var s2 = standIn(
   {
-    name: "Claude Code",
+    name: SELF2.name,
     version: VERSION,
     // Claude Code starts the bridge itself (the plugin's process.open).
     pid: process.ppid,
