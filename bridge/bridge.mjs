@@ -24634,6 +24634,8 @@ function standIn(agent2, first) {
 // extension/src/claude/model.ts
 var SELF = agent("claude-code");
 var ANSWER_WAIT_MS2 = 3e4;
+var UNASKED_MS = 2e3;
+var UNASKED_TEXT = "a permission prompt Claude Code keeps from PiRC: answer it at the computer, and restart the session for PiRC to answer the next";
 var LATE_GIVE_UP_MS = 12e4;
 var EFFORTS = ["low", "medium", "high", "xhigh", "max"];
 var STOP3 = { end_turn: 1, stop_sequence: 1, pause_turn: 1, tool_use: 2, max_tokens: 4, model_context_window_exceeded: 4, refusal: 5 };
@@ -24676,6 +24678,14 @@ var ClaudeSession = class {
   // meanwhile are withdrawn.
   stopping = false;
   waitingOn = "";
+  // Each prompt's words as Claude Code keeps them, by entry: how the plugin
+  // finds it to rewind or fork there.
+  raws = /* @__PURE__ */ new Map();
+  // A permission prompt open with no ask from the plugin (UNASKED_TEXT).
+  unasked = false;
+  unaskedTimer;
+  // The plugin said Claude Code's security plugin is seated here.
+  keptOut = false;
   turn = 0;
   step = 0;
   agentItem = "";
@@ -24781,6 +24791,14 @@ var ClaudeSession = class {
         return this.usage(e);
       case "state":
         this.waitingOn = e.status === "waiting" ? String(e.waitingFor ?? "you") : "";
+        this.watchUnasked();
+        return this.state();
+      case "kept":
+        if (!this.keptOut) {
+          this.keptOut = true;
+          this.notify(2, "Claude Code keeps this session's permission prompts from PiRC: restart the session for PiRC to answer them");
+        }
+        this.watchUnasked();
         return this.state();
       case "compacted": {
         const [summary2] = cutText(String(e.summary ?? ""));
@@ -24806,6 +24824,7 @@ var ClaudeSession = class {
         this.rename();
         return this.setWorking(false);
       case "ask":
+        this.clearUnasked();
         return this.ask(e);
       case "commands":
         if (Array.isArray(e.commands)) this.listCommands(e.commands);
@@ -24929,6 +24948,7 @@ var ClaudeSession = class {
       const attachments = [...images(paths.map((p2, i2) => ({ mimeType: photoType(p2), data: found[i2] ?? new Uint8Array() })), (i2) => found[i2] ? this.photoRef(paths[i2]) : ""), ...files2.map((f2) => fileShown({ name: f2.name, mimeType: f2.mimeType, size: Number(f2.size) }))];
       if (!text && !attachments.length) return;
       if (startsTurn || !turnId) turnId = `h${++turns}`;
+      if (told === void 0) this.raws.set(this.id(`h${n3}`), raw);
       out2.push({ id: this.id(`h${n3++}`), turnId, at: at3, ...this.cut(text, (t2) => ({ kind: { case: "user", value: { text: t2, attachments, from: told !== void 0 ? 3 : 0 } } })) });
     };
     let begun = false;
@@ -25043,6 +25063,7 @@ var ClaudeSession = class {
   user(text, from, client = "", idempotencyKey = "", attachments = []) {
     if (!text && !attachments.length) return "";
     const id = this.id(`u${this.userN++}`);
+    if (from !== 3) this.raws.set(id, text);
     this.model.write([{ id, turnId: this.working ? this.turnId() : `t${this.turn + 1}`, at: BigInt(this.now()), ...this.cut(text, (t2) => ({ kind: { case: "user", value: { text: t2, attachments, from, client, idempotencyKey } } })) }]);
     this.model.infoChange({ latest: { from: from || 1, text: previewText(text, attachments), at: BigInt(this.now()) } });
     return id;
@@ -25174,9 +25195,32 @@ var ClaudeSession = class {
     this.state();
     this.actions();
   }
+  // A permission prompt Claude Code says is open, and no ask from the
+  // plugin for it: after a moment (at once where the plugin said it is
+  // kept out), PiRC says why it can't put it to the person.
+  watchUnasked() {
+    const prompt = this.waitingOn === "permission prompt" && !this.model.state.requests.some((r2) => r2.blocking);
+    if (!prompt) return this.clearUnasked();
+    if (this.unasked || this.unaskedTimer) return;
+    const mark = () => {
+      this.unaskedTimer = void 0;
+      if (this.waitingOn !== "permission prompt" || this.model.state.requests.some((r2) => r2.blocking)) return;
+      this.unasked = true;
+      this.state();
+      this.notify(4, UNASKED_TEXT[0].toUpperCase() + UNASKED_TEXT.slice(1));
+    };
+    if (this.keptOut) return mark();
+    this.unaskedTimer = setTimeout(mark, this.o.unaskedMs ?? UNASKED_MS);
+    this.unaskedTimer.unref?.();
+  }
+  clearUnasked() {
+    if (this.unaskedTimer) clearTimeout(this.unaskedTimer);
+    this.unaskedTimer = void 0;
+    this.unasked = false;
+  }
   state() {
     const open2 = this.model.state.requests.filter((r2) => r2.blocking);
-    const state = open2.length ? { status: 3, waitingFor: 1, waitingText: open2[0].title, turn: this.working } : this.waitingOn ? { status: 3, waitingFor: 2, waitingText: this.waitingOn, turn: this.working } : this.working ? { status: 2 } : { status: 1, stopReason: this.turn ? this.aborted ? 2 : this.failed ? 3 : 1 : 0 };
+    const state = open2.length ? { status: 3, waitingFor: 1, waitingText: open2[0].title, turn: this.working } : this.waitingOn ? { status: 3, waitingFor: 2, waitingText: this.unasked ? UNASKED_TEXT : this.waitingOn, turn: this.working } : this.working ? { status: 2 } : { status: 1, stopReason: this.turn ? this.aborted ? 2 : this.failed ? 3 : 1 : 0 };
     this.model.infoChange({ state, openRequests: this.model.state.requests.length });
   }
   rename() {
@@ -25224,6 +25268,13 @@ var ClaudeSession = class {
         { id: "stop", label: "Stop", available: this.working, unavailableReason: this.working ? "" : "nothing is running" },
         { id: "compact", label: "Compact", available: !this.working, unavailableReason: this.working ? "stop the turn first" : "", takes: [2] },
         { id: "rename", label: "Rename", available: true, takes: [2] },
+        { id: "copy", label: "Copy last reply", available: true },
+        // Claude Code's rewind and branch, through its plugin API: back to
+        // before a prompt, or a new session from what came before it, or
+        // from all of it.
+        { id: "rewind", label: "Rewind", available: !this.working, unavailableReason: this.working ? "stop the turn first" : "", takes: [1] },
+        { id: "fork", label: "Fork", available: !this.working, unavailableReason: this.working ? "stop the turn first" : "", takes: [1] },
+        { id: "clone", label: "Clone", available: !this.working, unavailableReason: this.working ? "stop the turn first" : "" },
         // Claude Code's /reload-plugins: the plugin and its bridge, as installed now.
         { id: "claude-code/reload", label: "Reload", available: !this.working, unavailableReason: this.working ? "stop the turn first" : "" },
         // Claude Code's /clear: a new conversation, which takes this one's place.
@@ -25538,6 +25589,27 @@ var ClaudeSession = class {
             this.name = this.naming = a2.text.trim();
             this.namingTurn = this.turn;
             this.model.infoChange({ name: this.name });
+            return;
+          case "copy": {
+            const text = latestReply(conversation(this.model.state).entries);
+            if (!text) throw new Refused(GONE, "there is no reply to copy");
+            return text;
+          }
+          case "rewind":
+          case "fork": {
+            const e = this.model.entry(a2.entryId);
+            const raw = this.raws.get(a2.entryId);
+            if (!e || e.kind.case !== "user" || raw === void 0) throw new Refused(INVALID, "a message you sent, please");
+            const path2 = conversation(this.model.state).entries;
+            const at3 = path2.findIndex((x2) => x2.id === a2.entryId);
+            if (at3 < 0) throw new Refused(GONE, "that message is not in the conversation now");
+            const nth = path2.slice(at3 + 1).filter((x2) => x2.kind.case === "user" && this.raws.get(x2.id) === raw).length;
+            await must({ c: a2.id, text: raw, nth });
+            if (a2.id === "rewind") this.model.move(e.parent, { composerText: e.kind.value.text });
+            return;
+          }
+          case "clone":
+            await must({ c: "clone" });
             return;
           case "claude-code/reload":
             await must({ c: "reload" });
@@ -25968,7 +26040,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 
 // extension/src/claude/bridge.ts
 var SELF2 = agent("claude-code");
-var VERSION = true ? "0.7.1-test.100" : "dev";
+var VERSION = true ? "0.7.1-test.101" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
