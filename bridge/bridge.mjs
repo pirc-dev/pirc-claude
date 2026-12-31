@@ -14984,6 +14984,10 @@ function run(cmd, args, env) {
     execFile(cmd, args, { env, timeout: DETECT_MS, encoding: "utf8" }, (err, out2) => err ? reject(err) : resolve4(out2));
   });
 }
+var TOOL_MS = 5e3;
+var runTool = (cmd, args, env) => new Promise(
+  (resolve4, reject) => execFile(cmd, args, { env, timeout: TOOL_MS, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 }, (err, out2, stderr) => err ? reject(new Error((stderr || err.message).trim().split("\n")[0])) : resolve4(out2))
+);
 function vars(flag, env) {
   return Object.entries(env).flatMap(([k2, v2]) => [flag, `${k2}=${v2}`]);
 }
@@ -15092,11 +15096,27 @@ async function paneNow(t2, r2) {
   if (id !== r2.tmux.pane) throw new Error("the agent's tmux pane has gone");
   return { pid: Number(pid), panes: Number(panes), window: window2, name: name.join(" "), index: Number(index2), session };
 }
+function tmuxEnvPart(env) {
+  return env.TMUX && env.TMUX_PANE ? { tmux: { socket: env.TMUX.split(",")[0], pane: env.TMUX_PANE, session: "", window: "" } } : void 0;
+}
+async function tmuxAt(env) {
+  if (!env.TMUX || !env.TMUX_PANE) return void 0;
+  const [session = "", window2 = ""] = (await runTool("tmux", ["display-message", "-p", "-t", env.TMUX_PANE, "#{session_name}	#{window_name}"], env)).replace(/\n$/, "").split("	");
+  return { session, window: window2 };
+}
 var tmux = {
   kind: "tmux",
   name: "tmux",
   envKeys: ["TMUX", "TMUX_PANE"],
   paneKey: "TMUX_PANE",
+  envPart: tmuxEnvPart,
+  // Unnamed where tmux does not answer: still beside this pane.
+  async ownPart(env) {
+    const part = tmuxEnvPart(env);
+    if (!part?.tmux) return void 0;
+    const at3 = await tmuxAt(env).catch(() => void 0);
+    return { tmux: { ...part.tmux, session: at3?.session ?? "", window: at3?.window ?? "" } };
+  },
   async locate(env) {
     const place = await tmuxPlace(env);
     return place && { place };
@@ -15493,12 +15513,20 @@ function rexFollow(env = process.env, start2 = spawn) {
     };
   };
 }
+function rexPart(at3) {
+  return { rex: { server: at3.server, block: at3.block, sessionId: at3.sessionId, session: at3.session, window: at3.window } };
+}
 var rex = {
   kind: "rex",
   name: "Rex",
   envKeys: ["REX_BLOCK", "REX_SERVER", "REX_SESSION"],
   paneKey: "REX_BLOCK",
   follow: (env) => rexFollow(env),
+  envPart: () => void 0,
+  async ownPart(env, pid) {
+    const at3 = await rexHere(env, run, void 0, pid);
+    return at3 && rexPart(at3);
+  },
   // Only where the block is still there and runs the process (../rex.ts, rexHere).
   async locate(env, pid) {
     const at3 = await rexHere(env, run, void 0, pid);
@@ -15793,11 +15821,35 @@ function opened(socket, made) {
   const pane = herdrOpened(made);
   return pane ? { kind: "herdr", socket, pane } : void 0;
 }
+function herdrEnvPart(env) {
+  return env.HERDR_ENV === "1" && env.HERDR_SOCKET_PATH && env.HERDR_PANE_ID ? { herdr: { socket: env.HERDR_SOCKET_PATH, pane: env.HERDR_PANE_ID, workspace: "" } } : void 0;
+}
+var REPORT_MS = 5e3;
+async function herdrAt(env) {
+  const part = herdrEnvPart(env)?.herdr;
+  if (!part) return void 0;
+  const s3 = herdrSession(part.socket);
+  const timer = setTimeout(() => s3.close(), REPORT_MS);
+  try {
+    const { pane } = await s3.ask("pane.current", { caller_pane_id: part.pane });
+    return pane?.workspace_id;
+  } finally {
+    clearTimeout(timer);
+    s3.close();
+  }
+}
 var herdr = {
   kind: "herdr",
   name: "herdr",
   envKeys: ["HERDR_ENV", "HERDR_SOCKET_PATH", "HERDR_PANE_ID"],
   paneKey: "HERDR_PANE_ID",
+  envPart: herdrEnvPart,
+  // Unnamed where herdr does not answer: still beside this pane.
+  async ownPart(env) {
+    const part = herdrEnvPart(env);
+    if (!part?.herdr) return void 0;
+    return { herdr: { ...part.herdr, workspace: await herdrAt(env).catch(() => void 0) ?? "" } };
+  },
   async locate(env) {
     const place = await herdrPlace(env);
     return place && { place };
@@ -21634,10 +21686,9 @@ function details(a2) {
 }
 
 // extension/src/launching.ts
-import { execFile as execFile4, spawn as spawnChild } from "node:child_process";
+import { spawn as spawnChild } from "node:child_process";
 import { homedir as homedir5 } from "node:os";
 var COMMAND_TIMEOUT_MS = 5e3;
-var TMUX_MS = 5e3;
 var REX_KNOWN_MS = 3e4;
 function parseLaunch(v2) {
   if (v2 === void 0 || v2 === null || v2 === "auto") return { kind: "auto" };
@@ -21656,9 +21707,6 @@ function parseLaunch(v2) {
   }
   return { problem: 'host.json "launch" must be "auto", "rex", "tmux", "herdr", a command, or {"command": [...]}' };
 }
-var runTool = (cmd, args, env) => new Promise(
-  (resolve4, reject) => execFile4(cmd, args, { env, timeout: TMUX_MS, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 }, (err, out2, stderr) => err ? reject(new Error((stderr || err.message).trim().split("\n")[0])) : resolve4(out2))
-);
 var NOT_PASSED = /* @__PURE__ */ new Set(["PIRC_TOKEN", LAUNCH_ENV, "PI_CODING_AGENT", "PIRC_PIRCD_SERVICE"]);
 var Launching = class {
   constructor(o2 = {}) {
@@ -21897,44 +21945,25 @@ var sleep2 = (ms4) => new Promise((r2) => setTimeout(r2, ms4));
 function reportFrame(r2) {
   return { case: "report", value: { rex: r2.rex, tmux: r2.tmux, herdr: r2.herdr, command: r2.command, path: r2.path, shell: r2.shell, env: r2.env, tmuxTmpdir: r2.tmuxTmpdir ?? "", rexServer: r2.rexServer ?? "", agentPid: r2.agentPid ?? 0 } };
 }
-async function ownReport(env, command2, tmuxAt2, herdrWorkspace, rexAt = async () => void 0) {
-  const rex2 = await rexAt().catch(() => void 0);
-  const r2 = envReport(env, command2, rex2);
-  if (r2.rex) return r2;
-  if (r2.herdr) r2.herdr.workspace = await herdrWorkspace().catch(() => void 0) ?? "";
-  else if (r2.tmux) {
-    const at3 = await tmuxAt2().catch(() => void 0);
-    r2.tmux.session = at3?.session ?? "";
-    r2.tmux.window = at3?.window ?? "";
+async function ownReport(env, command2, pid = process.pid, part = (t2) => t2.ownPart(env, pid)) {
+  const r2 = baseReport(env, command2);
+  for (const t2 of nearestFirst()) {
+    const p2 = await part(t2).catch(() => void 0);
+    if (p2) return { ...r2, ...p2 };
   }
   return r2;
 }
-function envReport(env, command2 = [], rex2) {
+function envReport(env, command2 = [], found) {
+  const r2 = baseReport(env, command2);
+  for (const p2 of found ? [found] : nearestFirst().map((t2) => t2.envPart(env))) if (p2) return { ...r2, ...p2 };
+  return r2;
+}
+function baseReport(env, command2) {
   const r2 = { command: command2, path: env.PATH ?? "", shell: env.SHELL ?? "", env: {} };
   for (const [k2, v2] of Object.entries(env)) if (v2 !== void 0 && /^(PI|PIRC)_/.test(k2) && k2 !== "PIRC_TOKEN" && k2 !== LAUNCH_ENV && k2 !== "PI_CODING_AGENT") r2.env[k2] = v2;
   if (env.TMUX_TMPDIR) r2.tmuxTmpdir = env.TMUX_TMPDIR;
   if (env.REX_SERVER) r2.rexServer = env.REX_SERVER;
-  if (rex2) r2.rex = { server: rex2.server, block: rex2.block, sessionId: rex2.sessionId, session: rex2.session, window: rex2.window };
-  else if (env.HERDR_ENV === "1" && env.HERDR_SOCKET_PATH && env.HERDR_PANE_ID) r2.herdr = { socket: env.HERDR_SOCKET_PATH, pane: env.HERDR_PANE_ID, workspace: "" };
-  else if (env.TMUX && env.TMUX_PANE) r2.tmux = { socket: env.TMUX.split(",")[0], pane: env.TMUX_PANE, session: "", window: "" };
   return r2;
-}
-async function tmuxAt(env, run2 = runTool) {
-  if (!env.TMUX || !env.TMUX_PANE) return void 0;
-  const [session = "", window2 = ""] = (await run2("tmux", ["display-message", "-p", "-t", env.TMUX_PANE, "#{session_name}	#{window_name}"], env)).replace(/\n$/, "").split("	");
-  return { session, window: window2 };
-}
-async function herdrAt(env) {
-  if (env.HERDR_ENV !== "1" || !env.HERDR_SOCKET_PATH || !env.HERDR_PANE_ID) return void 0;
-  const h2 = herdrSession(env.HERDR_SOCKET_PATH);
-  const timer = setTimeout(() => h2.close(), TMUX_MS);
-  try {
-    const { pane } = await h2.ask("pane.current", { caller_pane_id: env.HERDR_PANE_ID });
-    return pane?.workspace_id;
-  } finally {
-    clearTimeout(timer);
-    h2.close();
-  }
 }
 
 // extension/src/questions.ts
@@ -23517,7 +23546,7 @@ var Host = class _Host {
     }
     if (!s3.enabled) return this.launchers.current;
     const setting = parseLaunch(s3.launch);
-    const report2 = envReport(process.env, [], this.rex);
+    const report2 = envReport(process.env, [], this.rex && rexPart(this.rex));
     const d2 = this.launching.describe(setting, report2, this.places.current?.group ?? "");
     return {
       name: d2.name,
@@ -23526,7 +23555,7 @@ var Host = class _Host {
       unavailable: d2.unavailable,
       // Where it runs asked again, as Rex's block may have moved.
       launch: async ({ cwd, command: command2, env, name }) => {
-        const now = this.rex ? await ownReport(process.env, command2, () => tmuxAt(process.env), () => herdrAt(process.env), () => rexHere(process.env, run)) : report2;
+        const now = this.rex ? await ownReport(process.env, command2) : report2;
         await this.launching.launch(setting, { ...now, command: command2, env }, { cwd, name, launchId: env[LAUNCH_ENV] ?? "" });
       }
     };
@@ -24462,7 +24491,7 @@ function standIn(agent2, first) {
   async function report2() {
     const to = reportsTo;
     if (!to) return;
-    const r2 = await ownReport(process.env, [], () => tmuxAt(process.env), () => herdrAt(process.env), () => rexHere(process.env, run)).catch(() => void 0);
+    const r2 = await ownReport(process.env, []).catch(() => void 0);
     if (r2 && agent2.pid) r2.agentPid = agent2.pid;
     if (r2 && to === reportsTo) to.sendFrame(reportFrame(r2));
   }
@@ -26103,7 +26132,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 
 // extension/src/claude/bridge.ts
 var SELF2 = agent("claude-code");
-var VERSION = true ? "0.7.1-test.105" : "dev";
+var VERSION = true ? "0.7.1-test.107" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
