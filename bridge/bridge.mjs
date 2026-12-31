@@ -24636,6 +24636,7 @@ var SELF = agent("claude-code");
 var ANSWER_WAIT_MS2 = 3e4;
 var UNASKED_MS = 2e3;
 var UNASKED_TEXT = "a permission prompt Claude Code keeps from PiRC: answer it at the computer, and restart the session for PiRC to answer the next";
+var STEER_ACK_MS = 3e3;
 var LATE_GIVE_UP_MS = 12e4;
 var EFFORTS = ["low", "medium", "high", "xhigh", "max"];
 var STOP3 = { end_turn: 1, stop_sequence: 1, pause_turn: 1, tool_use: 2, max_tokens: 4, model_context_window_exceeded: 4, refusal: 5 };
@@ -24671,6 +24672,9 @@ var ClaudeSession = class {
   working = false;
   // Prompts to send once the turn under way ends, as the terminal's queue.
   later = [];
+  // Messages steered into the turn under way that Claude Code has not taken
+  // in yet, shown in the queue until it does.
+  steering = [];
   laterN = 0;
   promptNow;
   aborted = false;
@@ -25444,7 +25448,10 @@ var ClaudeSession = class {
   }
   // --- clients' commands ----------------------------------------------------
   showLater() {
-    this.model.queue({ entries: this.later.map((x2) => ({ id: x2.id, text: x2.p.text.trim(), delivery: 3, editable: false, client: x2.client })), complete: false });
+    this.model.queue({ entries: [
+      ...this.steering.map((x2) => ({ id: x2.id, text: x2.text, delivery: 2, editable: false, client: x2.client })),
+      ...this.later.map((x2) => ({ id: x2.id, text: x2.p.text.trim(), delivery: 3, editable: false, client: x2.client }))
+    ], complete: false });
   }
   // The first prompt queued, once the turn has ended; the next after its turn.
   async sendLater() {
@@ -25511,8 +25518,40 @@ var ClaudeSession = class {
         }
         const paths = photos.map((at3) => this.o.savePhoto(this.model.sessionId, at3.inline, at3.mediaType));
         const text = withAttachments([p2.text, ...paths.map(photoLine)].join("\n\n").trim(), files2);
-        await must({ c: "prompt", text, wait: steer ? false : void 0 });
-        return this.user(p2.text.trim(), 2, client, key4, [...images(photos.map((a2) => ({ mimeType: a2.mediaType, data: a2.inline })), (i2) => this.photoRef(paths[i2])), ...files2.map(fileShown)]);
+        const sent = must({ c: "prompt", text, wait: steer ? false : void 0 });
+        const shown = () => this.user(p2.text.trim(), 2, client, key4, [...images(photos.map((a2) => ({ mimeType: a2.mediaType, data: a2.inline })), (i2) => this.photoRef(paths[i2])), ...files2.map(fileShown)]);
+        if (!steer) {
+          await sent;
+          return shown();
+        }
+        let timer;
+        const late = new Promise((res) => {
+          timer = setTimeout(() => res("late"), STEER_ACK_MS);
+          timer.unref?.();
+        });
+        try {
+          if (await Promise.race([sent, late]) !== "late") return shown();
+        } finally {
+          clearTimeout(timer);
+        }
+        const id = `steer${++this.laterN}`;
+        this.steering.push({ text: p2.text.trim(), client, id });
+        this.showLater();
+        const done = () => {
+          this.steering = this.steering.filter((x2) => x2.id !== id);
+          this.showLater();
+        };
+        sent.then(
+          () => {
+            done();
+            shown();
+          },
+          (e) => {
+            done();
+            this.notify(2, `A message was not sent: ${e instanceof Error ? e.message : String(e)}`);
+          }
+        );
+        return;
       },
       answer: async (a2, r2, client) => {
         const decision = this.decide(r2, a2);
@@ -26040,7 +26079,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 
 // extension/src/claude/bridge.ts
 var SELF2 = agent("claude-code");
-var VERSION = true ? "0.7.1-test.101" : "dev";
+var VERSION = true ? "0.7.1-test.102" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
