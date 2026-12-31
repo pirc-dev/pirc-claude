@@ -24631,6 +24631,32 @@ function standIn(agent2, first) {
   };
 }
 
+// extension/src/model/latest.ts
+function previewText(text, attachments) {
+  if (text) return text.slice(0, 300);
+  const photos = attachments.filter((a2) => a2.mediaType.startsWith("image/")).length;
+  const files2 = attachments.length - photos;
+  if (files2) return files2 > 1 ? `${files2} files` : `A file: ${attachments.find((a2) => !a2.mediaType.startsWith("image/")).name}`;
+  return photos > 1 ? `${photos} images` : photos ? "An image" : "";
+}
+function historyLatest(entries) {
+  const at3 = (i2) => {
+    for (; i2 >= 0; i2--) if (entries[i2].at) return BigInt(entries[i2].at);
+    return 0n;
+  };
+  for (let i2 = entries.length - 1; i2 >= 0; i2--) {
+    const k2 = entries[i2].kind;
+    if (k2?.case === "user") {
+      const text = previewText(k2.value.text ?? "", k2.value.attachments ?? []);
+      if (text) return { from: k2.value.from || 1, text, at: at3(i2) };
+    } else if (k2?.case === "agent") {
+      const text = (k2.value.blocks ?? []).filter((b2) => b2.kind === 1).map((b2) => b2.text ?? "").join("\n");
+      if (text) return { from: 0, text: text.slice(0, 300), at: at3(i2) };
+    }
+  }
+  return void 0;
+}
+
 // extension/src/claude/model.ts
 var SELF = agent("claude-code");
 var ANSWER_WAIT_MS2 = 3e4;
@@ -25003,6 +25029,8 @@ var ClaudeSession = class {
       user(queued[q2].text, false);
     }
     this.model.write(out2);
+    const latest = historyLatest(out2);
+    if (latest) this.model.infoChange({ latest });
   }
   callEntry(toolUseId, name, input, turnId, at3) {
     const [i2, inputCut] = cutText(input);
@@ -25804,13 +25832,6 @@ function photoType(path2) {
   const ext = /\.([a-z0-9]+)$/.exec(path2)?.[1] ?? "png";
   return `image/${ext === "jpg" ? "jpeg" : ext}`;
 }
-function previewText(text, attachments) {
-  if (text) return text.slice(0, 300);
-  const photos = attachments.filter((a2) => a2.mediaType.startsWith("image/")).length;
-  const files2 = attachments.length - photos;
-  if (files2) return files2 > 1 ? `${files2} files` : `A file: ${attachments.find((a2) => !a2.mediaType.startsWith("image/")).name}`;
-  return photos > 1 ? `${photos} images` : photos ? "An image" : "";
-}
 function typed(text) {
   const command2 = /<command-name>([^<]*)<\/command-name>/.exec(text);
   if (command2) {
@@ -26079,7 +26100,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 
 // extension/src/claude/bridge.ts
 var SELF2 = agent("claude-code");
-var VERSION = true ? "0.7.1-test.102" : "dev";
+var VERSION = true ? "0.7.1-test.103" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
