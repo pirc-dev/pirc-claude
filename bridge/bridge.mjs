@@ -24639,13 +24639,14 @@ function previewText(text, attachments) {
   if (files2) return files2 > 1 ? `${files2} files` : `A file: ${attachments.find((a2) => !a2.mediaType.startsWith("image/")).name}`;
   return photos > 1 ? `${photos} images` : photos ? "An image" : "";
 }
-function historyLatest(entries) {
+function historyLatest(entries, counts = () => true) {
   const at3 = (i2) => {
     for (; i2 >= 0; i2--) if (entries[i2].at) return BigInt(entries[i2].at);
     return 0n;
   };
   for (let i2 = entries.length - 1; i2 >= 0; i2--) {
     const k2 = entries[i2].kind;
+    if (!counts(entries[i2])) continue;
     if (k2?.case === "user") {
       const text = previewText(k2.value.text ?? "", k2.value.attachments ?? []);
       if (text) return { from: k2.value.from || 1, text, at: at3(i2) };
@@ -24970,6 +24971,7 @@ var ClaudeSession = class {
     const queued = rows.length && this.o.queued ? this.o.queued(this.transcript) : [];
     let q2 = 0;
     const summaries = rows.length && this.o.summaries ? this.o.summaries(this.transcript) : /* @__PURE__ */ new Map();
+    const commands = /* @__PURE__ */ new Set();
     const user = (raw, startsTurn) => {
       const told = noPerson(raw);
       const { text: said2, paths } = photoPaths(told ?? typed(raw));
@@ -24979,6 +24981,7 @@ var ClaudeSession = class {
       if (!text && !attachments.length) return;
       if (startsTurn || !turnId) turnId = `h${++turns}`;
       if (told === void 0) this.raws.set(this.id(`h${n3}`), raw);
+      if (/<command-name>/.test(raw)) commands.add(this.id(`h${n3}`));
       out2.push({ id: this.id(`h${n3++}`), turnId, at: at3, ...this.cut(text, (t2) => ({ kind: { case: "user", value: { text: t2, attachments, from: told !== void 0 ? 3 : 0 } } })) });
     };
     let begun = false;
@@ -25029,7 +25032,7 @@ var ClaudeSession = class {
       user(queued[q2].text, false);
     }
     this.model.write(out2);
-    const latest = historyLatest(out2);
+    const latest = historyLatest(out2, (e) => !commands.has(e.id ?? ""));
     if (latest) this.model.infoChange({ latest });
   }
   callEntry(toolUseId, name, input, turnId, at3) {
@@ -26100,7 +26103,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 
 // extension/src/claude/bridge.ts
 var SELF2 = agent("claude-code");
-var VERSION = true ? "0.7.1-test.103" : "dev";
+var VERSION = true ? "0.7.1-test.105" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
