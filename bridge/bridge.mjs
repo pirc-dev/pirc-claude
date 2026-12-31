@@ -24181,7 +24181,7 @@ function cleanEnv(env, model = false) {
 // extension/src/agent/standin.ts
 function standIn(agent2, first) {
   const SUPPORTED = new Set(agent2.requests.map(requestName));
-  const host = Host.succeeding(void 0, randomBytes7(8).toString("hex"), { pi: agent2.name, extension: `${agent2.version} (${agent2.name} bridge)` });
+  const host = Host.succeeding(void 0, agent2.instanceId || randomBytes7(8).toString("hex"), { pi: agent2.name, extension: `${agent2.version} (${agent2.name} bridge)` });
   host.builtins = agent2.builtins ?? [];
   const log = (s3) => host.log(`${agent2.name}: ${s3}`);
   const entries = [];
@@ -26132,7 +26132,7 @@ function pastSessions2(list, root = PROJECTS, skip = () => false) {
 
 // extension/src/claude/bridge.ts
 var SELF2 = agent("claude-code");
-var VERSION = true ? "0.7.1-test.107" : "dev";
+var VERSION = true ? "0.7.1-test.109" : "dev";
 var MODELS = [
   { provider: "anthropic", id: "claude-fable-5-2", name: "Fable 5.2", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
   { provider: "anthropic", id: "claude-opus-5-5", name: "Opus 5.5", reasoning: true, contextWindow: 1e6, input: ["text", "image"] },
