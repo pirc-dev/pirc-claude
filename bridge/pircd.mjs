@@ -1,4 +1,4 @@
-// PiRC extension-pircd 0.7.1-test.118. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
+// PiRC extension-pircd 0.7.1-test.120. Third-party code in this file: @bufbuild/protobuf@2.16.0, libsodium-sumo@0.8.4, libsodium-wrappers-sumo@0.8.4, uqr@0.1.3, ws@8.22.0; see NOTICE.
 import { createRequire as __pircCreateRequire } from "node:module";
 const require = __pircCreateRequire(import.meta.url);
 var __create = Object.create;
@@ -19442,7 +19442,7 @@ import { randomBytes as randomBytes6 } from "node:crypto";
 import { homedir as homedir9, hostname as hostname3 } from "node:os";
 
 // extension/src/pircd/pending.ts
-var WAIT_MS2 = 1e4;
+var WAIT_MS2 = 2e3;
 var READ_MS = 3e3;
 var GIVE_UP_MS = 15 * 6e4;
 var KEEP_MS = 60 * 6e4;
@@ -21442,7 +21442,8 @@ function quitCommand(idempotencyKey = randomBytes5(16).toString("hex")) {
 }
 
 // extension/src/relocate.ts
-import { execFile as execFile4 } from "node:child_process";
+import { execFile as execFile4, execFileSync as execFileSync2 } from "node:child_process";
+import { readFileSync as readFileSync12 } from "node:fs";
 import { basename as basename6 } from "node:path";
 var TOOL_MS2 = 5e3;
 var QUIT_MS = 5e3;
@@ -21536,12 +21537,7 @@ var Relocator = class {
   // --- Stopping -------------------------------------------------------------
   alive(pid) {
     if (this.o.alive) return this.o.alive(pid);
-    try {
-      process.kill(pid, 0);
-      return true;
-    } catch (e) {
-      return e.code === "EPERM";
-    }
+    return running2(pid);
   }
   async gone(pid, ms3) {
     for (let t2 = 0; t2 < ms3; t2 += POLL_MS) {
@@ -21566,7 +21562,7 @@ var Relocator = class {
       }
       if (await this.gone(pid, ms3)) return;
     }
-    throw new Error("the agent did not stop");
+    throw new Error(`the agent did not stop${psOf(pid)}`);
   }
   // --- Restart --------------------------------------------------------------
   /** Starts the agent again in its pane, as `shape` found it before it stopped; the pane it runs in. */
@@ -21613,6 +21609,30 @@ var Relocator = class {
     return terminal(g2.kind).startIn(this.tools({ ...base }), g2, s2, name);
   }
 };
+function running2(pid) {
+  try {
+    process.kill(pid, 0);
+  } catch (e) {
+    return e.code === "EPERM";
+  }
+  return !zombie(pid);
+}
+function zombie(pid) {
+  try {
+    if (process.platform === "linux") return /^\d+ \(.*\) Z/s.test(readFileSync12(`/proc/${pid}/stat`, "utf8"));
+    return execFileSync2("ps", ["-o", "stat=", "-p", String(pid)], { encoding: "utf8", timeout: 2e3 }).trim().startsWith("Z");
+  } catch {
+    return false;
+  }
+}
+function psOf(pid) {
+  try {
+    const out = execFileSync2("ps", ["-o", "stat=,ppid=,comm=", "-p", String(pid)], { encoding: "utf8", timeout: 2e3 }).trim().replace(/\s+/g, " ");
+    return out ? ` (ps: ${out})` : "";
+  } catch {
+    return "";
+  }
+}
 
 // extension/src/pircd/selfrelay.ts
 var LINGER_MS = 5e3;
@@ -22400,8 +22420,20 @@ ${who}
         if (this.current(pi.instanceId) !== pi || this.mode !== 1 /* CARRIED */) return;
         return this.hosted?.broadcast(k2.value.sessionId, k2.value.message, pi.instanceId);
       case "report": {
-        this.o.machine?.reported(pi, toReport(k2.value));
-        if (this.o.machine?.announcing) this.announceOwn();
+        const m2 = this.o.machine;
+        const was = m2?.defaultLauncher(this.newestReport());
+        m2?.reported(pi, toReport(k2.value));
+        const now = m2?.defaultLauncher(this.newestReport());
+        if (m2 && now !== was) {
+          this.o.log(`the default launcher is now ${now || "none"}, was ${was || "none"}`);
+          this.service.changed();
+          this.model.computerChanged();
+          for (const key2 of this.derived.keys()) {
+            const [instance, session2] = key2.split("\n");
+            this.announceModel(instance, session2);
+          }
+        }
+        if (m2?.announcing) this.announceOwn();
         return;
       }
       case "reply": {
@@ -22709,7 +22741,7 @@ var SelfHosted = class {
 
 // extension/src/pircd/server.ts
 import { randomBytes as randomBytes7 } from "node:crypto";
-import { appendFileSync as appendFileSync2, readFileSync as readFileSync12, renameSync as renameSync9, statSync as statSync10, unlinkSync as unlinkSync4, utimesSync, writeFileSync as writeFileSync10 } from "node:fs";
+import { appendFileSync as appendFileSync2, readFileSync as readFileSync13, renameSync as renameSync9, statSync as statSync10, unlinkSync as unlinkSync4, utimesSync, writeFileSync as writeFileSync10 } from "node:fs";
 import { createServer } from "node:net";
 import { join as join15 } from "node:path";
 var PING_MS = 15e3;
@@ -23026,7 +23058,7 @@ var Pircd = class {
 };
 function keptInstance(path2) {
   try {
-    const v3 = readFileSync12(path2, "utf8").trim();
+    const v3 = readFileSync13(path2, "utf8").trim();
     if (/^[0-9a-f]{16}$/.test(v3)) return v3;
   } catch {
   }
@@ -23052,7 +23084,7 @@ var EXIT_RESTART = 75;
 // extension/src/pircd-cli.ts
 var DAY_MS2 = 24 * 60 * 60 * 1e3;
 var ownConfig = () => configPath() === defaultConfigPath();
-var VERSION = true ? "0.7.1-test.118" : "dev";
+var VERSION = true ? "0.7.1-test.120" : "dev";
 function main() {
   process.umask(63);
   const config = configPath();
